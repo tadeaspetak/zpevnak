@@ -747,3 +747,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   (iOS home-screen apps) is tried again on the next touch, so a tap on the sheet is enough. A
   phone that refuses it outright (iOS before 18.4 as a home-screen app, Low Power Mode) still
   sleeps as set.
+- **D154. The song holds still under a swipe** (the owner's find on an iPad, 2026-11-30). The
+  song view has no rubber band past its top and bottom (`overscroll-behavior: none`, while a song
+  is open): a song that fits the screen no longer moves with every touch. And once a finger's
+  move reads as sideways, in a song that has somewhere to swipe to, the page holds still for the
+  rest of it, so the bit of up or down every swipe has doesn't drag the song. A move that starts
+  up or down is a scroll as before, and a wide tab that scrolls sideways keeps its own.

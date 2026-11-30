@@ -1,3 +1,10 @@
+/* No rubber band past the song's top and bottom (D154): on an iPad a song often fits the
+   screen, and every swipe's bit of up or down pulled the whole page. While a song is open only. */
+:global(html):has(.page),
+:global(body):has(.page) {
+  overscroll-behavior: none;
+}
+
 .page {
   min-height: 100dvh;
 
