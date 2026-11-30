@@ -761,4 +761,6 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   steps away, its address under it, "Vytisknout"; paper gets just those, and the screen stays on
   while it's shown. "QR kód" is in every song's ⋯ menu, as most songs have no sharing dialog.
   Dark squares on white in dark mode too, as scanners read best. A private playlist's or song's
-  code opens only for its people, as its link does (D115), and says so above it.
+  code opens only for its people, as its link does (D115), and says so above it. The owner's call:
+  that's as it should be; a playlist meant for others to sing along without an account is public,
+  and no invite goes into a code.
