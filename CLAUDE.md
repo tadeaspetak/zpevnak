@@ -52,7 +52,8 @@ printed to the server log.
   rejection reasons' wording (`rejectionReasons.ts`), validators and limits
   (`validators/index.ts`), the ChordPro parser, tags (`chordpro/tags.ts`: one tag is every
   spelling with one `tagKey`; `setTags` edits the `{tag}` lines), the artist line (`chordpro/artist.ts`: `setArtist`, D152), transposing a song's text
-  (`transposeSource`, the same mapping as the view), playlist edits (`playlistOps.ts`:
+  (`transposeSource`, the same mapping as the view), who a playlist is for (`playlistVisibility.ts`: private, unlisted or public, `opensToAnyone`,
+  `inViewersLists`, D156), playlist edits (`playlistOps.ts`:
   `applyOp`, `toggleOp`), where a note on a song sits (`notes.ts`: `notePlaces`, `placeOf`,
   found again after an edit by its line's words), a comment written into a song from the song
   view (`chordpro/comments.ts`: `addComment`, `replaceComment`, `removeComment`, D145), the

@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { trpcClient } from '../trpc.ts';
+import { playingPlaylistId } from './session.ts';
 import {
   loadStored,
   storeAll,
@@ -182,6 +183,23 @@ export function mergeFetched<T extends Fetched>(
   return merged;
 }
 
+/**
+ * The playlist being played stays on the device though the sync didn't send it: an unlisted
+ * one of someone else's is in nobody's lists, and came by its link (D156). Gone for real
+ * (deleted, made private), its page's fresh load finds out and takes it off.
+ */
+export function keepPlayed<T extends Fetched>(
+  merged: Map<number, T>,
+  local: Map<number, T>,
+  playingId: number | null,
+): Map<number, T> {
+  const played = playingId === null ? undefined : local.get(playingId);
+  if (played && !merged.has(played.id)) {
+    merged.set(played.id, played);
+  }
+  return merged;
+}
+
 function newer<T extends Fetched>(local: T | undefined, incoming: T): T {
   return local && local.updatedAt > incoming.updatedAt ? local : incoming;
 }
@@ -237,7 +255,11 @@ async function runSync(viewer: number | null) {
     };
     update({
       songs: mergeSongs(state.songs, changes, replaceAll, putDuringSync),
-      playlists: mergeFetched(state.playlists, playlists, playlistsPutDuringSync),
+      playlists: keepPlayed(
+        mergeFetched(state.playlists, playlists, playlistsPutDuringSync),
+        state.playlists,
+        playingPlaylistId(),
+      ),
       notes: mergeFetched(state.notes, notes, notesPutDuringSync),
       synced: true,
     });

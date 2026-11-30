@@ -61,10 +61,19 @@ function database() {
 /**
  * A playlist as an older version of the app kept it: fields added since are missing, and
  * get their empty value here rather than crashing the page that reads them (offline, at a gig,
- * before the next sync). `songKeys`: D131.
+ * before the next sync). `songKeys`: D131. `visibility` (D156) replaced `isPublic`: a public
+ * one stays listed, as the server's migration has it.
  */
-export function fromDevice(playlist: PlaylistRecord): PlaylistRecord {
-  return { ...playlist, songKeys: playlist.songKeys ?? {} };
+export function fromDevice(
+  playlist: Omit<PlaylistRecord, 'visibility'> &
+    Partial<Pick<PlaylistRecord, 'visibility'>> & { isPublic?: boolean },
+): PlaylistRecord {
+  const { isPublic, ...rest } = playlist;
+  return {
+    ...rest,
+    visibility: playlist.visibility ?? (isPublic ? 'public' : 'private'),
+    songKeys: playlist.songKeys ?? {},
+  };
 }
 
 /**

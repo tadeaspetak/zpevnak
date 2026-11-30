@@ -1,3 +1,4 @@
+import { opensToAnyone, type PlaylistVisibility } from '#shared/playlistVisibility.ts';
 import { Button, Checkbox, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconPencil } from '@tabler/icons-react';
@@ -44,7 +45,7 @@ type Audience = NewNote;
 type Props = {
   target: NoteTarget | null;
   /** The playlist being played from, where the reader may write its notes (D135). */
-  playlist: { id: number; name: string; isPublic: boolean } | null;
+  playlist: { id: number; name: string; visibility: PlaylistVisibility } | null;
   /**
    * The song, as loaded, for whoever may change it: they resolve reports, their own here too
    * (D143), and write comments into it (D145). Null for anyone else.
@@ -454,7 +455,7 @@ function NoteForm({
                 ? t('notes.kindTodoHint')
                 : audience === 'playlist' && playlist
                   ? `${t('notes.forPlaylist', { name: playlist.name })}. ${
-                      playlist.isPublic
+                      opensToAnyone(playlist.visibility)
                         ? t('notes.forPublicPlaylistHint')
                         : t('notes.forPlaylistHint')
                     }`

@@ -766,3 +766,14 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   code opens only for its people, as its link does (D115), and says so above it. The owner's call:
   that's as it should be; a playlist meant for others to sing along without an account is public,
   and no invite goes into a code.
+- **D156. A public playlist can be unlisted** (the owner's calls, 2026-11-30, for the gigs: the
+  band opens the set without an account, but nobody else needs it in a list). A playlist is
+  private, unlisted or public (`visibility`, `src/shared/playlistVisibility.ts`). Unlisted opens
+  as a public one does, by its link or QR code (D155), signed in or not, and previews the same
+  (D125); it is just in nobody's lists or search but its owner's and its people's, as
+  `playlists.all` sends only what's listed. Nothing about access: a convenience, not a lock.
+  The dialog keeps Soukromý | Veřejný; made Veřejný, a playlist is unlisted, and "Ukázat mezi
+  veřejnými playlisty" under it lists it. A new playlist made Veřejný starts unlisted too. The
+  playlists public before stay listed, as they were. In the lists a public playlist keeps its
+  globe, an unlisted one has a link. A visitor's device keeps someone else's unlisted playlist
+  while it's played (the sync keeps the playlist being played), not in a list after.

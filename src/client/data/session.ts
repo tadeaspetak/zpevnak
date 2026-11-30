@@ -29,6 +29,11 @@ function update(patch: Partial<State>) {
   listeners.forEach((l) => l());
 }
 
+/** The playlist being played, outside React: the catalog's sync keeps it (D156). */
+export function playingPlaylistId(): number | null {
+  return state.session?.playlistId ?? null;
+}
+
 export function playPlaylist(playlistId: number, position: number) {
   if (state.session?.playlistId === playlistId && state.session.position === position) {
     return;

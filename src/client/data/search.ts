@@ -1,3 +1,4 @@
+import { inViewersLists } from '#shared/playlistVisibility.ts';
 import MiniSearch from 'minisearch';
 import { useMemo } from 'react';
 import { fold } from '#shared/text.ts';
@@ -114,9 +115,9 @@ function holdsEveryWord(name: string, query: string): boolean {
   return words.length > 0 && words.every((w) => folded.includes(w));
 }
 
-/** Playlists whose name holds every word of the query. */
+/** Playlists in the viewer's lists (D156) whose name holds every word of the query. */
 export function searchPlaylists(playlists: Iterable<PlaylistRecord>, query: string) {
-  return [...playlists].filter((p) => holdsEveryWord(p.name, query));
+  return [...playlists].filter((p) => inViewersLists(p) && holdsEveryWord(p.name, query));
 }
 
 /** Tags whose name holds every word of the query. */

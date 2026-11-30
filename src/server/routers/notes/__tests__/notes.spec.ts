@@ -1,3 +1,4 @@
+import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
 import { describe, expect, it } from 'vitest';
 import type { SessionUser } from '../../../auth/sessions.ts';
 import {
@@ -14,14 +15,14 @@ useCleanDatabase();
  * A band's private playlist of two songs: its owner, a collaborator and a reader (each joined
  * by their link), and a stranger outside it.
  */
-async function band(isPublic = false) {
+async function band(visibility: PlaylistVisibility = 'private') {
   const owner = await createUser();
   const stranger = await createUser();
   const a = await callerFor(owner).songs.create({ source: SONG('A') });
   const b = await callerFor(owner).songs.create({ source: SONG('B') });
   const playlist = await callerFor(owner).playlists.create({
     name: 'Vršek',
-    isPublic,
+    visibility,
     songIds: [a.id, b.id],
   });
   const join = async (role: 'collaborator' | 'viewer') => {
@@ -105,14 +106,14 @@ describe('notes on songs (D135)', () => {
   });
 
   it('shows a public playlist’s notes to every visitor, signed in or not', async () => {
-    const { owner, stranger, a, playlist } = await band(true);
+    const { owner, stranger, a, playlist } = await band('public');
     const shared = await callerFor(owner).notes.create(note(a.id, playlist.id));
     expect(await visibleIds(stranger)).toEqual([shared.id]);
     expect(await visibleIds(null)).toEqual([shared.id]);
   });
 
   it('never shows a note on a private song to a visitor who can’t read the song', async () => {
-    const { owner, stranger, playlist } = await band(true);
+    const { owner, stranger, playlist } = await band('public');
     const secret = await callerFor(owner).songs.create({
       source: SONG('Do šuplíku'),
       isPrivate: true,

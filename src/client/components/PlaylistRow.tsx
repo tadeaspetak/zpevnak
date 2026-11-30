@@ -1,5 +1,6 @@
 import { Box, Group, Text, Tooltip, UnstyledButton } from '@mantine/core';
-import { IconListDetails, IconWorld } from '@tabler/icons-react';
+import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
+import { IconListDetails, IconLink, IconWorld } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { url } from '#shared/urls.ts';
 import { playlistFacts } from '../data/playlistFacts.ts';
@@ -19,7 +20,7 @@ export function PlaylistRow({
   active?: boolean;
 }) {
   const { t, tn } = useI18n();
-  const { line, isPublic } = playlistFacts(playlist, { t, tn });
+  const { line, visibility } = playlistFacts(playlist, { t, tn });
   return (
     <UnstyledButton
       component={Link}
@@ -34,7 +35,7 @@ export function PlaylistRow({
             <Text fw={600} truncate>
               {playlist.name}
             </Text>
-            {isPublic && <PublicMark />}
+            <VisibilityMark visibility={visibility} />
           </Group>
           <Text size="sm" c="dimmed" truncate>
             {line}
@@ -45,14 +46,24 @@ export function PlaylistRow({
   );
 }
 
-/** A public playlist, marked: anyone may look. Private is the normal case and unmarked. */
-export function PublicMark() {
+/**
+ * A playlist anyone may open, marked: a globe for a listed one, a link for one opened by its
+ * link only (D156). Private is the normal case and unmarked.
+ */
+export function VisibilityMark({ visibility }: { visibility: PlaylistVisibility }) {
   const { t } = useI18n();
+  if (visibility === 'private') {
+    return null;
+  }
+  const label = t(
+    visibility === 'public' ? 'playlists.publicMark' : 'playlists.unlistedMark',
+  );
+  const Icon = visibility === 'public' ? IconWorld : IconLink;
   return (
-    <Tooltip label={t('playlists.publicMark')}>
-      <IconWorld
+    <Tooltip label={label}>
+      <Icon
         size={16}
-        aria-label={t('playlists.publicMark')}
+        aria-label={label}
         role="img"
         style={{ flexShrink: 0, color: 'var(--mantine-color-dimmed)' }}
       />

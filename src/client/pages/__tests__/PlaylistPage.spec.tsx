@@ -23,7 +23,7 @@ const songs = Array.from(
 const long = {
   id: 7,
   name: 'Třicítka',
-  isPublic: false,
+  visibility: 'private',
   role: 'owner',
   songIds: songs.map((s) => s.id),
   songKeys: {},

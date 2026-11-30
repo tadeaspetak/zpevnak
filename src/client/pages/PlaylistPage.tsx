@@ -1,3 +1,4 @@
+import { opensToAnyone } from '#shared/playlistVisibility.ts';
 import { Button, Center, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
@@ -20,7 +21,7 @@ import { PageHeader } from '../components/PageHeader.tsx';
 import { PageLoader } from '../components/PageLoader.tsx';
 import { ShareModal } from '../components/ShareModal.tsx';
 import { SongPicker } from '../components/SongPicker.tsx';
-import { PublicMark } from '../components/PlaylistRow.tsx';
+import { VisibilityMark } from '../components/PlaylistRow.tsx';
 import { SongRow } from '../components/SongRow.tsx';
 import { Position, SortableSongs } from '../components/SortableSongs.tsx';
 import { putPlaylist, useCatalog } from '../data/catalog.ts';
@@ -182,7 +183,7 @@ export function PlaylistPage() {
               <Text size="sm" c="dimmed">
                 {facts.line}
               </Text>
-              {facts.isPublic && <PublicMark />}
+              <VisibilityMark visibility={facts.visibility} />
             </Group>
             {!isEditing && playlist.songIds.length > 0 && (
               <Button
@@ -234,7 +235,7 @@ export function PlaylistPage() {
                       <SongInPlaylist
                         song={song}
                         shift={playlist.songKeys[songId]}
-                        isPublic={playlist.isPublic}
+                        forVisitors={opensToAnyone(playlist.visibility)}
                       />
                     }
                     leading={
@@ -336,11 +337,12 @@ function PlaylistSettings({
 function SongInPlaylist({
   song,
   shift,
-  isPublic,
+  forVisitors,
 }: {
   song: SongRecord;
   shift: PlaylistRecord['songKeys'][number] | undefined;
-  isPublic: boolean;
+  /** Opened by visitors too, who don't see a private song in it (D128, D156). */
+  forVisitors: boolean;
 }) {
   const { t, tn } = useI18n();
   const notation = useNotation();
@@ -356,7 +358,7 @@ function SongInPlaylist({
         : semitones < 0
           ? tn('playlists.songDown', -semitones)
           : null,
-    isPublic && song.status === 'private' ? t('songs.notForVisitors') : null,
+    forVisitors && song.status === 'private' ? t('songs.notForVisitors') : null,
   ].filter(Boolean);
   return lines.length > 0 ? (
     <Text size="xs" c="dimmed">

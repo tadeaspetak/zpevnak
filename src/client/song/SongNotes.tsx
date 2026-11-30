@@ -33,7 +33,7 @@ import { useI18n } from '../i18n/index.tsx';
 import { NoteModal, type NewNote, type NoteTarget } from './NoteModal.tsx';
 import classes from './SongNotes.module.css';
 
-type Playing = Pick<PlaylistRecord, 'id' | 'name' | 'role' | 'isPublic'>;
+type Playing = Pick<PlaylistRecord, 'id' | 'name' | 'role' | 'visibility'>;
 
 /** Oldest first: a note answering another comes after it. */
 const byAge = (a: NoteRecord, b: NoteRecord) =>

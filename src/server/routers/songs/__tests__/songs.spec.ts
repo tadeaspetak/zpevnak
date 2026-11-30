@@ -390,12 +390,12 @@ describe('songs.delete', () => {
     const keep = await callerFor(author).songs.create({ source: SONG('Keep') });
     const p1 = await callerFor(author).playlists.create({
       name: 'One',
-      isPublic: false,
+      visibility: 'private',
       songIds: [song.id, keep.id, song.id],
     });
     await callerFor(other).playlists.create({
       name: 'Two',
-      isPublic: true,
+      visibility: 'public',
       songIds: [song.id],
     });
     expect(await callerFor(editor).songs.deleteImpact({ id: song.id })).toEqual({

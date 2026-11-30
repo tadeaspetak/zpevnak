@@ -93,7 +93,7 @@ export function AddToPlaylistModal({ songId, onClose }: Props) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              create.mutate({ name, isPublic: false, songIds: [songId] });
+              create.mutate({ name, visibility: 'private', songIds: [songId] });
             }}
           >
             <Stack gap="xs">

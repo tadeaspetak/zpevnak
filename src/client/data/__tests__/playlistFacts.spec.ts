@@ -11,7 +11,7 @@ const playlist = (over: Partial<PlaylistRecord>) =>
     songIds: [1, 2],
     role: 'owner',
     ownerName: 'Jana',
-    isPublic: false,
+    visibility: 'private',
     listmateCount: 0,
     updatedAt: '2026-11-10T10:00:00.000Z',
     ...over,
@@ -33,10 +33,10 @@ describe('playlistFacts (D112)', () => {
     }
   });
 
-  it('marks public apart, and leaves private unsaid', () => {
-    expect(playlistFacts(playlist({ isPublic: true }), { t, tn } as never).isPublic).toBe(
-      true,
-    );
+  it('says who the playlist is for, to mark it apart (D156)', () => {
+    expect(
+      playlistFacts(playlist({ visibility: 'unlisted' }), { t, tn } as never).visibility,
+    ).toBe('unlisted');
   });
 });
 
@@ -46,15 +46,24 @@ describe('groupPlaylists', () => {
       playlist({ id: 1, role: 'owner' }),
       playlist({ id: 2, role: 'owner', updatedAt: '2026-11-11T10:00:00.000Z' }),
       playlist({ id: 3, role: 'collaborator' }),
-      playlist({ id: 4, role: null }),
+      playlist({ id: 4, role: null, visibility: 'public' }),
       // Joined only to read: shared all the same.
       playlist({ id: 5, role: 'viewer' }),
+      // Someone else's unlisted one, on the device while it's played: in no list (D156).
+      playlist({ id: 6, role: null, visibility: 'unlisted' }),
+      // One's own unlisted one is one's own.
+      playlist({
+        id: 7,
+        role: 'owner',
+        visibility: 'unlisted',
+        updatedAt: '2026-11-10T10:00:00.000Z',
+      }),
     ];
     const groups = groupPlaylists(lists, { 1: 500 });
     expect({
       mine: groups.mine.map((p) => p.id),
       shared: groups.shared.map((p) => p.id),
       others: groups.others.map((p) => p.id),
-    }).toEqual({ mine: [1, 2], shared: [3, 5], others: [4] });
+    }).toEqual({ mine: [1, 2, 7], shared: [3, 5], others: [4] });
   });
 });

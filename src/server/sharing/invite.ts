@@ -62,7 +62,7 @@ export async function loadInvitePreview(
   const { rows } = await db.raw(
     invite.kind === 'playlist'
       ? /* sql */ `
-          SELECT p.name, p.is_public AS is_public, u.display_name AS owner_name
+          SELECT p.name, p.visibility <> 'private' AS is_public, u.display_name AS owner_name
           FROM playlists p JOIN users u ON u.id = p.owner_id
           WHERE p.id = :id
         `

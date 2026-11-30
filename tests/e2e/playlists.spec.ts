@@ -92,7 +92,11 @@ test('a reader joins by the reading link, only reads, and can edit once the owne
 test('a listmate taken out while editing leaves the editor', async ({ browser }) => {
   const owner = await signedIn(browser, 'user@zpevnak.test');
   // Public: after being taken out, they can still see it, just not edit it.
-  const { playlist, token } = await playlistWithInvite(owner, `Trh ${Date.now()}`, true);
+  const { playlist, token } = await playlistWithInvite(
+    owner,
+    `Trh ${Date.now()}`,
+    'public',
+  );
   const listmate = await signedIn(browser, 'editor@zpevnak.test');
   await listmate.request.post('/trpc/sharing.join', { data: { token } });
   await listmate.goto(`/playlist/${playlist.id}`);
@@ -129,7 +133,7 @@ test('a listmate without a confirmed email sees who is in, and can leave', async
   const asked: string[] = [];
   fresh.on(
     'request',
-    (r) => r.url().includes('playlists.setPublic') && asked.push(r.url()),
+    (r) => r.url().includes('playlists.setVisibility') && asked.push(r.url()),
   );
   await dialog.getByText('Public', { exact: true }).click();
   await expect(dialog.getByRole('radio', { name: /^Private/ })).toBeChecked();
@@ -170,7 +174,7 @@ test('an owner takes a song out by mistake and puts it back in its place', async
     .slice(0, 3)
     .map((s) => s.id);
   const created = await owner.request.post('/trpc/playlists.create', {
-    data: { name: `Pořadí ${Date.now()}`, isPublic: false, songIds: ids },
+    data: { name: `Pořadí ${Date.now()}`, visibility: 'private', songIds: ids },
   });
   const playlist = (await created.json()).result.data as { id: number };
   await owner.goto(`/playlist/${playlist.id}`);

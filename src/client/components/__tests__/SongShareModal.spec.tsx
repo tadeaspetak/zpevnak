@@ -22,7 +22,7 @@ const playlist = (id: number, name: string, songIds: number[], listmateCount: nu
     songIds,
     listmateCount,
     role: 'owner',
-    isPublic: false,
+    visibility: 'private',
     updatedAt: '2026-11-24T10:00:00.000Z',
   }) as PlaylistRecord;
 

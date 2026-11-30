@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  keepPlayed,
   mergeFetched,
   mergeSongs,
   playable,
@@ -112,12 +113,42 @@ describe('playable', () => {
   });
 });
 
+describe('keepPlayed', () => {
+  it('keeps the playlist being played though the sync didn’t send it (D156)', () => {
+    const local = new Map([
+      [1, playlist(1, [1])],
+      [2, playlist(2, [2])],
+    ]);
+    // Someone else's unlisted one, opened by its link: the sync sends only the listed.
+    const merged = keepPlayed(mergeFetched(local, [playlist(1, [1])]), local, 2);
+    expect([...merged.keys()].sort()).toEqual([1, 2]);
+  });
+
+  it('lets anything else the sync didn’t send go, and plays the sync’s copy when sent', () => {
+    const local = new Map([
+      [1, playlist(1, [1])],
+      [2, playlist(2, [2])],
+    ]);
+    expect([...keepPlayed(mergeFetched(local, []), local, null).keys()]).toEqual([]);
+    const fresh = playlist(1, [1, 3], '2026-11-11T10:00:00.000Z');
+    expect(keepPlayed(mergeFetched(local, [fresh]), local, 1).get(1)).toBe(fresh);
+  });
+});
+
 describe('fromDevice', () => {
   it('gives a playlist kept by an older version the fields it lacks (D131), not a crash', () => {
     const old = { id: 1, name: 'Vršek', songIds: [1] } as unknown as PlaylistRecord;
     expect(fromDevice(old).songKeys).toEqual({});
     const current = { ...old, songKeys: { 1: { semitones: 2, from: 0 } } };
     expect(fromDevice(current).songKeys).toEqual({ 1: { semitones: 2, from: 0 } });
+  });
+
+  it('reads who a playlist kept as public or not is for, public staying listed (D156)', () => {
+    const kept = (isPublic: boolean) =>
+      ({ id: 1, name: 'Vršek', songIds: [1], isPublic }) as unknown as PlaylistRecord;
+    expect(fromDevice(kept(true))).toMatchObject({ visibility: 'public' });
+    expect(fromDevice(kept(false))).toMatchObject({ visibility: 'private' });
+    expect(fromDevice(kept(true))).not.toHaveProperty('isPublic');
   });
 });
 

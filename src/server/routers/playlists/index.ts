@@ -5,7 +5,7 @@ import { create } from './playlists.create.ts';
 import { deletePlaylist } from './playlists.delete.ts';
 import { edit } from './playlists.edit.ts';
 import { rename } from './playlists.rename.ts';
-import { setPublic } from './playlists.setPublic.ts';
+import { setVisibility } from './playlists.setVisibility.ts';
 import { setSongKey } from './playlists.setSongKey.ts';
 
 // Sharing (invites, people, roles) is the sharing router's, for songs too.
@@ -15,7 +15,7 @@ export const playlistsRouter = router({
   create,
   edit,
   rename,
-  setPublic,
+  setVisibility,
   setSongKey,
   delete: deletePlaylist,
 });

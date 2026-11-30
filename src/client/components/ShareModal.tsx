@@ -1,7 +1,8 @@
-import { Divider, Modal, Stack } from '@mantine/core';
+import { Checkbox, Divider, Modal, Stack } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconEye } from '@tabler/icons-react';
 import { useNavigate } from 'react-router';
+import { opensToAnyone, PUBLIC_BY_DEFAULT } from '#shared/playlistVisibility.ts';
 import { url } from '#shared/urls.ts';
 import { putPlaylist } from '../data/catalog.ts';
 import { QrButton } from './QrCode.tsx';
@@ -43,8 +44,11 @@ export function ShareModal({ playlist, opened, onClose }: Props) {
           <VisibilitySwitch
             label={t('playlists.whoSees')}
             readOnly={!isOwner}
-            value={playlist.isPublic ? 'public' : 'private'}
-            onChange={(v) => edits.setPublic(v === 'public')}
+            value={opensToAnyone(playlist.visibility) ? 'public' : 'private'}
+            // Made public, it starts unlisted: a gig's set, not something for everyone (D156).
+            onChange={(v) =>
+              edits.setVisibility(v === 'public' ? PUBLIC_BY_DEFAULT : 'private')
+            }
             choices={{
               private: {
                 name: t('playlists.visibilityPrivate'),
@@ -56,6 +60,17 @@ export function ShareModal({ playlist, opened, onClose }: Props) {
               },
             }}
           />
+          {opensToAnyone(playlist.visibility) && (
+            <Checkbox
+              label={t('playlists.listed')}
+              description={t('playlists.listedWhat')}
+              checked={playlist.visibility === 'public'}
+              disabled={!isOwner}
+              onChange={(e) =>
+                edits.setVisibility(e.currentTarget.checked ? 'public' : 'unlisted')
+              }
+            />
+          )}
           {/* Always there, so the switch doesn't move things around: private, it still takes
               listmates straight in. */}
           <LinkField
@@ -63,7 +78,7 @@ export function ShareModal({ playlist, opened, onClose }: Props) {
             label={t('playlists.viewLinkTitle')}
             // Beside the invite to read, what this one does and doesn't.
             description={t(
-              playlist.isPublic
+              opensToAnyone(playlist.visibility)
                 ? 'playlists.viewLinkPublic'
                 : 'playlists.viewLinkPrivate',
             )}
@@ -104,7 +119,10 @@ function LeavePlaylist({ playlist }: { playlist: PlaylistRecord }) {
         // A public playlist stays visible after leaving, just no longer as yours.
         putPlaylist(
           playlist.id,
-          playlist.isPublic ? { ...playlist, role: null, listmateCount: null } : null,
+          // An unlisted one is in nobody's lists: it goes, as a private one does (D156).
+          playlist.visibility === 'public'
+            ? { ...playlist, role: null, listmateCount: null }
+            : null,
         );
         navigate(url.playlists());
       }}

@@ -1,3 +1,4 @@
+import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
 import { notifications } from '@mantine/notifications';
 import { applyOp, type PlaylistOp } from '#shared/playlistOps.ts';
 import { useMe } from '../hooks/useMe.ts';
@@ -26,7 +27,7 @@ export function usePlaylistEdits(playlistId: number) {
   };
   const editMutation = trpc.playlists.edit.useMutation(handlers);
   const renameMutation = trpc.playlists.rename.useMutation(handlers);
-  const publicMutation = trpc.playlists.setPublic.useMutation(handlers);
+  const visibilityMutation = trpc.playlists.setVisibility.useMutation(handlers);
 
   return {
     edit: (op: PlaylistOp) => {
@@ -41,8 +42,8 @@ export function usePlaylistEdits(playlistId: number) {
       renameMutation.mutate({ id: playlistId, name });
       queued();
     },
-    setPublic: (isPublic: boolean) => {
-      publicMutation.mutate({ id: playlistId, isPublic });
+    setVisibility: (visibility: PlaylistVisibility) => {
+      visibilityMutation.mutate({ id: playlistId, visibility });
       queued();
     },
   };

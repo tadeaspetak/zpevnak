@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { playlistVisibilitySchema } from '#shared/playlistVisibility.ts';
 import {
   idSchema,
   playlistNameSchema,
@@ -12,7 +13,7 @@ export const create = verifiedProcedure
   .input(
     z.object({
       name: playlistNameSchema,
-      isPublic: z.boolean(),
+      visibility: playlistVisibilitySchema,
       songIds: z.array(idSchema).max(PLAYLIST_MAX_SONGS).default([]),
     }),
   )
@@ -21,11 +22,11 @@ export const create = verifiedProcedure
       await assertSongsUsable(trx, input.songIds, ctx.user, null);
       const { rows } = await trx.raw(
         /* sql */ `
-          INSERT INTO playlists (owner_id, name, is_public)
-          VALUES (:ownerId, :name, :isPublic)
+          INSERT INTO playlists (owner_id, name, visibility)
+          VALUES (:ownerId, :name, :visibility)
           RETURNING id
         `,
-        { ownerId: ctx.user.id, name: input.name, isPublic: input.isPublic },
+        { ownerId: ctx.user.id, name: input.name, visibility: input.visibility },
       );
       const playlistId: number = rows[0].id;
       await writeSongs(trx, playlistId, input.songIds);

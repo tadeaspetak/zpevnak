@@ -112,7 +112,7 @@ export function PlaylistSongPage() {
         songIds: playlist.songIds,
         songKeys: playlist.songKeys,
         role: playlist.role,
-        isPublic: playlist.isPublic,
+        visibility: playlist.visibility,
         position,
         removed: followed?.removed ?? false,
       }}
@@ -127,8 +127,8 @@ type PlaylistContext = {
   /** The keys the playlist plays its songs in, where not their own (D131). */
   songKeys: PlaylistRecord['songKeys'];
   role: PlaylistRecord['role'];
-  /** Who a note for it reaches (D135): everyone who opens a public one. */
-  isPublic: boolean;
+  /** Who a note for it reaches (D135): everyone who opens one that opens to anyone (D156). */
+  visibility: PlaylistRecord['visibility'];
   position: number;
   /** Someone took the song out while it played: it stays, and next is the song after it. */
   removed: boolean;
@@ -231,7 +231,7 @@ function SongPlayer({
       id: playlist.id,
       name: playlist.name,
       role: playlist.role,
-      isPublic: playlist.isPublic,
+      visibility: playlist.visibility,
     },
     container: sheetEl,
   });

@@ -74,6 +74,9 @@ export const theme = createTheme({
     // A dialog's subject is its title: a heading, not body text.
     Modal: Modal.extend({
       styles: {
+        // A long dialog scrolls: what the keyboard brings into sight comes with room for its
+        // focus ring, not flush with the edge.
+        content: { scrollPaddingBlock: 'var(--mantine-spacing-xs)' },
         // A tinted header, set off by a rule, so the title doesn't blend into the content.
         header: {
           background: 'var(--modal-header-bg)',

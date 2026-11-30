@@ -98,7 +98,7 @@ test('an owner adds and removes songs from the keyboard', async ({ page }) => {
     (s) => s.id,
   );
   const created = await page.request.post('/trpc/playlists.create', {
-    data: { name: `Keyboard ${Date.now()}`, isPublic: false, songIds },
+    data: { name: `Keyboard ${Date.now()}`, visibility: 'private', songIds },
   });
   const playlistId: number = (await created.json()).result.data.id;
 
@@ -155,7 +155,7 @@ test('a bandmate opens an invite link, signs up there, and lands in the playlist
     data: { email: 'user@zpevnak.test', password: 'zpevnak-dev-password' },
   });
   const created = await owner.request.post('/trpc/playlists.create', {
-    data: { name: `Koleda ${Date.now()}`, isPublic: false, songIds: [] },
+    data: { name: `Koleda ${Date.now()}`, visibility: 'private', songIds: [] },
   });
   const playlist = (await created.json()).result.data as { id: number; name: string };
   const invite = await owner.request.post('/trpc/sharing.invite', {

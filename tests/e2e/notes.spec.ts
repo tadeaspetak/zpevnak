@@ -15,7 +15,7 @@ test('a band note, written at a line, is read by a visitor without an account (D
   );
   const name = `Zkouška ${Date.now()}`;
   const created = await owner.request.post('/trpc/playlists.create', {
-    data: { name, isPublic: true, songIds: [song?.id] },
+    data: { name, visibility: 'public', songIds: [song?.id] },
   });
   const playlist = (await created.json()).result.data as { id: number };
 

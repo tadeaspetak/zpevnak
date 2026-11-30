@@ -1,3 +1,4 @@
+import { inViewersLists } from '#shared/playlistVisibility.ts';
 import type { useI18n } from '../i18n/index.tsx';
 import type { PlaylistRecord } from './store.ts';
 
@@ -6,8 +7,8 @@ type I18n = Pick<ReturnType<typeof useI18n>, 't' | 'tn'>;
 /**
  * What to say about a playlist under its name, worded once for every place that shows it
  * (D112): its songs; for someone else's, whose it is (the name alone, as an artist under a
- * song); for one's own, how many listmates, when there are any. Public is shown apart, as a
- * mark: private is the normal case and says nothing.
+ * song); for one's own, how many listmates, when there are any. Public or unlisted is shown
+ * apart, as a mark (D156): private is the normal case and says nothing.
  */
 export function playlistFacts(playlist: PlaylistRecord, { tn }: I18n) {
   const line = [
@@ -19,7 +20,7 @@ export function playlistFacts(playlist: PlaylistRecord, { tn }: I18n) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return { line, isPublic: playlist.isPublic };
+  return { line, visibility: playlist.visibility };
 }
 
 /**
@@ -38,6 +39,7 @@ export function groupPlaylists(
     mine: sorted.filter((p) => p.role === 'owner'),
     // Joined to edit or only to read: shared with them either way.
     shared: sorted.filter((p) => p.role === 'collaborator' || p.role === 'viewer'),
-    others: sorted.filter((p) => p.role === null),
+    // An unlisted one of someone else's is on the device while it's played, not in a list (D156).
+    others: sorted.filter((p) => p.role === null && inViewersLists(p)),
   };
 }

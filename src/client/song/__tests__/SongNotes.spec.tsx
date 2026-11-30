@@ -1,3 +1,4 @@
+import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { notifications } from '@mantine/notifications';
 import { useMemo, useState } from 'react';
@@ -62,7 +63,7 @@ function Played({
   showChords = true,
   source = SOURCE,
 }: {
-  playlist: Pick<PlaylistRecord, 'id' | 'name' | 'role' | 'isPublic'> | null;
+  playlist: Pick<PlaylistRecord, 'id' | 'name' | 'role' | 'visibility'> | null;
   source?: string;
   showChords?: boolean;
 }) {
@@ -144,11 +145,15 @@ async function play(
   return container;
 }
 
-const vrsek = (role: PlaylistRecord['role'], name = 'Vršek', isPublic = false) => ({
+const vrsek = (
+  role: PlaylistRecord['role'],
+  name = 'Vršek',
+  visibility: PlaylistVisibility = 'private',
+) => ({
   id: 1,
   name,
   role,
-  isPublic,
+  visibility,
 });
 
 describe('notes on the song view (D135)', () => {
@@ -334,7 +339,7 @@ describe('notes on the song view (D135)', () => {
 
   it('says who will read a band note, a public playlist’s anyone, and names it whole', async () => {
     const long = 'Vánoční koncert na náměstí Míru 2026 sbor';
-    const sheet = await play(vrsek('owner', long, true), []);
+    const sheet = await play(vrsek('owner', long, 'public'), []);
     fireEvent.contextMenu(sheet.querySelector('[data-place="1"]') as HTMLElement);
     fireEvent.click(
       await screen.findByRole('menuitem', { name: 'Poznámka pro playlist' }),

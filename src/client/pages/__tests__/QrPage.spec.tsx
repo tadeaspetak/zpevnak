@@ -19,7 +19,7 @@ const song = {
 const playlist = {
   id: 7,
   name: 'Vánoce',
-  isPublic: true,
+  visibility: 'public',
   role: 'owner',
   songIds: [3],
   songKeys: {},

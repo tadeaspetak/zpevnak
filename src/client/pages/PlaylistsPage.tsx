@@ -1,3 +1,4 @@
+import { PUBLIC_BY_DEFAULT } from '#shared/playlistVisibility.ts';
 import {
   Alert,
   Button,
@@ -119,7 +120,11 @@ function NewPlaylistModal({ opened, onClose }: { opened: boolean; onClose: () =>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          create.mutate({ name, isPublic, songIds: [] });
+          create.mutate({
+            name,
+            visibility: isPublic ? PUBLIC_BY_DEFAULT : 'private',
+            songIds: [],
+          });
         }}
       >
         <Stack>

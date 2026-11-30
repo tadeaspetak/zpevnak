@@ -26,7 +26,7 @@ async function shared() {
   const collaborator = await createUser();
   const playlist = await callerFor(s.owner).playlists.create({
     name: 'Vánoce',
-    isPublic: false,
+    visibility: 'private',
     songIds: [s.a.id, s.b.id],
   });
   const { token } = await callerFor(s.owner).sharing.invite({
@@ -43,7 +43,7 @@ describe('playlists', () => {
     const { owner, a, b, c } = await setup();
     const playlist = await callerFor(owner).playlists.create({
       name: 'Zpátky',
-      isPublic: false,
+      visibility: 'private',
       songIds: [a.id, b.id, c.id],
     });
     await callerFor(owner).playlists.edit({
@@ -61,7 +61,7 @@ describe('playlists', () => {
     const { owner, a, b } = await setup();
     const playlist = await callerFor(owner).playlists.create({
       name: 'Dlouhá noc',
-      isPublic: false,
+      visibility: 'private',
       songIds: [],
     });
     await db.raw(
@@ -88,12 +88,12 @@ describe('playlists', () => {
     const { owner, a, b, c } = await setup();
     const playlist = await callerFor(owner).playlists.create({
       name: 'Vršek 2026',
-      isPublic: false,
+      visibility: 'private',
       songIds: [c.id, a.id, b.id, a.id],
     });
     expect(playlist).toMatchObject({
       name: 'Vršek 2026',
-      isPublic: false,
+      visibility: 'private',
       role: 'owner',
       listmateCount: 0,
       ownerName: owner.displayName,
@@ -104,8 +104,8 @@ describe('playlists', () => {
   it('shows a private playlist to its members only, and a public one to anyone', async () => {
     const { owner, stranger } = await setup();
     const api = callerFor(owner).playlists;
-    const mine = await api.create({ name: 'Mine', isPublic: false });
-    const open = await api.create({ name: 'Open', isPublic: true });
+    const mine = await api.create({ name: 'Mine', visibility: 'private' });
+    const open = await api.create({ name: 'Open', visibility: 'public' });
 
     await expect(callerFor(stranger).playlists.byId({ id: mine.id })).rejects.toThrow(
       'NOT_FOUND',
@@ -124,13 +124,13 @@ describe('playlists', () => {
       [
         'listmateCount',
         'id',
-        'isPublic',
         'name',
         'ownerName',
         'role',
         'songIds',
         'songKeys',
         'updatedAt',
+        'visibility',
       ].sort(),
     );
   });
@@ -150,7 +150,7 @@ describe('playlists', () => {
     const { owner, editor, c } = await setup();
     const api = callerFor(owner).playlists;
     await expect(
-      api.create({ name: 'With C', isPublic: false, songIds: [c.id] }),
+      api.create({ name: 'With C', visibility: 'private', songIds: [c.id] }),
     ).resolves.toBeTruthy();
     await callerFor(editor).songs.reject({
       id: c.id,
@@ -158,14 +158,14 @@ describe('playlists', () => {
       reason: 'duplicate',
     });
     await expect(
-      api.create({ name: 'With rejected C', isPublic: false, songIds: [c.id] }),
+      api.create({ name: 'With rejected C', visibility: 'private', songIds: [c.id] }),
     ).rejects.toThrow('NOT_FOUND');
   });
 
   it('needs a verified account to create one', async () => {
     const unverified = await createUser({ verified: false });
     await expect(
-      callerFor(unverified).playlists.create({ name: 'x', isPublic: false }),
+      callerFor(unverified).playlists.create({ name: 'x', visibility: 'private' }),
     ).rejects.toThrow('EMAIL_NOT_VERIFIED');
   });
 });
@@ -217,16 +217,16 @@ describe('editing the songs', () => {
     ).resolves.toMatchObject({
       name: 'Vánoce 2026',
     });
-    await expect(api.setPublic({ id: playlist.id, isPublic: true })).rejects.toThrow(
-      'FORBIDDEN',
-    );
+    await expect(
+      api.setVisibility({ id: playlist.id, visibility: 'public' }),
+    ).rejects.toThrow('FORBIDDEN');
   });
 
   it("refuses strangers and editors who aren't in the playlist, even on a public one", async () => {
     const { owner, stranger, editor, a } = await setup();
     const playlist = await callerFor(owner).playlists.create({
       name: 'Open',
-      isPublic: true,
+      visibility: 'public',
     });
     for (const user of [stranger, editor]) {
       await expect(
@@ -269,7 +269,10 @@ describe('sharing', () => {
 
   it("tells the playlist's own people how many collaborators it has, nobody else", async () => {
     const { owner, collaborator, stranger, playlist } = await shared();
-    await callerFor(owner).playlists.setPublic({ id: playlist.id, isPublic: true });
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'public',
+    });
     for (const member of [owner, collaborator]) {
       expect(
         (await callerFor(member).playlists.byId({ id: playlist.id })).listmateCount,
@@ -343,7 +346,10 @@ describe('sharing', () => {
       publicId: null,
       role: 'collaborator',
     });
-    await callerFor(owner).playlists.setPublic({ id: playlist.id, isPublic: true });
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'public',
+    });
     await expect(callerFor(null).sharing.invitePreview({ token })).resolves.toMatchObject(
       {
         publicId: playlist.id,
@@ -471,7 +477,7 @@ describe('readers', () => {
     const refused = [
       () => api.edit({ id: playlist.id, op: { type: 'add', songId: c.id } }),
       () => api.rename({ id: playlist.id, name: 'Moje' }),
-      () => api.setPublic({ id: playlist.id, isPublic: true }),
+      () => api.setVisibility({ id: playlist.id, visibility: 'public' }),
       () => share.invite({ kind: 'playlist', id: playlist.id, role: 'viewer' }),
       () => api.delete({ id: playlist.id }),
     ];
@@ -728,7 +734,7 @@ describe('a rejected song in a playlist', () => {
     const { owner, stranger, editor, a, b, c } = await setup();
     const playlist = await callerFor(owner).playlists.create({
       name: 'Gig',
-      isPublic: true,
+      visibility: 'public',
       songIds: [a.id, b.id, c.id],
     });
     await callerFor(editor).songs.reject({
@@ -826,5 +832,75 @@ describe('a key per playlist (D131)', () => {
     ]);
     await api.edit({ id: playlist.id, op: { type: 'remove', songId: a.id, index: 1 } });
     expect((await api.byId({ id: playlist.id })).songKeys).toEqual({});
+  });
+});
+
+describe('an unlisted playlist (D156)', () => {
+  async function gig() {
+    const s = await shared();
+    await callerFor(s.owner).playlists.setVisibility({
+      id: s.playlist.id,
+      visibility: 'unlisted',
+    });
+    return s;
+  }
+  const ids = (list: { id: number }[]) => list.map((p) => p.id);
+
+  it('opens by its link for anyone, signed in or not, songs and all', async () => {
+    const { stranger, playlist, a, b } = await gig();
+    for (const viewer of [stranger, null]) {
+      await expect(
+        callerFor(viewer).playlists.byId({ id: playlist.id }),
+      ).resolves.toMatchObject({
+        visibility: 'unlisted',
+        role: null,
+        songIds: [a.id, b.id],
+      });
+    }
+  });
+
+  it('is in nobody’s lists but its own people’s, where a public one is in everyone’s', async () => {
+    const { owner, collaborator, stranger, playlist } = await gig();
+    expect(ids(await callerFor(owner).playlists.all())).toContain(playlist.id);
+    expect(ids(await callerFor(collaborator).playlists.all())).toContain(playlist.id);
+    expect(ids(await callerFor(stranger).playlists.all())).not.toContain(playlist.id);
+    expect(ids(await callerFor(null).playlists.all())).not.toContain(playlist.id);
+
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'public',
+    });
+    expect(ids(await callerFor(stranger).playlists.all())).toContain(playlist.id);
+    expect(ids(await callerFor(null).playlists.all())).toContain(playlist.id);
+  });
+
+  it('is its owner’s to make, made private it closes again', async () => {
+    const { owner, collaborator, stranger, playlist } = await gig();
+    await expect(
+      callerFor(collaborator).playlists.setVisibility({
+        id: playlist.id,
+        visibility: 'public',
+      }),
+    ).rejects.toThrow('FORBIDDEN');
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'private',
+    });
+    await expect(callerFor(stranger).playlists.byId({ id: playlist.id })).rejects.toThrow(
+      'NOT_FOUND',
+    );
+  });
+
+  it('is made so from the start, as the app makes a new public playlist', async () => {
+    const { owner, stranger } = await setup();
+    const made = await callerFor(owner).playlists.create({
+      name: 'Trh',
+      visibility: 'unlisted',
+    });
+    expect(made.visibility).toBe('unlisted');
+    await expect(
+      callerFor(stranger).playlists.byId({ id: made.id }),
+    ).resolves.toBeTruthy();
+    expect(ids(await callerFor(stranger).playlists.all())).not.toContain(made.id);
   });
 });

@@ -28,7 +28,7 @@ async function invite(name: string) {
   });
   const playlist = await callerFor(owner).playlists.create({
     name,
-    isPublic: false,
+    visibility: 'private',
     songIds: [],
   });
   return (
@@ -76,7 +76,7 @@ describe('the pages', () => {
     const b = await callerFor(owner).songs.create({ source: SONG('Tralala', 'Bára') });
     const playlist = await callerFor(owner).playlists.create({
       name: 'Vánoce',
-      isPublic: true,
+      visibility: 'public',
       songIds: [a.id, b.id],
     });
 
@@ -106,12 +106,12 @@ describe('the pages', () => {
     const song = await callerFor(owner).songs.create({ source: SONG('Lalala', 'Bára') });
     const open = await callerFor(owner).playlists.create({
       name: 'Vánoce',
-      isPublic: true,
+      visibility: 'public',
       songIds: [song.id],
     });
     const closed = await callerFor(owner).playlists.create({
       name: 'Tajné',
-      isPublic: false,
+      visibility: 'private',
       songIds: [song.id],
     });
 
@@ -120,6 +120,14 @@ describe('the pages', () => {
     // "qr" is no place in the playlist: the playlist's own preview, not a song's.
     const listQr = await request(app).get(url.playlistQr(open)).expect(200);
     expect(ogTag(listQr.text, 'og:title')).toBe('Vánoce');
+    // Unlisted, its link is meant to be passed on: it previews as a public one (D156).
+    const unlisted = await callerFor(owner).playlists.create({
+      name: 'Trh',
+      visibility: 'unlisted',
+      songIds: [song.id],
+    });
+    const unlistedQr = await request(app).get(url.playlistQr(unlisted)).expect(200);
+    expect(ogTag(unlistedQr.text, 'og:title')).toBe('Trh');
     const privateQr = await request(app).get(url.playlistQr(closed)).expect(200);
     expect(privateQr.text).toBe(shell);
   });
@@ -134,7 +142,7 @@ describe('the pages', () => {
     ] as const) {
       const playlist = await callerFor(owner).playlists.create({
         name: `P${count}`,
-        isPublic: true,
+        visibility: 'public',
         songIds: Array.from({ length: count }, () => song.id),
       });
       const res = await request(app).get(url.playlist(playlist)).expect(200);
@@ -147,7 +155,7 @@ describe('the pages', () => {
     const song = await callerFor(owner).songs.create({ source: SONG('Lalala', 'Bára') });
     const playlist = await callerFor(owner).playlists.create({
       name: 'Tajné',
-      isPublic: false,
+      visibility: 'private',
       songIds: [song.id],
     });
     for (const path of [url.playlist(playlist), url.playlistSong(playlist, 1)]) {

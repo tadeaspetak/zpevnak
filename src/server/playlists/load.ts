@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { opensToAnyone, type PlaylistVisibility } from '#shared/playlistVisibility.ts';
 import { editsAsMember, type JoinRole, type MemberRole } from '#shared/roles.ts';
 import type { SessionUser } from '../auth/sessions.ts';
 import { SONG_READABLE } from '../songs/record.ts';
@@ -9,7 +10,7 @@ type PlaylistRow = {
   owner_id: number;
   owner_name: string;
   name: string;
-  is_public: boolean;
+  visibility: PlaylistVisibility;
   updated_at: Date;
   song_ids: number[];
   listmate_count: number;
@@ -19,18 +20,29 @@ type PlaylistRow = {
 };
 
 /**
- * Whether the viewer may open playlist `p`: a public one anyone, else its owner and the people
- * it is shared with. Binds `:viewerId` (null: signed out).
+ * Whether the viewer may open playlist `p`: a public or unlisted one anyone (D156), else its
+ * owner and the people it is shared with. Binds `:viewerId` (null: signed out).
  */
 export const PLAYLIST_VISIBLE = /* sql */ `
-  (p.is_public OR p.owner_id = :viewerId OR EXISTS (
+  (p.visibility <> 'private' OR p.owner_id = :viewerId OR EXISTS (
+    SELECT 1 FROM playlist_collaborators c
+    WHERE c.playlist_id = p.id AND c.user_id = :viewerId
+  ))
+`;
+
+/**
+ * Whether playlist `p` is in the viewer's lists (and so on their device): a public one, and
+ * their own and those shared with them. An unlisted one opens by its link only (D156).
+ */
+const PLAYLIST_LISTED = /* sql */ `
+  (p.visibility = 'public' OR p.owner_id = :viewerId OR EXISTS (
     SELECT 1 FROM playlist_collaborators c
     WHERE c.playlist_id = p.id AND c.user_id = :viewerId
   ))
 `;
 
 const PLAYLIST_SELECT = /* sql */ `
-  SELECT p.id, p.owner_id, u.display_name AS owner_name, p.name, p.is_public, p.updated_at,
+  SELECT p.id, p.owner_id, u.display_name AS owner_name, p.name, p.visibility, p.updated_at,
          -- Only the songs the viewer may read: someone outside the playlist doesn't learn of a
          -- private song in it, not even that one is there (D128). Its people read them all.
          coalesce(
@@ -79,7 +91,7 @@ function toPlaylistRecord(row: PlaylistRow, viewer: SessionUser | null) {
   return {
     id: row.id,
     name: row.name,
-    isPublic: row.is_public,
+    visibility: row.visibility,
     ownerName: row.owner_name,
     role,
     // Who is in a playlist is its own people's business: null to anyone else (D79). Everyone
@@ -98,12 +110,15 @@ function toPlaylistRecord(row: PlaylistRow, viewer: SessionUser | null) {
 }
 export type PlaylistRecord = ReturnType<typeof toPlaylistRecord>;
 
-/** Every playlist the viewer may open: their own, those they collaborate on, public ones. */
-export async function loadVisiblePlaylists(db: Knex, viewer: SessionUser | null) {
+/**
+ * Every playlist in the viewer's lists: their own, those shared with them, the public ones. Not
+ * an unlisted one of someone else's, which opens by its link (`loadVisiblePlaylist`, D156).
+ */
+export async function loadListedPlaylists(db: Knex, viewer: SessionUser | null) {
   const { rows } = await db.raw<{ rows: PlaylistRow[] }>(
     /* sql */ `
       ${PLAYLIST_SELECT}
-      WHERE ${PLAYLIST_VISIBLE}
+      WHERE ${PLAYLIST_LISTED}
       GROUP BY p.id, u.display_name
       ORDER BY p.updated_at DESC
     `,
@@ -124,7 +139,7 @@ export async function loadVisiblePlaylist(
   );
   const row = rows[0];
   const record = row ? toPlaylistRecord(row, viewer) : null;
-  if (!record || (!record.isPublic && !record.role)) {
+  if (!record || (!opensToAnyone(record.visibility) && !record.role)) {
     fail('NOT_FOUND', 'NOT_FOUND');
   }
   return record;

@@ -104,8 +104,8 @@ async function seedDevData() {
   if (existing.length === 0) {
     const { rows } = await db.raw(
       /* sql */ `
-        INSERT INTO playlists (owner_id, name, is_public)
-        VALUES (:userId, 'Vršek 2026', true)
+        INSERT INTO playlists (owner_id, name, visibility)
+        VALUES (:userId, 'Vršek 2026', 'public')
         RETURNING id
       `,
       { userId },

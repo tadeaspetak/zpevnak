@@ -99,6 +99,15 @@ describe('searchPlaylists', () => {
     expect(searchPlaylists(lists, '2026 vánoce')).toEqual([]);
     expect(searchPlaylists(lists, ' ')).toEqual([]);
   });
+
+  it('leaves out someone else’s unlisted playlist, on the device only while it’s played (D156)', () => {
+    const lists = [
+      { id: 1, name: 'Trh', role: null, visibility: 'unlisted' },
+      { id: 2, name: 'Trh 2', role: 'owner', visibility: 'unlisted' },
+      { id: 3, name: 'Trh 3', role: null, visibility: 'public' },
+    ] as PlaylistRecord[];
+    expect(searchPlaylists(lists, 'trh').map((p) => p.id)).toEqual([2, 3]);
+  });
 });
 
 describe('searchTags', () => {

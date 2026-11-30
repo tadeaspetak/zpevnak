@@ -1,3 +1,4 @@
+import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
 import { describe, expect, it } from 'vitest';
 import type { JoinRole } from '#shared/roles.ts';
 import type { SessionUser } from '../../../auth/sessions.ts';
@@ -280,7 +281,7 @@ describe('making a song public or private', () => {
     const song = await callerFor(owner).songs.create({ source: SONG('Omylem') });
     await callerFor(owner).playlists.create({
       name: 'Moje',
-      isPublic: false,
+      visibility: 'private',
       songIds: [song.id],
     });
     await expect(
@@ -325,7 +326,7 @@ describe('making a song public or private', () => {
     const song = await callerFor(owner).songs.create({ source: SONG('Oblíbená') });
     await callerFor(other).playlists.create({
       name: 'Cizí',
-      isPublic: false,
+      visibility: 'private',
       songIds: [song.id],
     });
     await expect(
@@ -369,10 +370,13 @@ describe('making a song public or private', () => {
 });
 
 /** A private playlist of `owner`'s with a reader and a collaborator, joined by its links. */
-async function bandPlaylist(owner: SessionUser, isPublic = false) {
+async function bandPlaylist(
+  owner: SessionUser,
+  visibility: PlaylistVisibility = 'private',
+) {
   const playlist = await callerFor(owner).playlists.create({
     name: 'Kapela',
-    isPublic,
+    visibility,
     songIds: [],
   });
   const join = async (role: JoinRole) => {
@@ -443,7 +447,7 @@ describe('a playlist shares its private songs with its people (D128)', () => {
   it('outside a public playlist, nobody learns it is there, not even its place', async () => {
     const { owner, stranger, editor, song } = await setup();
     const other = await callerFor(owner).songs.create({ source: SONG('Veřejná') });
-    const { playlist } = await bandPlaylist(owner, true);
+    const { playlist } = await bandPlaylist(owner, 'public');
     for (const songId of [song.id, other.id]) {
       await callerFor(owner).playlists.edit({
         id: playlist.id,
@@ -478,7 +482,7 @@ describe('a playlist shares its private songs with its people (D128)', () => {
     });
     const own = await callerFor(reader).playlists.create({
       name: 'Moje',
-      isPublic: false,
+      visibility: 'private',
       songIds: [song.id],
     });
     const { token } = await callerFor(reader).sharing.invite({
@@ -553,7 +557,7 @@ describe('a playlist shares its private songs with its people (D128)', () => {
     await expect(
       callerFor(collaborator).playlists.create({
         name: 'Moje',
-        isPublic: false,
+        visibility: 'private',
         songIds: [song.id],
       }),
     ).resolves.toMatchObject({ songIds: [song.id] });
@@ -564,7 +568,7 @@ describe('a playlist shares its private songs with its people (D128)', () => {
     await expect(
       callerFor(stranger).playlists.create({
         name: 'Cizí',
-        isPublic: false,
+        visibility: 'private',
         songIds: [song.id],
       }),
     ).rejects.toThrow('NOT_FOUND');
