@@ -385,7 +385,6 @@ export const cs = {
   'editor.cheatSheet': 'Jak na ChordPro',
   'qr.title': 'QR kód',
   'qr.label': 'QR kód: {name}',
-  'qr.open': 'QR kód na celou stránku, k ukázání nebo vytištění',
   'qr.print': 'Vytisknout',
   'editor.artist': 'Interpret',
   'editor.artistHint':

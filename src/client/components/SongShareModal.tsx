@@ -10,7 +10,7 @@ import { useOnline } from '../hooks/useOnline.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { trpc } from '../trpc.ts';
 import { ErrorText } from './ErrorText.tsx';
-import { QrLink } from './QrCode.tsx';
+import { QrButton } from './QrCode.tsx';
 import {
   LeaveButton,
   LinkField,
@@ -130,8 +130,8 @@ export function SongShareModal({ song, opened, onClose }: Props) {
             label={t('songs.linkTitle')}
             description={t(isPrivate ? 'songs.linkPrivate' : 'songs.linkPublic')}
             link={viewLink}
+            extra={<QrButton to={url.songQr(song)} />}
           />
-          <QrLink link={viewLink} to={url.songQr(song)} name={song.title} />
         </ShareSection>
 
         {isPrivate && isOwner && <SongPlaylists song={song} />}

@@ -390,7 +390,6 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.cheatSheet': 'ChordPro in a nutshell',
   'qr.title': 'QR code',
   'qr.label': 'QR code: {name}',
-  'qr.open': 'The QR code on a page of its own, to show or print',
   'qr.print': 'Print',
   'editor.artist': 'Artist',
   'editor.artistHint':

@@ -4,7 +4,7 @@ import { IconEye } from '@tabler/icons-react';
 import { useNavigate } from 'react-router';
 import { url } from '#shared/urls.ts';
 import { putPlaylist } from '../data/catalog.ts';
-import { QrLink } from './QrCode.tsx';
+import { QrButton } from './QrCode.tsx';
 import { usePlaylistEdits } from '../data/playlistEdits.ts';
 import { leavePlaylist, usePlayer } from '../data/session.ts';
 import type { PlaylistRecord } from '../data/store.ts';
@@ -68,8 +68,8 @@ export function ShareModal({ playlist, opened, onClose }: Props) {
                 : 'playlists.viewLinkPrivate',
             )}
             link={viewLink}
+            extra={<QrButton to={url.playlistQr(playlist)} />}
           />
-          <QrLink link={viewLink} to={url.playlistQr(playlist)} name={playlist.name} />
         </ShareSection>
 
         {/* Mounted while the dialog is open: closing it hands any undo to a toast. */}

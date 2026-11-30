@@ -755,8 +755,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   up or down is a scroll as before, and a wide tab that scrolls sideways keeps its own.
 - **D155. A song or a playlist as a QR code** (the owner's idea, 2026-11-30, after the carol
   gig: others open what's being played without typing an address). The code holds the view link,
-  the same as "Odkaz na prohlížení": no invite, no permission. It sits small in both sharing
-  dialogs, under that link, and a tap opens it on a page of its own (`/song/…/qr`,
+  the same as "Odkaz na prohlížení": no invite, no permission. In both sharing dialogs it is
+  a QR button in that link's field, beside "copy" (the owner's call: the code itself in the
+  dialog stood out too much), which opens it on a page of its own (`/song/…/qr`,
   `/playlist/…/qr`): the title (and a song's artist), the code large enough to scan from a few
   steps away, its address under it, "Vytisknout"; paper gets just those, and the screen stays on
   while it's shown. "QR kód" is in every song's ⋯ menu, as most songs have no sharing dialog.

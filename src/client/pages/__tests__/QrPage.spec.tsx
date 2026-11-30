@@ -83,10 +83,10 @@ describe('the QR code of a song or a playlist (D155)', () => {
     expect(print).toHaveBeenCalledOnce();
   });
 
-  it('is in the playlist’s sharing dialog too, a tap away from its own page', async () => {
+  it('is a button in the playlist’s sharing dialog, not the code itself', async () => {
     renderApp(<ShareModal playlist={playlist} opened onClose={() => {}} />);
-    const link = await screen.findByRole('link', { name: /QR kód na celou stránku/ });
-    expect(link.getAttribute('href')).toBe('/playlist/7-vanoce/qr');
-    expect(screen.getByRole('img', { name: 'QR kód: Vánoce' })).toBeTruthy();
+    const button = await screen.findByRole('link', { name: 'QR kód' });
+    expect(button.getAttribute('href')).toBe('/playlist/7-vanoce/qr');
+    expect(screen.queryByRole('img', { name: 'QR kód: Vánoce' })).toBeNull();
   });
 });

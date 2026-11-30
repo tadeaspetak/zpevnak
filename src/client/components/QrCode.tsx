@@ -1,8 +1,8 @@
-import { Text, UnstyledButton } from '@mantine/core';
+import { IconQrcode } from '@tabler/icons-react';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
 import { encode } from 'uqr';
 import { useI18n } from '../i18n/index.tsx';
+import { IconButton } from './IconButton.tsx';
 import classes from './QrCode.module.css';
 
 /**
@@ -37,19 +37,14 @@ export function QrCode({ value, label }: { value: string; label: string }) {
 }
 
 /**
- * A sharing dialog's QR code (D155): small, beside a line saying a tap opens it on a page of its
- * own, large enough to scan across a room or to print.
+ * A sharing dialog's way to the link's QR code (D155): a button beside "copy" in its field, to
+ * the code's own page. The dialog stays small; the page is a tap away, and back is one more.
  */
-export function QrLink({ link, to, name }: { link: string; to: string; name: string }) {
+export function QrButton({ to }: { to: string }) {
   const { t } = useI18n();
   return (
-    <UnstyledButton component={Link} to={to} className={classes.link}>
-      <div className={classes.small}>
-        <QrCode value={link} label={t('qr.label', { name })} />
-      </div>
-      <Text size="sm" c="var(--brand-text)">
-        {t('qr.open')}
-      </Text>
-    </UnstyledButton>
+    <IconButton label={t('qr.title')} to={to}>
+      <IconQrcode size={18} />
+    </IconButton>
   );
 }
