@@ -10,6 +10,7 @@ import { useOnline } from '../hooks/useOnline.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { trpc } from '../trpc.ts';
 import { ErrorText } from './ErrorText.tsx';
+import { QrLink } from './QrCode.tsx';
 import {
   LeaveButton,
   LinkField,
@@ -53,6 +54,7 @@ export function SongShareModal({ song, opened, onClose }: Props) {
       : blockers.data?.reportedByOthers
         ? t('songs.cantGoPrivateReported')
         : null;
+  const viewLink = `${window.location.origin}${url.song(song)}`;
   // Until the server has said, the way back isn't offered.
   const privateClosed = !isPrivate && (!blockers.data || whyNotPrivate !== null);
 
@@ -127,8 +129,9 @@ export function SongShareModal({ song, opened, onClose }: Props) {
             icon={<IconEye size={16} />}
             label={t('songs.linkTitle')}
             description={t(isPrivate ? 'songs.linkPrivate' : 'songs.linkPublic')}
-            link={`${window.location.origin}${url.song(song)}`}
+            link={viewLink}
           />
+          <QrLink link={viewLink} to={url.songQr(song)} name={song.title} />
         </ShareSection>
 
         {isPrivate && isOwner && <SongPlaylists song={song} />}

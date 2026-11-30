@@ -388,6 +388,10 @@ export const en: Record<keyof typeof cs, string> = {
     'Chords above the lyrics, say from another site? Just paste them: you’ll be offered a conversion.',
   'editor.addMissing': 'Add “{title}” as a new song',
   'editor.cheatSheet': 'ChordPro in a nutshell',
+  'qr.title': 'QR code',
+  'qr.label': 'QR code: {name}',
+  'qr.open': 'The QR code on a page of its own, to show or print',
+  'qr.print': 'Print',
   'editor.artist': 'Artist',
   'editor.artistHint':
     'In the song’s text as {artist: …}. Suggests how other songs write it.',

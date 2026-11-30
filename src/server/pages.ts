@@ -165,6 +165,18 @@ export function pages(db: Knex, shell: (url: string) => Promise<string>) {
       return playlist ? playlistPreview(playlist) : null;
     }),
   );
+  // A QR code's page previews as what it opens (D155); matched before a playlist's positions.
+  router.get(
+    routes.songQr,
+    page((p) => songPreview(db, p.songRef as string)),
+  );
+  router.get(
+    routes.playlistQr,
+    page(async (p) => {
+      const playlist = await publicPlaylist(db, p.playlistRef as string);
+      return playlist ? playlistPreview(playlist) : null;
+    }),
+  );
   router.get(
     routes.playlistSong,
     page((p) => playlistSongPreview(db, p.playlistRef as string, p.position as string)),

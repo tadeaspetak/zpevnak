@@ -17,12 +17,12 @@ import {
 import { editsAsMember } from '#shared/roles.ts';
 import { usePinnedTranspose, usePrefs } from '../data/prefs.ts';
 import { playPlaylist, songPlayed, usePlayer } from '../data/session.ts';
-import type { PlaylistRecord, SongRecord } from '../data/store.ts';
+import type { PlaylistRecord } from '../data/store.ts';
 import { isPlainTap, useHideOnScroll } from '../hooks/useHideOnScroll.ts';
 import { useKeys } from '../hooks/useKeys.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useNotation } from '../hooks/useNotation.ts';
-import { useOnline } from '../hooks/useOnline.ts';
+import { useSong } from '../data/song.ts';
 import { usePinch } from '../hooks/usePinch.ts';
 import { useSwipe } from '../hooks/useSwipe.ts';
 import { useWakeLock } from '../hooks/useWakeLock.ts';
@@ -133,23 +133,6 @@ type PlaylistContext = {
   /** Someone took the song out while it played: it stays, and next is the song after it. */
   removed: boolean;
 };
-
-/**
- * Finds the song in the catalog; failing that (a song the device hasn't synced yet), asks the
- * server. Offline there is no one to ask: `offline` says why it isn't here.
- */
-function useSong(songId: number | null) {
-  const { songs, loaded, synced } = useCatalog();
-  const online = useOnline();
-  const fromCatalog = songId === null ? undefined : songs.get(songId);
-  const fallback = trpc.songs.byId.useQuery(
-    { id: songId ?? 0 },
-    { enabled: songId !== null && loaded && synced && !fromCatalog, retry: false },
-  );
-  const song: SongRecord | undefined = fromCatalog ?? fallback.data;
-  const pending = !loaded || (!fromCatalog && online && (!synced || fallback.isLoading));
-  return { song, pending, offline: !online && !song };
-}
 
 function SongPlayer({
   songId,

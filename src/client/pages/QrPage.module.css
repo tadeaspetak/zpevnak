@@ -1,0 +1,19 @@
+/* Large enough to scan from a few steps away, and never taller than the screen. */
+.code {
+  width: min(100%, 60dvh, 28rem);
+
+  @media print {
+    width: 12cm;
+  }
+}
+
+.link {
+  overflow-wrap: anywhere;
+}
+
+/* Paper gets the title, the code and its address: nothing to tap. */
+.screenOnly {
+  @media print {
+    display: none;
+  }
+}

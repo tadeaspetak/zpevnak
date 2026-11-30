@@ -383,6 +383,10 @@ export const cs = {
     'Akordy nad textem, třeba z jiného webu, stačí vložit: nabídne se převod.',
   'editor.addMissing': 'Přidat „{title}“ jako novou písničku',
   'editor.cheatSheet': 'Jak na ChordPro',
+  'qr.title': 'QR kód',
+  'qr.label': 'QR kód: {name}',
+  'qr.open': 'QR kód na celou stránku, k ukázání nebo vytištění',
+  'qr.print': 'Vytisknout',
   'editor.artist': 'Interpret',
   'editor.artistHint':
     'V textu písničky jako {artist: …}. Napoví, jak ho píšou ostatní písničky.',

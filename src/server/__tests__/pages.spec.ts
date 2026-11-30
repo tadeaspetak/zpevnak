@@ -101,6 +101,29 @@ describe('the pages', () => {
     }
   });
 
+  it('previews a QR code’s page as what it opens, and a private playlist’s as nothing (D155)', async () => {
+    const owner = await createUser();
+    const song = await callerFor(owner).songs.create({ source: SONG('Lalala', 'Bára') });
+    const open = await callerFor(owner).playlists.create({
+      name: 'Vánoce',
+      isPublic: true,
+      songIds: [song.id],
+    });
+    const closed = await callerFor(owner).playlists.create({
+      name: 'Tajné',
+      isPublic: false,
+      songIds: [song.id],
+    });
+
+    const songQr = await request(app).get(url.songQr(song)).expect(200);
+    expect(ogTag(songQr.text, 'og:title')).toBe('Lalala · Bára');
+    // "qr" is no place in the playlist: the playlist's own preview, not a song's.
+    const listQr = await request(app).get(url.playlistQr(open)).expect(200);
+    expect(ogTag(listQr.text, 'og:title')).toBe('Vánoce');
+    const privateQr = await request(app).get(url.playlistQr(closed)).expect(200);
+    expect(privateQr.text).toBe(shell);
+  });
+
   it('counts the songs in Czech', async () => {
     const owner = await createUser();
     const song = await callerFor(owner).songs.create({ source: SONG() });

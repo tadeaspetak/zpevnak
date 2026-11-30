@@ -1,0 +1,18 @@
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.small {
+  width: 7.5rem;
+  flex: none;
+}

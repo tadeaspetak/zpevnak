@@ -25,6 +25,8 @@ export const url = {
   home: () => '/',
   song: (song: SongLink) => `/song/${ref(song.id, `${song.title} ${song.artist ?? ''}`)}`,
   editSong: (id: number) => `/song/${id}/edit`,
+  /** The song's view link as a QR code, on a page of its own to show or print (D155). */
+  songQr: (song: SongLink) => `${url.song(song)}/qr`,
   /** A song not found by a search: its title to start from, and the playlist it is for. */
   newSong: (from?: { title?: string; playlistId?: number }) => {
     const params = new URLSearchParams();
@@ -41,6 +43,8 @@ export const url = {
   tag: (tag: string) => `/tag/${encodeURIComponent(tagKey(tag))}`,
   playlists: () => '/playlists',
   playlist: (playlist: PlaylistLink) => `/playlist/${ref(playlist.id, playlist.name)}`,
+  /** The playlist's view link as a QR code (D155). */
+  playlistQr: (playlist: PlaylistLink) => `${url.playlist(playlist)}/qr`,
   /** `position` counts from 1, as people do. */
   playlistSong: (playlist: PlaylistLink, position: number) =>
     `${url.playlist(playlist)}/${position}`,
@@ -89,10 +93,13 @@ export const routes = {
   home: '/',
   song: '/song/:songRef',
   editSong: '/song/:id/edit',
+  songQr: '/song/:songRef/qr',
   newSong: '/new',
   tag: '/tag/:tagKey',
   playlists: '/playlists',
   playlist: '/playlist/:playlistRef',
+  /** Before `playlistSong` wherever routes are matched in order: "qr" is no position. */
+  playlistQr: '/playlist/:playlistRef/qr',
   playlistSong: '/playlist/:playlistRef/:position',
   join: '/join/:token',
   queue: '/queue',
