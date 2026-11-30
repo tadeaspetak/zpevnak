@@ -49,7 +49,7 @@ entry that says which it replaces and what changed.
   song, per device. (2026-11-09)
 - **D25. Two columns only where they fit** (≥ 62em) and only when the song asks (`{columns}`).
   (2026-11-09) _Narrowed by D88; the song's say replaced by D108._
-- **D26. The screen stays awake** on a song (Wake Lock). (2026-11-09)
+- **D26. The screen stays awake** on a song (Wake Lock). (2026-11-09) _Kept when the browser lets go: D153._
 
 ## Navigation
 
@@ -741,3 +741,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   name, so "Ledecký" offers "Janek Ledecký"; left, a name that differs from a known one only in
   capitals and accents is written the catalog's way. Anything may still be written. Several
   artist lines become one once the field is used; an emptied one stays `{artist: }`.
+- **D153. The wake lock holds through a gig** (refines D26; the screen went dark at the first
+  carol gig, 2026-11-29). Browsers let go of the lock on their own, on a phone even with the song
+  in sight; it is now taken again each time, and a request refused before the page was touched
+  (iOS home-screen apps) is tried again on the next touch, so a tap on the sheet is enough. A
+  phone that refuses it outright (iOS before 18.4 as a home-screen app, Low Power Mode) still
+  sleeps as set.
