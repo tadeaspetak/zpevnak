@@ -19,7 +19,6 @@ import {
   IconNotes,
   IconPlaylist,
   IconPlaylistAdd,
-  IconQrcode,
   IconPlus,
   IconTag,
   IconTrash,
@@ -243,14 +242,6 @@ export function SongToolbar(props: Props) {
                   {t('songs.share')}
                 </Menu.Item>
               )}
-              {/* For everyone: most songs have no sharing dialog to hold it (D155). */}
-              <Menu.Item
-                component={Link}
-                to={url.songQr(song)}
-                leftSection={<IconQrcode size={16} />}
-              >
-                {t('qr.title')}
-              </Menu.Item>
               {/* Who can edit the song fixes it; everyone else reports it to the editors. */}
               {report &&
                 ('to' in report ? (

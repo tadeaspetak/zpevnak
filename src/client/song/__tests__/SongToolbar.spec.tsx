@@ -93,7 +93,6 @@ describe('SongToolbar: the song’s tags (D118)', () => {
     expect(items.map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
       ['Vánoční', '/tag/vanocni'],
       ['Lidová', '/tag/lidova'],
-      ['QR kód', '/song/42-pisen/qr'],
       ['Nahlásit chybu', null],
     ]);
   });
@@ -102,21 +101,8 @@ describe('SongToolbar: the song’s tags (D118)', () => {
     toolbar(0);
     fireEvent.click(screen.getByRole('button', { name: 'Další možnosti' }));
     const items = await screen.findAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toEqual(['QR kód', 'Nahlásit chybu']);
+    expect(items.map((item) => item.textContent)).toEqual(['Nahlásit chybu']);
     expect(screen.queryByText('Štítky')).toBeNull();
-  });
-});
-
-describe('SongToolbar: the song’s QR code (D155)', () => {
-  beforeEach(() => {
-    localStorage.setItem('zpevnak.locale', 'cs');
-  });
-
-  it('offers it to everyone, a public song having no sharing dialog to hold it', async () => {
-    toolbar(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Další možnosti' }));
-    const item = await screen.findByRole('menuitem', { name: 'QR kód' });
-    expect(item.getAttribute('href')).toMatch(/^\/song\/\d+[^/]*\/qr$/);
   });
 });
 
@@ -157,12 +143,12 @@ describe('SongToolbar: a private song (D127)', () => {
 
   it('offers its people the sharing, a collaborator editing but not deleting', async () => {
     toolbar(0, mine, true, false);
-    expect(await menu()).toEqual(['Sdílení', 'QR kód', 'Upravit']);
+    expect(await menu()).toEqual(['Sdílení', 'Upravit']);
   });
 
   it('offers no report to the songbook’s author, who can’t see the song', async () => {
     toolbar(0, { ...mine, role: 'viewer' } as SongRecord);
-    expect(await menu()).toEqual(['Sdílení', 'QR kód']);
+    expect(await menu()).toEqual(['Sdílení']);
   });
 
   it('offers the owner of a public song the sharing, to take it back', async () => {
