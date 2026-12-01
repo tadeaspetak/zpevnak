@@ -233,7 +233,7 @@ export const cs = {
   'playlists.sharedWithMe': 'Sdílené se mnou',
   'playlists.public': 'Veřejné',
   'playlists.publicMark': 'Veřejný: vidí ho kdokoliv',
-  'playlists.unlistedMark': 'Veřejný, jen přes odkaz: v seznamech není',
+  'playlists.unlistedMark': 'Otevře ho, kdo má odkaz. Mezi veřejnými playlisty není.',
   'playlists.listed': 'Ukázat mezi veřejnými playlisty',
   'playlists.listedWhat':
     'Najde ho každý v Playlistech i ve vyhledávání. Jinak jen ten, kdo má odkaz nebo QR kód.',

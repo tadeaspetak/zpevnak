@@ -234,7 +234,8 @@ export const en: Record<keyof typeof cs, string> = {
   'playlists.sharedWithMe': 'Shared with me',
   'playlists.public': 'Public',
   'playlists.publicMark': 'Public: anyone can see it',
-  'playlists.unlistedMark': 'Public by its link only: in no lists',
+  'playlists.unlistedMark':
+    'Opens for anyone with its link. Not among the public playlists.',
   'playlists.listed': 'List it among the public playlists',
   'playlists.listedWhat':
     'Anyone finds it in Playlists and in search. Otherwise only someone with its link or QR code.',
