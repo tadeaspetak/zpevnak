@@ -63,7 +63,8 @@ printed to the server log.
 - **Offline first.** The whole catalog (songs, playlists and notes the viewer can see) lives in
   IndexedDB (`src/client/data/`) and is searched on the device with MiniSearch. `songs.sync`
   sends what changed since a cursor; `playlists.all` and `notes.visible` send everything (they
-  are small). Reads go through `useCatalog()`, not tRPC queries. After a mutation, put the
+  are small): every playlist in the viewer's lists, as an unlisted one of someone else's comes
+  by its link, and the sync keeps the playlist being played (`keepPlayed`, D156). Reads go through `useCatalog()`, not tRPC queries. After a mutation, put the
   returned record into the catalog (`putSong`, `putPlaylist`, `putNote`). A change of viewer
   (sign-in, sign-out) clears the device copy before fetching (`syncCatalog`). Offline, requests
   that write wait for the connection and say so (`notifyIfQueued`, D133), in memory only: lost
@@ -171,7 +172,7 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
 - **Theme first, then one shared component (D105).** A default that holds everywhere goes in
   `src/client/theme.ts` (`ActionIcon` subtle grey, `Badge` neutral, `Alert` grey, a `Modal`
   header tinted and ruled); what a theme can't do gets one component, not a copy per page:
-  `IconButton` (an icon with its tooltip and name), `ConfirmModal`, `showUndoToast`, `InstallButton` (D141), `SongLabel`, `PageLoader`, `QrCode` (D155),
+  `IconButton` (an icon with its tooltip and name), `ConfirmModal`, `showUndoToast`, `InstallButton` (D141), `SongLabel`, `PageLoader`, `QrCode` (D155), `PlaylistVisibilityField` (D156),
   `SettingsButton` (every setting, and "Načíst novinky", on every page). Breakpoints are the theme's: `useWide`,
   `usePhone` in code, `$mantine-breakpoint-*` in CSS.
 - **The song is played with gestures, not menus:** a tap hides the bars (D93, D109), a swipe
@@ -203,8 +204,7 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
 
 ## Deployment and production
 
-Live at **https://zpevnak.cz** (D140; first played at a Christmas carol gig, early December
-2026). The old `zpevnak.tadeaspetak.com` and `www.zpevnak.cz` send pages on to it
+Live at **https://zpevnak.cz** (D140; first played at a Christmas carol gig, 2026-11-29). The old `zpevnak.tadeaspetak.com` and `www.zpevnak.cz` send pages on to it
 (`movedTo` in `urls.ts`). Everything on personal accounts.
 
 - **Deploy:** `yarn deploy` (`scripts/deploy.sh`): builds the current commit on Cloud Build and

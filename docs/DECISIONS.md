@@ -287,7 +287,7 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   `R:`, `2.` into sections, `Capo 2` into `{capo: 2}`, and a heading of one or two lines into
   title and artist. It is typed in like a paste, so undo takes it back; "Nechat" keeps the text
   as it is. In the shared editor, so new, edit and review all have it (D4 stands: still
-  ChordPro). (2026-11-10)
+  ChordPro). (2026-11-10) _A song in the old songbook's way, offered this one's way: D151._
 - **D95. Unsaved ChordPro is a draft on the device,** one per page and song, kept as it is
   typed: the back arrow, search, a reload or a flat battery don't lose it, and the page says
   "Neuložené úpravy z minula" with a way to throw them away. Saved, approved or rejected, the
@@ -371,7 +371,8 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   mnou**, **Veřejné** (empty ones left out), the most recent first in each. Under the name: the
   songs; for someone else's, the owner's name alone (as an artist under a song); for one's own,
   the listmates when there are any. Public is a small globe; private, the normal case, is
-  unmarked. The same line wherever a playlist shows (`playlistFacts`). (2026-11-11)
+  unmarked. The same line wherever a playlist shows (`playlistFacts`). (2026-11-11) _An
+  unlisted playlist is marked with a link, and someone else's is in no list: D156._
 - **D113. One settings panel, everywhere; sharing in boxes; the account in tabs.** The sliders
   icon beside search on every page opens every setting on this device: how songs are shown
   (size, chords, columns, diagrams), full screen as a switch (so it says whether it's on; the
@@ -397,7 +398,8 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   stiff; English keeps "listmate". Every dialog's header is tinted and ruled, in the theme.
   Elsewhere: full screen is an app setting, not a song one; a new song's untouched example
   says a song can just be pasted (and clears it); roles use the device's own picker; home shows
-  3 recent songs and 3 recent playlists. Czech copy says "kdokoliv". (2026-11-12)
+  3 recent songs and 3 recent playlists. Czech copy says "kdokoliv". (2026-11-12) _A playlist
+  made Veřejný is unlisted unless listed: D156._
 - **D116. "Načíst novinky" is in the settings, on every page** (refines D74). A full button at
   the bottom of the popover, which also gets the playlist being played; the song view in an
   installed app has no reload otherwise. The icon stays only on a playlist's page, where a
@@ -453,7 +455,8 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   itself, so it shows what the join page shows. Czech, the shell's language: a previewer brings
   no reader to choose another. Names never follow a preposition (Czech would decline them). The
   tab title stays the app's. Development serves pages the same way (Vite in `custom` mode).
-  (2026-11-23)
+  (2026-11-23) _A QR code's page previews as what it opens: D155; an unlisted playlist as a
+  public one: D156._
 - **D126. Someone in a playlist edits it or only reads it.** Three roles: the owner, **Může
   upravovat** (collaborator: the songs and the name, as before) and **Jen čte** (viewer: sees
   it, private too, sees who else is in it, may leave). Phrases, not nouns, so nobody needs the
@@ -477,7 +480,8 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   other devices (`song_withdrawals`); a private song's id never goes out in `song_deletions`.
   Until a playlist shares its songs (phase 3), a private song goes only into a private playlist
   whose people can all read it already. Lists mark it with a lock. Phase 2 of
-  `.planning/done/private-songs-and-roles.md`. (2026-11-23)
+  `.planning/done/private-songs-and-roles.md`. (2026-11-23) _Its link as a QR code, in the
+  sharing dialog: D155._
 - **D128. A playlist shares its private songs with its people.** Everyone in a playlist, a
   reader too, reads every private song in it, for as long as they are in it and the song is;
   worked out from the memberships as they are, never copied. Reading only: it gives no role in

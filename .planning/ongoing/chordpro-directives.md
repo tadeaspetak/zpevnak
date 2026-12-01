@@ -137,6 +137,15 @@ when edited (most for bare verses), none on their own. Tadeáš tried it on thre
 to be done (2026-11-27): the other nine went through `songs.update` as him, dry run first, each a
 version; now none of production's 29 gets the offer or the tidy.
 
+**In use (2026-11-28):** songs come over in batches Tadeáš picks. Each file is arranged and
+tidied, its tags cut to what the song is (an artist's name among them goes), checked (a key, every
+line in a section, every chord read, no parser warning), then added through `songs.create` as
+him, read first and dry-run, so it waits in the queue for him to read and approve, like any new
+song. The first batch: the first ten of the Vršek list not yet in (#34–#43). The audit can't
+judge the words or where a chord sits: that's the review's. An artist written two ways in the
+catalog ("Ledecký", "Janek Ledecký") made the editor's artist field suggest the catalog's
+spelling (D152).
+
 ### 4. The songbook's bands and lists as playlists
 
 The band and event tags, and `playlists/*.lst`, as playlists for whoever plays them. Needs the

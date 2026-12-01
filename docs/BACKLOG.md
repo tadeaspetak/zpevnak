@@ -131,16 +131,26 @@ Agreed to leave, for now:
   real devices: the screen staying awake, full screen, dragging with a finger, the on-screen
   keyboard over a dialog, real iPhone, iPad and Android. Accepted: changes made offline are
   lost if the app closes before the connection returns (the toast says so).
+- **After the first carol gig (2026-11-29, D153–D156):** the wake lock is taken again whenever
+  the phone lets go of it (D153); still to see on the owner's phone. If an older iPhone run from
+  the home screen still sleeps (iOS before 18.4 refuses the lock there), the known way round is
+  a tiny silent looping video, at some battery cost: only if needed. The iPad's rubber band
+  and swipe drift (D154) are CSS and touch handling a real iPad has to confirm. QR codes (D155)
+  and unlisted playlists (D156) are in use for the next gig.
+- **Unlisted playlists, one edge (D156):** a visitor who opens someone else's unlisted playlist
+  without pressing Hrát, then "Načíst novinky", sees the page say it's gone; opening the link
+  again brings it back. Playing it keeps it. Fix only if it bites.
 - **Home-screen app and updates:** no reload in an installed app; "Načíst novinky" fetches data
   and checks for a new app version (D74, D75), from the settings on every page (D116, D117).
   If that proves not enough, consider pull-to-refresh.
-- **Importing the old songbook:** deliberately not done (D11). Songs get added one by one, which is
-  also how they get checked; `~/dev/projects/songbook` has ~430 ChordPro files to draw from.
-  What their text keeps and how a save writes it: D150; the editor offers to rewrite one this
-  songbook's way (D151); the bands' tags and lists as playlists are phase 4 of
-  `.planning/ongoing/chordpro-directives.md`.
+- **Bringing the old songbook over:** no bulk import (D11): songs come in batches the owner
+  picks, each arranged (D151) and tidied (D150), added as him through `songs.create`, and
+  waiting in the queue for him to read and approve. The first: ten from the Vršek list
+  (2026-11-28, #34–#43), still pending review. `~/dev/projects/songbook` has ~430 files, ~307 of
+  them songs with words (the rest band chord charts). The bands' tags and lists as playlists
+  are phase 4 of `.planning/ongoing/chordpro-directives.md`.
 - **Plans:** what a song's ChordPro holds in `.planning/ongoing/` (phases 1–3 done, D150–D151;
-  the bands as playlists next); song history, credits and suggestions (slice 1 done, D86;
+  the songs coming over in batches; the bands as playlists waiting on the owner and his friend); song history, credits and suggestions (slice 1 done, D86;
   suggested changes would be one more tab in the queue, D144); after the first rehearsal (all
   but D-1). Done: private songs and roles, notes on songs, reports and song comments
   (D143–D146) (`.planning/done/`).
