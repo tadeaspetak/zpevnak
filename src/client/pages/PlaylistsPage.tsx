@@ -1,19 +1,11 @@
-import { PUBLIC_BY_DEFAULT } from '#shared/playlistVisibility.ts';
-import {
-  Alert,
-  Button,
-  Group,
-  Modal,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
+import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconPlus } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ErrorText } from '../components/ErrorText.tsx';
+import { PlaylistVisibilityField } from '../components/PlaylistVisibilityField.tsx';
 import { Page } from '../components/Page.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { PageLoader } from '../components/PageLoader.tsx';
@@ -106,7 +98,7 @@ function NewPlaylistModal({ opened, onClose }: { opened: boolean; onClose: () =>
   const { t } = useI18n();
   const navigate = useNavigate();
   const [name, setName] = useState('');
-  const [isPublic, setIsPublic] = useState(false);
+  const [visibility, setVisibility] = useState<PlaylistVisibility>('private');
   const create = trpc.playlists.create.useMutation({
     onSuccess: (playlist) => {
       putPlaylist(playlist.id, playlist);
@@ -120,11 +112,7 @@ function NewPlaylistModal({ opened, onClose }: { opened: boolean; onClose: () =>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          create.mutate({
-            name,
-            visibility: isPublic ? PUBLIC_BY_DEFAULT : 'private',
-            songIds: [],
-          });
+          create.mutate({ name, visibility, songIds: [] });
         }}
       >
         <Stack>
@@ -136,11 +124,7 @@ function NewPlaylistModal({ opened, onClose }: { opened: boolean; onClose: () =>
             required
             data-autofocus
           />
-          <Switch
-            label={t('playlists.isPublic')}
-            checked={isPublic}
-            onChange={(e) => setIsPublic(e.currentTarget.checked)}
-          />
+          <PlaylistVisibilityField value={visibility} onChange={setVisibility} />
           {/* The server trims the name: a name of spaces is no name. */}
           <Button type="submit" loading={create.isPending} disabled={!name.trim()}>
             {t('playlists.create')}

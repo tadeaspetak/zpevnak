@@ -228,7 +228,6 @@ export const cs = {
   'playlists.none': 'Zatím žádné playlisty.',
   'playlists.new': 'Nový playlist',
   'playlists.name': 'Název',
-  'playlists.isPublic': 'Veřejný: kdo má odkaz, uvidí ho i bez přihlášení',
   'playlists.create': 'Vytvořit',
   'playlists.mine': 'Moje',
   'playlists.sharedWithMe': 'Sdílené se mnou',

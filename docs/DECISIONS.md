@@ -773,7 +773,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   (D125); it is just in nobody's lists or search but its owner's and its people's, as
   `playlists.all` sends only what's listed. Nothing about access: a convenience, not a lock.
   The dialog keeps Soukromý | Veřejný; made Veřejný, a playlist is unlisted, and "Ukázat mezi
-  veřejnými playlisty" under it lists it. A new playlist made Veřejný starts unlisted too. The
+  veřejnými playlisty" under it lists it. A new playlist is made with the same field
+  (`PlaylistVisibilityField`, the owner's call: all three chosen from the start). The
   playlists public before stay listed, as they were. In the lists a public playlist keeps its
   globe, an unlisted one has a link. A visitor's device keeps someone else's unlisted playlist
   while it's played (the sync keeps the playlist being played), not in a list after.

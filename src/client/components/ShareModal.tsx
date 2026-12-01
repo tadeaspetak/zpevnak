@@ -1,22 +1,17 @@
-import { Checkbox, Divider, Modal, Stack } from '@mantine/core';
+import { Divider, Modal, Stack } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconEye } from '@tabler/icons-react';
 import { useNavigate } from 'react-router';
-import { opensToAnyone, PUBLIC_BY_DEFAULT } from '#shared/playlistVisibility.ts';
+import { opensToAnyone } from '#shared/playlistVisibility.ts';
 import { url } from '#shared/urls.ts';
 import { putPlaylist } from '../data/catalog.ts';
+import { PlaylistVisibilityField } from './PlaylistVisibilityField.tsx';
 import { QrButton } from './QrCode.tsx';
 import { usePlaylistEdits } from '../data/playlistEdits.ts';
 import { leavePlaylist, usePlayer } from '../data/session.ts';
 import type { PlaylistRecord } from '../data/store.ts';
 import { useI18n } from '../i18n/index.tsx';
-import {
-  LeaveButton,
-  LinkField,
-  SharePeople,
-  ShareSection,
-  VisibilitySwitch,
-} from './SharePeople.tsx';
+import { LeaveButton, LinkField, SharePeople, ShareSection } from './SharePeople.tsx';
 
 type Props = { playlist: PlaylistRecord; opened: boolean; onClose: () => void };
 
@@ -41,36 +36,11 @@ export function ShareModal({ playlist, opened, onClose }: Props) {
     >
       <Stack gap="xl">
         <ShareSection title={t('playlists.whoSees')}>
-          <VisibilitySwitch
-            label={t('playlists.whoSees')}
+          <PlaylistVisibilityField
+            value={playlist.visibility}
+            onChange={edits.setVisibility}
             readOnly={!isOwner}
-            value={opensToAnyone(playlist.visibility) ? 'public' : 'private'}
-            // Made public, it starts unlisted: a gig's set, not something for everyone (D156).
-            onChange={(v) =>
-              edits.setVisibility(v === 'public' ? PUBLIC_BY_DEFAULT : 'private')
-            }
-            choices={{
-              private: {
-                name: t('playlists.visibilityPrivate'),
-                what: t('playlists.privateWhat'),
-              },
-              public: {
-                name: t('playlists.visibilityPublic'),
-                what: t('playlists.publicWhat'),
-              },
-            }}
           />
-          {opensToAnyone(playlist.visibility) && (
-            <Checkbox
-              label={t('playlists.listed')}
-              description={t('playlists.listedWhat')}
-              checked={playlist.visibility === 'public'}
-              disabled={!isOwner}
-              onChange={(e) =>
-                edits.setVisibility(e.currentTarget.checked ? 'public' : 'unlisted')
-              }
-            />
-          )}
           {/* Always there, so the switch doesn't move things around: private, it still takes
               listmates straight in. */}
           <LinkField

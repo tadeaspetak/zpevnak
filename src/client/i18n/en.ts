@@ -229,7 +229,6 @@ export const en: Record<keyof typeof cs, string> = {
   'playlists.none': 'No playlists yet.',
   'playlists.new': 'New playlist',
   'playlists.name': 'Name',
-  'playlists.isPublic': 'Public: anyone with its link sees it, no account needed',
   'playlists.create': 'Create',
   'playlists.mine': 'Mine',
   'playlists.sharedWithMe': 'Shared with me',
