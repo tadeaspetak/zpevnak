@@ -230,7 +230,8 @@ Live at **https://zpevnak.cz** (D140; first played at a Christmas carol gig, 202
   `.env.local` itself, then calls `appRouter.createCaller` as the owner: `songs.update` with
   `seenAt` from when the song was read, `songs.delete`. The change is then checked like any edit
   and recorded as a version (D86). Read first, dry-run, then apply.
-- **Email:** Resend, sending from `noreply@zpevnak.tadeaspetak.com`.
+- **Email:** Resend, sending from `noreply@zpevnak.cz`, the app's own domain (D157; `deploy.sh`
+  takes it from `PRODUCTION_ORIGIN`). DKIM, the `send` subdomain and DMARC are at Wedos.
 - **Users:** the owner (`tadeaspetak@gmail.com`) is admin in production.
 - **Free tier:** Cloud Build ~3 min a build (2,500 free min/month), images within 0.5 GB.
 

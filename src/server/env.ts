@@ -9,7 +9,7 @@ const schema = z.object({
   // every browser comes from one address.
   AUTH_LIMIT: z.coerce.number().int().positive().default(30),
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default('Zpěvňák <noreply@zpevnak.tadeaspetak.com>'),
+  EMAIL_FROM: z.string().default('Zpěvňák <noreply@zpevnak.cz>'),
 });
 
 // The email key is checked where the server starts (main.ts), not here: migrations load this

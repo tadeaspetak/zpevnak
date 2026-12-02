@@ -34,6 +34,6 @@ gcloud run deploy "$SERVICE" \
   --memory 512Mi \
   --cpu-boost \
   --set-secrets "DATABASE_URL=database-url:latest,RESEND_API_KEY=resend-api-key:latest" \
-  --set-env-vars "^|^APP_URL=$URL|EMAIL_FROM=Zpěvňák <noreply@zpevnak.tadeaspetak.com>"
+  --set-env-vars "^|^APP_URL=$URL|EMAIL_FROM=Zpěvňák <noreply@${URL#https://}>"
 
 echo "Deployed $SHA. $URL"

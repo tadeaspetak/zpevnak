@@ -622,7 +622,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   the old address, so an installed app updates onto a version that moves itself (`main.tsx`).
   A new address is a new origin: everyone signs in once more there, and the device's copy of
   the catalog is fetched again; an app added to a home screen is added again. Email stays
-  from `noreply@zpevnak.tadeaspetak.com` (its Resend domain works; nobody sees it).
+  from `noreply@zpevnak.tadeaspetak.com` (its Resend domain works; nobody sees it). _Wrong:
+  everyone who gets one sees it; it comes from zpevnak.cz: D157._
 - **D141. Zpěvňák offers itself for the home screen** (the owner's call, 2026-11-26). On a
   phone or tablet (a coarse pointer: never a laptop, a touchscreen one included), unless it is
   already open from the home screen: a card on the overview, "Zpěvňák jako aplikace", hidden
@@ -782,3 +783,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   playlists public before stay listed, as they were. In the lists a public playlist keeps its
   globe, an unlisted one has a link. A visitor's device keeps someone else's unlisted playlist
   while it's played (the sync keeps the playlist being played), not in a list after.
+- **D157. Email comes from the app's own domain** (the owner's call, 2026-12-02; refines D140).
+  `noreply@zpevnak.cz`, not `@zpevnak.tadeaspetak.com`: a sign-in or reset email linking to one
+  domain from another reads as spam to filters and to careful people. The deploy writes the
+  sender from `PRODUCTION_ORIGIN`, so the two can't drift. zpevnak.cz is verified in Resend
+  (DKIM, the `send` subdomain, DMARC `p=none` at Wedos); the old domain stays there until an
+  email from the new one has arrived.
