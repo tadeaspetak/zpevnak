@@ -787,5 +787,5 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   `noreply@zpevnak.cz`, not `@zpevnak.tadeaspetak.com`: a sign-in or reset email linking to one
   domain from another reads as spam to filters and to careful people. The deploy writes the
   sender from `PRODUCTION_ORIGIN`, so the two can't drift. zpevnak.cz is verified in Resend
-  (DKIM, the `send` subdomain, DMARC `p=none` at Wedos); the old domain stays there until an
-  email from the new one has arrived.
+  (DKIM, the `send` subdomain, DMARC `p=none` at Wedos); the first email from it arrived in the
+  inbox on 2026-12-02, and the old domain can go.
