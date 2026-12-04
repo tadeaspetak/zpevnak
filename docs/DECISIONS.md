@@ -803,3 +803,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   plays them in (D131), as far as the copier may put each in a playlist of their own. Someone
   else's rejected song stays behind (D77), and the toast says how many did. Not its people,
   invites or notes. Online only: the copy needs the server's id.
+- **D160. A long-press's menu stays open on iOS** (the owner's find on an iPad, 2026-12-04;
+  refines D135). The long-press is ours (`useLinePress`): Mantine has none for touch, and opens
+  the menu it gives. On the finger lifting, Safari on iOS makes up mouse events though the lift
+  was cancelled, and their `mousedown` outside the menu just opened closed it at once. For 400 ms
+  after a long-press ends, those are swallowed before anything hears them; a real tap after
+  that works as ever. Android Firefox never sent them.

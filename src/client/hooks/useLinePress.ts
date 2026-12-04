@@ -4,6 +4,30 @@ import { useEffect, useRef } from 'react';
 export const LONG_PRESS_MS = 500;
 /** How far a finger may wander and still be pressing, not scrolling (px). */
 const SLOP = 10;
+/** How long after a long-press ends the mouse events a browser makes up for it are swallowed. */
+const GHOST_MS = 400;
+const GHOSTS = ['mousedown', 'mouseup', 'click'] as const;
+
+/**
+ * Swallows, for a moment, the mouse events Safari on iOS makes up when a finger lifts after a
+ * long-press, though the lift was cancelled: their `mousedown` lands outside the menu the press
+ * just opened, and the menu takes it for a click away and closes (D160). Caught before anything
+ * on the page hears them; a real tap a moment later works as ever.
+ */
+function swallowGhostClicks() {
+  const swallow = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  for (const type of GHOSTS) {
+    document.addEventListener(type, swallow, { capture: true });
+  }
+  setTimeout(() => {
+    for (const type of GHOSTS) {
+      document.removeEventListener(type, swallow, { capture: true });
+    }
+  }, GHOST_MS);
+}
 
 export type LinePress = { place: number; x: number; y: number };
 
@@ -74,9 +98,13 @@ export function useLinePress(
     };
     const onTouchEnd = (e: TouchEvent) => {
       cancel();
-      if (pressed && e.cancelable) {
-        // No click after the press: it would hide the toolbar, or close the menu just opened.
-        e.preventDefault();
+      if (pressed) {
+        // No click after the press: it would close the menu just opened. Cancelling the lift is
+        // enough for most browsers; Safari on iOS makes up the mouse events all the same.
+        if (e.cancelable) {
+          e.preventDefault();
+        }
+        swallowGhostClicks();
       }
     };
     const onContextMenu = (e: MouseEvent) => {

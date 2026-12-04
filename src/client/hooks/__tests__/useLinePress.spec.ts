@@ -16,6 +16,8 @@ describe('useLinePress (D135)', () => {
     renderHook(() => useLinePress(sheet, onPress));
   });
   afterEach(() => {
+    // A press's swallowing of made-up clicks ends on a timer: let it, before the next test.
+    vi.runOnlyPendingTimers();
     vi.useRealTimers();
     sheet.remove();
   });
@@ -44,6 +46,32 @@ describe('useLinePress (D135)', () => {
     expect(fireEvent.touchEnd(line, { changedTouches: at(50) })).toBe(false);
     fireEvent.touchStart(line, { touches: at(50) });
     expect(fireEvent.touchEnd(line, { changedTouches: at(50) })).toBe(true);
+  });
+
+  it('swallows the mouse events Safari makes up after the lift, and only for a moment (D160)', () => {
+    const heard = vi.fn();
+    document.addEventListener('mousedown', heard);
+    fireEvent.touchStart(line, { touches: at(50) });
+    vi.advanceTimersByTime(LONG_PRESS_MS);
+    fireEvent.touchEnd(line, { changedTouches: at(50) });
+    // What iOS sends at the lifted finger: the menu would take it for a click away.
+    fireEvent.mouseDown(document.body);
+    fireEvent.click(line);
+    expect(heard).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    fireEvent.mouseDown(document.body);
+    expect(heard).toHaveBeenCalledOnce();
+    document.removeEventListener('mousedown', heard);
+  });
+
+  it('leaves a plain tap’s clicks alone', () => {
+    const heard = vi.fn();
+    document.addEventListener('mousedown', heard);
+    fireEvent.touchStart(line, { touches: at(50) });
+    fireEvent.touchEnd(line, { changedTouches: at(50) });
+    fireEvent.mouseDown(document.body);
+    expect(heard).toHaveBeenCalledOnce();
+    document.removeEventListener('mousedown', heard);
   });
 
   it('answers a right-click at once, and Android’s long-press only once', () => {
