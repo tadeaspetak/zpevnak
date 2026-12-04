@@ -855,4 +855,6 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   5 idle minutes (kept awake it would run out of its monthly compute). Not chosen: one minimum
   instance (~100 SEK a month, twice the budget, and the database would sleep anyway), Neon paid
   and awake (~$20–25), Cloud SQL (~$10–17), a droplet for both sites (~$7–8, and a server to
-  run).
+  run). _Live 2026-12-04 (`3a9700c`): the server listens 6 ms after "Already up to date"; the
+  first visitor-made cold start since is still to be read from the logs (the slow requests,
+  then the lines around one, `--order=asc`)._
