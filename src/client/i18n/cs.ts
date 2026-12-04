@@ -196,7 +196,6 @@ export const cs = {
   'notes.showInText': 'Ukázat v textu',
   'notes.editorWillFix': 'Opraví ji editor.',
   'notes.byAuthor': 'Autor: {name}',
-  'notes.todo': 'TODO',
   'notes.done': 'Hotovo',
   'notes.deleted': 'Poznámka je smazaná.',
   'notes.mark': 'Poznámka',

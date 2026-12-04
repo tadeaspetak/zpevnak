@@ -832,6 +832,31 @@ la la [D]la
     });
   });
 
+  it('opens a note to change as a note: whose it is, no checkboxes (D163)', async () => {
+    await play(null, [note(1, { text: 'tiše' })]);
+    fireEvent.click(screen.getByRole('button', { name: /tiše/ }));
+    expect(await screen.findByRole('heading', { name: 'Poznámka' })).toBeTruthy();
+    expect(screen.getByText('Jen pro tebe.')).toBeTruthy();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('opens a TODO to change as a TODO, done its only box, and keeps it one (D163)', async () => {
+    await play(null, [note(1, { text: 'naučit se', todo: true })]);
+    fireEvent.click(screen.getByRole('button', { name: /naučit se/ }));
+    expect(await screen.findByRole('heading', { name: 'TODO' })).toBeTruthy();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hotovo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
+    await vi.waitFor(() =>
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.filter(([input]) => String(input).includes('notes.update'))
+          .map(([, init]) => JSON.parse(String(init?.body))[0]),
+      ).toEqual([{ id: 1, text: 'naučit se', todo: true, done: true }]),
+    );
+  });
+
   it('writes a TODO as its own kind, not a checkbox on a note (D147, D149)', async () => {
     const sheet = await play(null, []);
     fireEvent.contextMenu(sheet.querySelector('[data-place="1"]') as HTMLElement);

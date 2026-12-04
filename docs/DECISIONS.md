@@ -686,7 +686,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   „…“ (playing from one you may edit), Chyba v písničce (pro editory a autora písničky; once
   fixed it leaves the song, and its reporter keeps it, resolved), Komentář do písničky (pro
   všechny). The TODO checkbox stays only for changing one's own note, where it's ticked done.
-  _The kind chosen in the line's menu, not in the dialog: D149._
+  _The kind chosen in the line's menu, not in the dialog: D149._ _A TODO stays a TODO, its box "Hotovo" only: D163._
 - **D148. The corners the walks hadn't reached** (the owner's calls, 2026-11-26, after a walk of
   offline, tablets, an approved song's author and long playlists). Changes made offline wait in
   memory only: closed before the connection returns, they're lost; the toast says so ("Do té
@@ -838,3 +838,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   and following their transposition; with no `{key}`, the fret alone. Song 44 rewritten so,
   through `songs.update`. Found on the way and fixed: a chord in brackets, `(G)`, wasn't
   transposed, in the view or in a saved key (D119); it moves with the rest now.
+- **D163. A note, a TODO and a report each open as themselves** (the owner's call, 2026-12-04;
+  refines D147). Changed, each is what it was written as: a note, "Poznámka", says whose it is
+  and has no checkboxes; a TODO, "TODO", has one box, "Hotovo"; a report, "Hlášení chyby", is
+  for the editors as before. A note can't become a TODO or back (pick A): they're different
+  things from the start; to switch, delete one and write the other.

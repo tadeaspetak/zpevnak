@@ -197,7 +197,6 @@ export const en: Record<keyof typeof cs, string> = {
   'notes.showInText': 'Show in the text',
   'notes.editorWillFix': 'An editor will fix it.',
   'notes.byAuthor': 'By {name}',
-  'notes.todo': 'TODO',
   'notes.done': 'Done',
   'notes.deleted': 'Note deleted.',
   'notes.mark': 'Note',

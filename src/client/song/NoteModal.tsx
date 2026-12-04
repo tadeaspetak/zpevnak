@@ -211,7 +211,9 @@ export function NoteModal({ target, ...props }: Props) {
         ? t(NEW_TITLE[target.as])
         : target.note.kind === 'report'
           ? t('notes.report')
-          : t('notes.edit');
+          : target.note.todo
+            ? t('notes.kindTodo')
+            : t('notes.edit');
   // Deleted at once, as in Moje poznámky, taken back from the toast (D139): the dialog closes.
   const deleteNote = (note: NoteRecord) => {
     requests.deleteWithUndo(note);
@@ -284,7 +286,6 @@ function NoteForm({
       ? playlists.get(existing.playlistId)
       : undefined;
   const [text, setText] = useState(existing?.text ?? '');
-  const [todo, setTodo] = useState(existing?.todo ?? false);
   const [done, setDone] = useState(existing !== null && existing.doneAt !== null);
   // Whom a new note may be for (D161): oneself always; the playlist being played from, if the
   // reader may edit it; everyone, if they may change the song.
@@ -326,8 +327,9 @@ function NoteForm({
         {
           id: existing.id,
           text,
-          todo: isOwn && todo,
-          done: isOwn && todo && done,
+          // A TODO stays a TODO and a note a note (D163): only a TODO is ticked done.
+          todo: existing.todo,
+          done: existing.todo && done,
         },
         { onSuccess: saved },
       );
@@ -439,21 +441,18 @@ function NoteForm({
           </Text>
         )}
         {/* Changing one's own note: made a TODO or not, and ticked done (D147). */}
+        {/* One's own, said whose, as when it was written; a TODO, ticked done here too (D163). */}
         {existing?.kind === 'own' && (
-          <Group>
-            <Checkbox
-              label={t('notes.todo')}
-              checked={todo}
-              onChange={(e) => setTodo(e.currentTarget.checked)}
-            />
-            {existing && todo && (
-              <Checkbox
-                label={t('notes.done')}
-                checked={done}
-                onChange={(e) => setDone(e.currentTarget.checked)}
-              />
-            )}
-          </Group>
+          <Text size="sm" c="dimmed">
+            {t(existing.todo ? 'notes.kindTodoHint' : 'notes.kindNoteHint')}
+          </Text>
+        )}
+        {existing?.kind === 'own' && existing.todo && (
+          <Checkbox
+            label={t('notes.done')}
+            checked={done}
+            onChange={(e) => setDone(e.currentTarget.checked)}
+          />
         )}
         <Group justify="space-between">
           {existing ? (
