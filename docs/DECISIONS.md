@@ -813,7 +813,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   the menu it gives. On the finger lifting, Safari on iOS makes up mouse events though the lift
   was cancelled, and their `mousedown` outside the menu just opened closed it at once. For 400 ms
   after a long-press ends, those are swallowed before anything hears them; a real tap after
-  that works as ever. Android Firefox never sent them.
+  that works as ever. Android Firefox never sent them. _Only within 20 px of the lifted finger
+  (2026-12-04): swallowing every click ate a quick tap on a menu item, which only highlighted;
+  the menu opens above the finger, so the reader's tap lands elsewhere._
 - **D161. A note "Pro všechny", and comments back in the source** (the owner's calls,
   2026-12-04, from a remark wanted on the last line of the last chorus;
   `.planning/done/notes-for-everyone.md`; replaces D145). A comment written from the song

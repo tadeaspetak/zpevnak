@@ -55,13 +55,25 @@ describe('useLinePress (D135)', () => {
     vi.advanceTimersByTime(LONG_PRESS_MS);
     fireEvent.touchEnd(line, { changedTouches: at(50) });
     // What iOS sends at the lifted finger: the menu would take it for a click away.
-    fireEvent.mouseDown(document.body);
-    fireEvent.click(line);
+    fireEvent.mouseDown(document.body, { clientX: 50, clientY: 100 });
+    fireEvent.click(line, { clientX: 52, clientY: 101 });
     expect(heard).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1000);
-    fireEvent.mouseDown(document.body);
+    fireEvent.mouseDown(document.body, { clientX: 50, clientY: 100 });
     expect(heard).toHaveBeenCalledOnce();
     document.removeEventListener('mousedown', heard);
+  });
+
+  it('lets a quick tap on the menu through at once: it lands away from the lift (D160)', () => {
+    const heard = vi.fn();
+    document.addEventListener('click', heard);
+    fireEvent.touchStart(line, { touches: at(50) });
+    vi.advanceTimersByTime(LONG_PRESS_MS);
+    fireEvent.touchEnd(line, { changedTouches: at(50) });
+    // The menu opens above the finger: an item there, tapped at once.
+    fireEvent.click(document.body, { clientX: 60, clientY: 40 });
+    expect(heard).toHaveBeenCalledOnce();
+    document.removeEventListener('click', heard);
   });
 
   it('leaves a plain tap’s clicks alone', () => {

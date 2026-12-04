@@ -7,17 +7,25 @@ const SLOP = 10;
 /** How long after a long-press ends the mouse events a browser makes up for it are swallowed. */
 const GHOST_MS = 400;
 const GHOSTS = ['mousedown', 'mouseup', 'click'] as const;
+/** How near the lifted finger a made-up event lands (px): a real tap on the menu is elsewhere. */
+const GHOST_RADIUS = 20;
 
 /**
  * Swallows, for a moment, the mouse events Safari on iOS makes up when a finger lifts after a
  * long-press, though the lift was cancelled: their `mousedown` lands outside the menu the press
  * just opened, and the menu takes it for a click away and closes (D160). Caught before anything
- * on the page hears them; a real tap a moment later works as ever.
+ * on the page hears them, and only where the finger lifted: a quick tap on a menu item (above
+ * the finger) is the reader's, and goes through at once.
  */
-function swallowGhostClicks() {
+function swallowGhostClicks(at: { x: number; y: number }) {
   const swallow = (e: Event) => {
-    e.preventDefault();
-    e.stopPropagation();
+    if (
+      e instanceof MouseEvent &&
+      Math.hypot(e.clientX - at.x, e.clientY - at.y) <= GHOST_RADIUS
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   };
   for (const type of GHOSTS) {
     document.addEventListener(type, swallow, { capture: true });
@@ -104,7 +112,10 @@ export function useLinePress(
         if (e.cancelable) {
           e.preventDefault();
         }
-        swallowGhostClicks();
+        const lift = e.changedTouches[0];
+        if (lift) {
+          swallowGhostClicks({ x: lift.clientX, y: lift.clientY });
+        }
       }
     };
     const onContextMenu = (e: MouseEvent) => {
