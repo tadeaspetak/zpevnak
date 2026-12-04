@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isKeepingPlace } from '../../song/keepPlace.ts';
 
 vi.mock('../../song/keepPlace.ts', () => ({ isKeepingPlace: vi.fn(() => false) }));
-import { isPlainTap, useHideOnScroll } from '../useHideOnScroll.ts';
+import { useHideOnScroll } from '../useHideOnScroll.ts';
 
 function scrollTo(y: number) {
   act(() => {
@@ -35,23 +35,5 @@ describe('useHideOnScroll', () => {
     vi.mocked(isKeepingPlace).mockReturnValueOnce(true);
     scrollTo(400);
     expect(result.current.hidden).toBe(false);
-  });
-
-  it('hides and shows on a tap, and scrolling takes over again after it', () => {
-    const { result } = renderHook(() => useHideOnScroll());
-    act(() => result.current.toggle());
-    expect(result.current.hidden).toBe(true);
-    act(() => result.current.toggle());
-    expect(result.current.hidden).toBe(false);
-    act(() => result.current.toggle());
-    scrollTo(300);
-    scrollTo(100);
-    expect(result.current.hidden).toBe(false);
-  });
-
-  it('counts a tap on the song, not on a link or button in it', () => {
-    document.body.innerHTML = '<p>la la <a href="/x">link</a></p>';
-    expect(isPlainTap(document.querySelector('p'))).toBe(true);
-    expect(isPlainTap(document.querySelector('a'))).toBe(false);
   });
 });

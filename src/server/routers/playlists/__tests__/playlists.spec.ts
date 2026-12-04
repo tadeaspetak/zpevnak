@@ -904,3 +904,87 @@ describe('an unlisted playlist (D156)', () => {
     expect(ids(await callerFor(stranger).playlists.all())).not.toContain(made.id);
   });
 });
+
+describe('duplicating a playlist (D159)', () => {
+  it('makes a private copy of one’s own: the songs in order and their keys, no people', async () => {
+    const { owner, collaborator, playlist, a, b } = await shared();
+    await callerFor(owner).playlists.setSongKey({
+      id: playlist.id,
+      songId: b.id,
+      semitones: 2,
+      from: 0,
+    });
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'public',
+    });
+    const copy = await callerFor(owner).playlists.duplicate({
+      id: playlist.id,
+      name: 'Vánoce (kopie)',
+    });
+    expect(copy).toMatchObject({
+      name: 'Vánoce (kopie)',
+      visibility: 'private',
+      role: 'owner',
+      listmateCount: 0,
+      songIds: [a.id, b.id],
+      songKeys: { [b.id]: { semitones: 2, from: 0 } },
+    });
+    expect(copy.id).not.toBe(playlist.id);
+    // Its people are the original's, not the copy's.
+    await expect(callerFor(collaborator).playlists.byId({ id: copy.id })).rejects.toThrow(
+      'NOT_FOUND',
+    );
+  });
+
+  it('lets anyone signed in copy a playlist they can open, a band’s unlisted set too', async () => {
+    const { owner, stranger, playlist, a, b } = await shared();
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'unlisted',
+    });
+    const copy = await callerFor(stranger).playlists.duplicate({
+      id: playlist.id,
+      name: 'Můj set',
+    });
+    expect(copy).toMatchObject({ role: 'owner', songIds: [a.id, b.id] });
+    expect((await callerFor(owner).playlists.byId({ id: playlist.id })).songIds).toEqual([
+      a.id,
+      b.id,
+    ]);
+  });
+
+  it('copies nothing it may not open, and no one but the signed in', async () => {
+    const { stranger, playlist } = await shared();
+    await expect(
+      callerFor(stranger).playlists.duplicate({ id: playlist.id, name: 'X' }),
+    ).rejects.toThrow('NOT_FOUND');
+    await expect(
+      callerFor(null).playlists.duplicate({ id: playlist.id, name: 'X' }),
+    ).rejects.toThrow();
+  });
+
+  it('leaves out a song someone else had rejected, which goes into no new playlist (D77)', async () => {
+    const { owner, stranger, editor, playlist, a, b } = await shared();
+    await callerFor(owner).playlists.setVisibility({
+      id: playlist.id,
+      visibility: 'public',
+    });
+    await callerFor(editor).songs.reject({
+      id: b.id,
+      seenAt: await seenAt(b.id),
+      reason: 'duplicate',
+    });
+    const theirs = await callerFor(stranger).playlists.duplicate({
+      id: playlist.id,
+      name: 'Kopie',
+    });
+    expect(theirs.songIds).toEqual([a.id]);
+    // Its author still has it, as in the original.
+    const mine = await callerFor(owner).playlists.duplicate({
+      id: playlist.id,
+      name: 'Kopie',
+    });
+    expect(mine.songIds).toEqual([a.id, b.id]);
+  });
+});

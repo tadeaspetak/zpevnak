@@ -42,7 +42,8 @@ export const idSchema = z.number().int().positive();
 /** ChordPro source. 100 kB is ~50× the longest song in the songbook. */
 export const songSourceSchema = z.string().max(100_000);
 
-export const playlistNameSchema = z.string().trim().min(1).max(100);
+export const PLAYLIST_NAME_MAX = 100;
+export const playlistNameSchema = z.string().trim().min(1).max(PLAYLIST_NAME_MAX);
 
 export const tokenSchema = z.string().min(20).max(200);
 

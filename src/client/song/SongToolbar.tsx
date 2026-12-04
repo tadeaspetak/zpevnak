@@ -69,7 +69,7 @@ type Props = {
    * Null: not offered (a private song, which no editor reviews).
    */
   report: ReportOffer;
-  /** Out of the way: scrolled away, or the reader tapped the song (`useHideOnScroll`). */
+  /** Out of the way: scrolled away into the song (`useHideOnScroll`, D158). */
   hidden: boolean;
   /** Played inside a playlist: its key for the song can be set there, by whoever edits it. */
   playlist: {

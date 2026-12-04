@@ -1,8 +1,10 @@
 import { opensToAnyone } from '#shared/playlistVisibility.ts';
 import { Button, Center, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
 import {
   IconCheck,
+  IconCopy,
   IconPencil,
   IconPlayerPlayFilled,
   IconPlus,
@@ -28,13 +30,14 @@ import { putPlaylist, useCatalog } from '../data/catalog.ts';
 import { useFreshPlaylist } from '../data/freshPlaylist.ts';
 import { usePlaylistEdits } from '../data/playlistEdits.ts';
 import { playlistFacts } from '../data/playlistFacts.ts';
-import { leavePlaylist, usePlayer } from '../data/session.ts';
+import { leavePlaylist, touchPlaylist, usePlayer } from '../data/session.ts';
 import type { PlaylistRecord, SongRecord } from '../data/store.ts';
 import { keyUnder, shiftUnder } from '../data/songText.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { trpc, trpcClient } from '../trpc.ts';
 import { idFromRef, url } from '#shared/urls.ts';
+import { PLAYLIST_NAME_MAX } from '#shared/validators/index.ts';
 import { useCanonicalPath } from '../hooks/useCanonicalPath.ts';
 import { useNotation } from '../hooks/useNotation.ts';
 import { useOnline } from '../hooks/useOnline.ts';
@@ -163,6 +166,8 @@ export function PlaylistPage() {
                 <IconUsers size={20} />
               </IconButton>
             )}
+            {/* Anyone signed in who can open it makes a copy of their own (D159). */}
+            {me?.emailVerified && <DuplicateButton playlist={playlist} />}
             {canEdit && playlist.role === 'owner' && (
               <IconButton label={t('common.delete')} onClick={confirmDelete}>
                 <IconTrash size={20} />
@@ -365,4 +370,48 @@ function SongInPlaylist({
       {lines.join(' · ')}
     </Text>
   ) : null;
+}
+
+/**
+ * A copy of the playlist, the viewer's own and private (D159), opened at once. Its name says it
+ * is a copy, in the reader's language, the original's shortened if the two would be too long. A
+ * song that can't go into a new playlist (someone else's rejected one, D77) stays behind, and
+ * the toast says how many.
+ */
+function DuplicateButton({ playlist }: { playlist: PlaylistRecord }) {
+  const { t, tn, tError } = useI18n();
+  const navigate = useNavigate();
+  const online = useOnline();
+  const duplicate = trpc.playlists.duplicate.useMutation({
+    onSuccess: (copy) => {
+      putPlaylist(copy.id, copy);
+      touchPlaylist(copy.id);
+      const left = playlist.songIds.length - copy.songIds.length;
+      notifications.show({
+        message:
+          left > 0
+            ? `${t('playlists.duplicated')} ${tn('playlists.songsLeftOut', left)}`
+            : t('playlists.duplicated'),
+      });
+      navigate(url.playlist(copy));
+    },
+    onError: (error) => notifications.show({ color: 'red', message: tError(error) }),
+  });
+  const copyName = () => {
+    const full = t('playlists.copyName', { name: playlist.name });
+    const over = full.length - PLAYLIST_NAME_MAX;
+    return over > 0
+      ? t('playlists.copyName', { name: playlist.name.slice(0, -over).trimEnd() })
+      : full;
+  };
+  return (
+    <IconButton
+      label={t('playlists.duplicate')}
+      // A new playlist needs the server's id: online only.
+      disabled={!online || duplicate.isPending}
+      onClick={() => duplicate.mutate({ id: playlist.id, name: copyName() })}
+    >
+      <IconCopy size={20} />
+    </IconButton>
+  );
 }

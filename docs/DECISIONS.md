@@ -280,7 +280,7 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
 - **D93. A tap on the song hides the toolbar, or brings it back,** for when things get tight,
   like an e-book reader. Scrolling still hides and shows it as before, and takes over again
   after a tap. No button for it: the phone toolbar has no room. A tap on a link or button, the
-  end of a text selection, or a swipe to the next song doesn't count. (2026-11-10) _The playlist bar goes with it: D109._
+  end of a text selection, or a swipe to the next song doesn't count. (2026-11-10) _The playlist bar goes with it: D109._ _No longer a tap: the bars follow scrolling alone, D158._
 - **D94. Chords above the lyrics are converted, on offer.** Text pasted from chord sites puts
   chords on a line of their own; the editor spots such lines and offers "Převést do ChordPro?".
   Converting puts each chord inside the line below at its column, turns `[Verse 1]`, `Refrén:`,
@@ -789,3 +789,17 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   sender from `PRODUCTION_ORIGIN`, so the two can't drift. zpevnak.cz is verified in Resend
   (DKIM, the `send` subdomain, DMARC `p=none` at Wedos); the first email from it arrived in the
   inbox on 2026-12-02, and the old domain was taken out of Resend the same day.
+- **D158. The bars follow scrolling alone** (the owner's call, 2026-12-04, from adding notes on a
+  tablet; replaces D93's tap). Scrolling down into a song slides the toolbar and the playlist
+  bar away (D109), scrolling up a little brings them back, and at the top of the song they are
+  always there. A tap on the song does nothing: it used to toggle them, so the text moved under
+  a finger pressing a line for its menu (D135), and the menu came or didn't. A phone still reads
+  a long song on the whole screen; one that fits keeps its bars, where the room isn't needed.
+  Full screen in Display stays for every pixel.
+- **D159. A playlist can be duplicated** (the owner's call, 2026-12-04). "Duplikovat" in its
+  header, for anyone signed in with a confirmed email who can open it, a bandmate copying an
+  unlisted set too. The copy is theirs and private, named "… (kopie)" in the reader's language
+  (the original's name shortened to fit), and opens at once: the songs in order and the keys it
+  plays them in (D131), as far as the copier may put each in a playlist of their own. Someone
+  else's rejected song stays behind (D77), and the toast says how many did. Not its people,
+  invites or notes. Online only: the copy needs the server's id.

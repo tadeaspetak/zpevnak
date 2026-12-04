@@ -18,7 +18,7 @@ import { editsAsMember } from '#shared/roles.ts';
 import { usePinnedTranspose, usePrefs } from '../data/prefs.ts';
 import { playPlaylist, songPlayed, usePlayer } from '../data/session.ts';
 import type { PlaylistRecord } from '../data/store.ts';
-import { isPlainTap, useHideOnScroll } from '../hooks/useHideOnScroll.ts';
+import { useHideOnScroll } from '../hooks/useHideOnScroll.ts';
 import { useKeys } from '../hooks/useKeys.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useNotation } from '../hooks/useNotation.ts';
@@ -373,18 +373,9 @@ function SongPlayer({
         fixTo={canEdit ? url.editSong(song.id) : undefined}
         reviewTo={isEditor(me) ? url.review(song.id) : undefined}
       />
-      {/* A tap on the song hides the toolbar and the playlist bar, or brings them back, when
-          things get tight (D93, D109).
-          A pointer convenience on top of scrolling, which does the same, so no key of its own. */}
-      <div
-        ref={sheetRef}
-        className={classes.sheet}
-        onClick={(e) => {
-          if (isPlainTap(e.target)) {
-            toolbar.toggle();
-          }
-        }}
-      >
+      {/* A tap on the song does nothing: the bars follow scrolling alone (D158), so a long-press
+          for a line's menu never has the text move under the finger. */}
+      <div ref={sheetRef} className={classes.sheet}>
         <SongSheet
           song={shown}
           fontScale={prefs.fontScale}

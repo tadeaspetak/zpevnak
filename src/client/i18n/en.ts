@@ -239,6 +239,17 @@ export const en: Record<keyof typeof cs, string> = {
   'playlists.listed': 'List it among the public playlists',
   'playlists.listedWhat':
     'Anyone finds it in Playlists and in search. Otherwise only someone with its link or QR code.',
+  'playlists.duplicate': 'Duplicate',
+  'playlists.copyName': '{name} (copy)',
+  'playlists.duplicated': 'The copy is yours, and private.',
+  'playlists.songsLeftOut_one':
+    '{count}\u00a0song is left out: it can’t go into a new playlist.',
+  'playlists.songsLeftOut_few':
+    '{count}\u00a0songs are left out: they can’t go into a new playlist.',
+  'playlists.songsLeftOut_many':
+    '{count}\u00a0songs are left out: they can’t go into a new playlist.',
+  'playlists.songsLeftOut_other':
+    '{count}\u00a0songs are left out: they can’t go into a new playlist.',
   'playlists.play': 'Play',
   'playlists.continue': 'Continue',
   'playlists.empty': 'This playlist is empty. Add some songs.',

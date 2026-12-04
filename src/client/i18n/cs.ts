@@ -237,6 +237,17 @@ export const cs = {
   'playlists.listed': 'Ukázat mezi veřejnými playlisty',
   'playlists.listedWhat':
     'Najde ho každý v Playlistech i ve vyhledávání. Jinak jen ten, kdo má odkaz nebo QR kód.',
+  'playlists.duplicate': 'Duplikovat',
+  'playlists.copyName': '{name} (kopie)',
+  'playlists.duplicated': 'Kopie je tvoje a soukromá.',
+  'playlists.songsLeftOut_one':
+    '{count}\u00a0písnička v ní chybí: do nového playlistu dát nejde.',
+  'playlists.songsLeftOut_few':
+    '{count}\u00a0písničky v ní chybí: do nového playlistu dát nejdou.',
+  'playlists.songsLeftOut_many':
+    '{count}\u00a0písničky v ní chybí: do nového playlistu dát nejdou.',
+  'playlists.songsLeftOut_other':
+    '{count}\u00a0písniček v ní chybí: do nového playlistu dát nejdou.',
   'playlists.play': 'Hrát',
   'playlists.continue': 'Pokračovat',
   'playlists.empty': 'Playlist je prázdný. Přidej písničky.',

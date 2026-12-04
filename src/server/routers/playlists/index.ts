@@ -3,6 +3,7 @@ import { all } from './playlists.all.ts';
 import { byId } from './playlists.byId.ts';
 import { create } from './playlists.create.ts';
 import { deletePlaylist } from './playlists.delete.ts';
+import { duplicate } from './playlists.duplicate.ts';
 import { edit } from './playlists.edit.ts';
 import { rename } from './playlists.rename.ts';
 import { setVisibility } from './playlists.setVisibility.ts';
@@ -13,6 +14,7 @@ export const playlistsRouter = router({
   all,
   byId,
   create,
+  duplicate,
   edit,
   rename,
   setVisibility,
