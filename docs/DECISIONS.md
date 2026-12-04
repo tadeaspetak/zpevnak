@@ -843,3 +843,16 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   and has no checkboxes; a TODO, "TODO", has one box, "Hotovo"; a report, "Hlášení chyby", is
   for the editors as before. A note can't become a TODO or back (pick A): they're different
   things from the start; to switch, delete one and write the other.
+- **D164. Fewer cold starts, and shorter ones, for nothing** (the owner's call, 2026-12-04, as
+  on lafanka, its D17–D18). After a quiet spell the first visitor waited 3.5–4.5 s: the logs
+  showed 3.1 s to a separate migrate process's "Already up to date", then 1.6 s more for the
+  server's own start. The server now migrates in its own process before it listens: just as
+  safe (no serving before the migrations, knex's lock between two instances), one Node start
+  fewer. Nothing heavy waited to be deferred (the server's imports, ~0.6 s, are all needed on
+  every request); a library a rare path needs is imported on first use from now on. A Cloud
+  Scheduler job, `zpevnak-keep-warm`, calls `/health` every 5 minutes, so most visits find a
+  warm instance; `/health` never touches the database, so Neon's free plan still sleeps after
+  5 idle minutes (kept awake it would run out of its monthly compute). Not chosen: one minimum
+  instance (~100 SEK a month, twice the budget, and the database would sleep anyway), Neon paid
+  and awake (~$20–25), Cloud SQL (~$10–17), a droplet for both sites (~$7–8, and a server to
+  run).

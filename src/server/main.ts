@@ -53,6 +53,16 @@ if (isProduction) {
   );
 }
 
+if (isProduction) {
+  // In this process, not one of its own before it: a second Node start cost a cold start
+  // ~1.6 s (D164). The revision still serves nothing before its migrations are done, and
+  // knex's lock makes two instances starting at once take turns.
+  const [batch, files] = await db.migrate.latest();
+  console.log(
+    files.length ? `Migrated, batch ${batch}: ${files.join(', ')}` : 'Already up to date',
+  );
+}
+
 app.listen(env.PORT, () => {
   console.log(`Zpěvňák listening on ${env.APP_URL} (port ${env.PORT})`);
 });

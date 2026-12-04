@@ -83,6 +83,7 @@ export function createApp(db: Knex, { limitAuth = env.NODE_ENV !== 'test' } = {}
   app.use(securityHeaders);
   app.use(cookieParser());
   // Not /healthz: Cloud Run reserves paths ending in z, and answers them itself with a 404.
+  // Never a query: the keep-warm ping calls it every 5 minutes and Neon must still sleep (D164).
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
   });

@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
+import { createKnex } from '../db/knex.ts';
 import { createUser, db, PASSWORD, useCleanDatabase } from '#tests/server/helpers.ts';
 
 useCleanDatabase();
@@ -18,6 +19,15 @@ describe('the HTTP app', () => {
 
   it('answers the health check', async () => {
     await request(app).get('/health').expect(200, { ok: true });
+  });
+
+  it('answers the health check without the database, so the keep-warm ping lets Neon sleep', async () => {
+    const unreachable = createKnex('postgres://nobody@127.0.0.1:1/none');
+    try {
+      await request(createApp(unreachable)).get('/health').expect(200, { ok: true });
+    } finally {
+      await unreachable.destroy();
+    }
   });
 
   it('signs in with an HttpOnly cookie that later requests are recognised by', async () => {

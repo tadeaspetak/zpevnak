@@ -223,8 +223,8 @@ Live at **https://zpevnak.cz** (D140; first played at a Christmas carol gig, 202
 - **Secrets** (Secret Manager): `database-url` (Neon, pooled), `resend-api-key`.
 - **Database:** Neon project `wild-sun-64413204` (org `org-dawn-hill-52311853`), aws-eu-central-1.
   `.env.local` (git-ignored, from `neon init`) holds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`;
-  the app never loads it, so local work can't touch production. Migrations run on boot in the
-  container. To act on production by hand, pass the unpooled URL explicitly, e.g.
+  the app never loads it, so local work can't touch production. The server migrates on boot,
+  before it listens (`main.ts`). To act on production by hand, pass the unpooled URL explicitly, e.g.
   `DATABASE_URL="$(…UNPOOLED…)" node src/server/cli/set-role.ts <email> admin`. Never print it.
 - **Changing songs in production by hand** (a fix the owner asked for): through the app's own
   procedures, never raw SQL. A one-off script sets `DATABASE_URL` from the unpooled URL in
@@ -235,6 +235,11 @@ Live at **https://zpevnak.cz** (D140; first played at a Christmas carol gig, 202
   Resend (D157; `deploy.sh` takes it from `PRODUCTION_ORIGIN`). DKIM, the `send` subdomain and
   DMARC are at Wedos. The API key (`resend-api-key`) sends for all domains.
 - **Users:** the owner (`tadeaspetak@gmail.com`) is admin in production.
+- **Cold starts (D164):** min instances stay 0. A cold start is one Node process (no separate
+  migrate step); a library only a rare path needs is imported on first use, inside that path;
+  `/health` never queries the database. Cloud Scheduler's `zpevnak-keep-warm` calls `/health`
+  every 5 minutes (`deploy.sh` creates it if missing; free: 3 jobs per billing account, shared
+  with lafanka's one), so most visits find a warm instance while Neon still sleeps.
 - **Free tier:** Cloud Build ~3 min a build (2,500 free min/month), images within 0.5 GB.
 
 ## Guard rails

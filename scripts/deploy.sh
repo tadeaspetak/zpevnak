@@ -36,4 +36,13 @@ gcloud run deploy "$SERVICE" \
   --set-secrets "DATABASE_URL=database-url:latest,RESEND_API_KEY=resend-api-key:latest" \
   --set-env-vars "^|^APP_URL=$URL|EMAIL_FROM=Zpěvňák <noreply@${URL#https://}>"
 
+# Keeps an instance warm between visits: a cold start is ~3 s, a ping costs nothing (D164).
+# Cloud Scheduler's 3 free jobs are per billing account, shared with lafanka. /health never
+# touches the database, so Neon still sleeps.
+if ! gcloud scheduler jobs describe zpevnak-keep-warm --location="$REGION" >/dev/null 2>&1; then
+  gcloud scheduler jobs create http zpevnak-keep-warm \
+    --location="$REGION" --schedule='*/5 * * * *' --time-zone=Europe/Prague \
+    --uri="$URL/health" --http-method=GET --attempt-deadline=30s
+fi
+
 echo "Deployed $SHA. $URL"

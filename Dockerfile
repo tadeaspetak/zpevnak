@@ -16,6 +16,5 @@ COPY migrations ./migrations
 COPY seeds ./seeds
 COPY --from=build /app/dist ./dist
 USER node
-# Migrations run before the server starts. knex holds a lock, so two instances starting
-# at once take turns, and an up-to-date database makes this a no-op.
-CMD ["sh", "-c", "node src/server/db/migrate.ts latest && exec node src/server/main.ts"]
+# One process: the server migrates before it listens (main.ts, D164).
+CMD ["node", "src/server/main.ts"]
