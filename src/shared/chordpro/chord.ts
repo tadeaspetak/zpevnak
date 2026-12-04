@@ -138,6 +138,11 @@ export function transposeChord(
   if (step === 0) {
     return name;
   }
+  // "(G)": a chord played if at all, moved with the rest, as `chordIn` spells it.
+  const bracketed = /^\((.+)\)$/.exec(name);
+  if (bracketed) {
+    return `(${transposeChord(bracketed[1] as string, semitones, system, names)})`;
+  }
   const parsed = parseChord(name);
   if (!parsed) {
     return name;

@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { parseSong } from '../parse.ts';
-import { songPitch, transposeSong, transposeSource } from '../transpose.ts';
+import { songPitch, soundingKey, transposeSong, transposeSource } from '../transpose.ts';
 
 const text = (...lines: string[]) => lines.join('\n');
 
 describe('transposeSource', () => {
+  it('moves a chord in brackets too, in the text and on the sheet', () => {
+    const source = '{key: C}\nla [C]la [(G)]la';
+    expect(transposeSource(source, -5)).toBe('{key: G}\nla [G]la [(D)]la');
+    const song = transposeSong(parseSong(source), -5);
+    const line = song.blocks[0]?.type === 'section' ? song.blocks[0].lines[0] : null;
+    expect(line?.type === 'lyrics' && line.segments.map((s) => s.chord)).toEqual([
+      null,
+      'G',
+      '(D)',
+    ]);
+  });
+
   it('moves every chord and the key, and nothing else', () => {
     const source = text(
       '{title: Píseň [A]}',
@@ -79,5 +91,25 @@ describe('songPitch', () => {
     expect(songPitch(parseSong('la\n[N.C.]la [F#m]lo'))).toBe(6);
     expect(songPitch(parseSong('{+notes.system: german}\n[B]la'))).toBe(10);
     expect(songPitch(parseSong('la la'))).toBeNull();
+  });
+});
+
+describe('soundingKey (D162)', () => {
+  const key = (...lines: string[]) => soundingKey(parseSong(lines.join('\n')));
+
+  it('raises the key of the chords as played by the capo’s frets', () => {
+    expect(key('{key: G}', '{capo: 5}')).toBe('C');
+    expect(key('{key: Em}', '{capo: 3}')).toBe('Gm');
+    expect(key('{key: E}', '{capo: 1}')).toBe('F');
+  });
+
+  it('keeps the song’s own notation: a German song’s B♭ is B', () => {
+    expect(key('{key: G}', '{capo: 3}', '[H]la')).toBe('B');
+    expect(key('{key: G}', '{capo: 3}')).toBe('Bb');
+  });
+
+  it('has nothing to say without a key or a capo', () => {
+    expect(key('{capo: 2}')).toBeNull();
+    expect(key('{key: G}')).toBeNull();
   });
 });

@@ -19,6 +19,11 @@ describe('parseChord', () => {
 });
 
 describe('transposeChord', () => {
+  it('moves a chord in brackets with the rest, keeping its brackets', () => {
+    expect(transposeChord('(G)', -5, 'common')).toBe('(D)');
+    expect(transposeChord('(Am7/G)', 2, 'common')).toBe('(Bm7/A)');
+  });
+
   it('keeps the suffix and moves the bass', () => {
     expect(transposeChord('Dmaj7/A', 2, 'common')).toBe('Emaj7/B');
   });

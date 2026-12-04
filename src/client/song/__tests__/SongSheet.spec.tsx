@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { renderApp } from '#tests/client/render.tsx';
 import { describe, expect, it } from 'vitest';
 import { parseSong } from '#shared/chordpro/parse.ts';
+import { transposeSong } from '#shared/chordpro/transpose.ts';
 import { SongSheet } from '../SongSheet.tsx';
 
 const song = parseSong(
@@ -135,5 +136,48 @@ describe('SongSheet: notation and diagrams (D132)', () => {
     // Four strings on a ukulele.
     expect(diagrams[0]?.querySelectorAll('line').length).toBe(6 + 4);
     expect(diagrams[3]?.textContent).toContain('bez diagramu');
+  });
+});
+
+describe('SongSheet: a capo, and the key it sounds in (D162)', () => {
+  const capoed = (lines: string[], notation?: 'german' | 'common') => {
+    localStorage.setItem('zpevnak.locale', 'cs');
+    return renderApp(
+      <SongSheet
+        instrument="guitar"
+        song={transposeSong(parseSong(lines.join('\n')), 0)}
+        fontScale={1}
+        showDiagrams={false}
+        showChords
+        showColumns={false}
+        notation={notation}
+      />,
+    );
+  };
+
+  it('says where the song really sits: G-shapes, capo 5, sound in C', () => {
+    capoed(['{title: Test}', '{key: G}', '{capo: 5}', 'la [G]la']);
+    expect(screen.getByText('Kapodastr 5 · zní v C')).toBeTruthy();
+  });
+
+  it('follows the reader’s transposition, and spells the key in their notation', () => {
+    renderApp(
+      <SongSheet
+        instrument="guitar"
+        song={transposeSong(parseSong('{title: T}\n{key: G}\n{capo: 4}\nla [G]la'), 0)}
+        fontScale={1}
+        showDiagrams={false}
+        showChords
+        showColumns={false}
+        notation="german"
+      />,
+    );
+    // G and four frets: B natural, H to a Czech reader.
+    expect(screen.getByText('Kapodastr 4 · zní v H')).toBeTruthy();
+  });
+
+  it('says only the fret without a key', () => {
+    capoed(['{title: Test}', '{capo: 2}', 'la [G]la']);
+    expect(screen.getByText('Kapodastr 2')).toBeTruthy();
   });
 });

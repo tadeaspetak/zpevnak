@@ -71,6 +71,7 @@ export const en: Record<keyof typeof cs, string> = {
   'song.transposeReset': 'Original key',
   'song.backToKey': 'Back to {key}',
   'song.capo': 'Capo {fret}',
+  'song.capoSounds': 'Capo {fret} · sounds in {key}',
   'song.textSize': 'Text size',
   'song.chords': 'Chords',
   'song.chordsHidden': 'chords hidden',

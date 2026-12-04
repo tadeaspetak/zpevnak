@@ -827,3 +827,12 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   hidden with the other notes. "Komentář do písničky" and "Upravit komentář" are gone: a comment
   is the song's own text (a heading, "2x"), written in the source; those already written stay.
   No note on a comment's line (D146). The editor lists no notes beside the source.
+- **D162. A capo: the chords are the shapes played, and the sheet says how it sounds** (the
+  owner's call, 2026-12-04, on Čert ví proč, C played as G-shapes with a capo on 5). The chords
+  are written as they're fingered, `{key}` is their key, and `{capo}` the fret: `{key: G}`,
+  `{capo: 5}`, G-shapes. `{key}` must match the chords, as the toolbar, transposing and a
+  playlist's keys (D131) move it with them. Under the title the sheet says the fret and the key
+  the song really sounds in, "Kapodastr 5 · zní v C" (`soundingKey`), in the reader's notation
+  and following their transposition; with no `{key}`, the fret alone. Song 44 rewritten so,
+  through `songs.update`. Found on the way and fixed: a chord in brackets, `(G)`, wasn't
+  transposed, in the view or in a saved key (D119); it moves with the rest now.

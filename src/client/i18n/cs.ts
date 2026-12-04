@@ -75,6 +75,7 @@ export const cs = {
   'song.transposeReset': 'Původní tónina',
   'song.backToKey': 'Zpět na {key}',
   'song.capo': 'Kapodastr {fret}',
+  'song.capoSounds': 'Kapodastr {fret} · zní v {key}',
   'song.textSize': 'Velikost písma',
   'song.chords': 'Akordy',
   'song.chordsHidden': 'akordy skryté',

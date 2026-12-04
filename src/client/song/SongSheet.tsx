@@ -1,3 +1,4 @@
+import { soundingKey } from '#shared/chordpro/transpose.ts';
 import {
   createContext,
   Fragment,
@@ -333,10 +334,16 @@ export function SongSheet({
     restorePlace();
   }, [fontScale, columns.fits]);
   // The key isn't repeated here: the toolbar shows it, and changes it (D59). A capo is not
-  // in the toolbar, so it stays.
-  const meta = [song.meta.capo ? t('song.capo', { fret: song.meta.capo }) : null].filter(
-    Boolean,
-  );
+  // in the toolbar, so it stays, with the key it makes the song sound in (D162): the chords are
+  // the shapes played, and a singer wants where it really sits.
+  const sounding = soundingKey(song);
+  const meta = [
+    song.meta.capo
+      ? sounding
+        ? t('song.capoSounds', { fret: song.meta.capo, key: spell(sounding) })
+        : t('song.capo', { fret: song.meta.capo })
+      : null,
+  ].filter(Boolean);
 
   const blocks: ReactNode = song.blocks.map((block, i) => {
     if (block.type === 'chorusRecall') {

@@ -148,7 +148,8 @@ Every change to behaviour ships with its tests in the same commit.
 How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-23).
 
 - Header: `{title}`, `{artist}` (a real artist only, or none), `{key}` (always: the tonic, `Am`
-  for a minor song), then `{tag}` lines. A category ("Koledy", "Pohádky") is a tag, never an
+  for a minor song), then `{tag}` lines. With a capo, the chords are the shapes played and
+  `{key}` is their key, `{capo: 5}` the fret: the sheet says the key it sounds in (D162). A category ("Koledy", "Pohádky") is a tag, never an
   artist (D120).
 - Every verse and chorus is a section (`{start_of_verse}`, `{start_of_chorus}`, `bridge`),
   without English labels or numbers ("Verse 1", "1.", "Ref:"). A chorus sung again unchanged is

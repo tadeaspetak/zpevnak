@@ -168,3 +168,12 @@ export function songPitch(song: Song): number | null {
   }
   return null;
 }
+
+/**
+ * The key a song sounds in with its capo on (D162): its `{key}`, the key of the chords as written
+ * and played, raised by the capo's frets. Null without a key or a capo.
+ */
+export function soundingKey(song: Song): string | null {
+  const { key, capo } = song.meta;
+  return key && capo ? transposeKey(key, capo, song.noteSystem) : null;
+}
