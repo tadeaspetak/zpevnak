@@ -55,8 +55,7 @@ printed to the server log.
   (`transposeSource`, the same mapping as the view), who a playlist is for (`playlistVisibility.ts`: private, unlisted or public, `opensToAnyone`,
   `inViewersLists`, D156), playlist edits (`playlistOps.ts`:
   `applyOp`, `toggleOp`), where a note on a song sits (`notes.ts`: `notePlaces`, `placeOf`,
-  found again after an edit by its line's words), a comment written into a song from the song
-  view (`chordpro/comments.ts`: `addComment`, `replaceComment`, `removeComment`, D145), the
+  found again after an edit by its line's words), the
   one way a save writes a song's text (`chordpro/tidy.ts`: `tidySource`, D150), a song from the
   old songbook rewritten this one's way, on offer (`chordpro/arrange.ts`: `arrangeSong`, D151). Never
   re-derive one of these in a page or a procedure.
@@ -178,7 +177,8 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
 - **The song is played with gestures, not menus:** a tap hides the bars (D93, D109), a swipe
   turns the song, a pinch (fingers, or a laptop's touchpad) changes the text size (D130,
   D137), a long-press or right-click on a line opens its menu: one item per kind of note,
-  a report, a comment into the song, copying it (D135, D149). So text on the song view can't
+  a report, copying it (D135, D149); whom a note is for (me, the playlist, everyone) is chosen in
+  its dialog (D161). So text on the song view can't
   be selected on touch. ⋯ keeps a way to each for a keyboard.
 - **The back arrow goes one level up** to a fixed parent, and says where ("Back to Vršek
   2026"); history is the browser's back (D60). **Search is

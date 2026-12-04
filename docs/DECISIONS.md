@@ -661,6 +661,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   komentář"), only that line, the rest of the text as written; removing it is undone from the
   toast. The song's comments keep their look on the sheet, apart from the tinted notes (D139).
   _Above the line, not after it: D146._ _Online only: D148. Chosen in the line's menu: D149._
+  _Replaced: comments are written in the source, a note "Pro všechny" is at its line: D161._
 - **D146. Reports and song comments after the review and the walk** (the owner's calls,
   2026-11-26; refines D143–D145). The note dialog's title, field ("Text") and button follow whom
   the note is for: "Nahlásit chybu" / "Nahlásit", "Komentář do písničky" / "Zapsat do písničky";
@@ -675,7 +676,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   the song's own comment no note is offered (a note on a comment makes no sense): whoever may
   change the song gets "Upravit komentář" there, on hover too, to change or remove it. A song
   with someone else's open report can't go private (`SONG_REPORTED_BY_OTHERS`). _The kinds as
-  one list: D147; chosen in the line's menu: D149._
+  one list: D147; chosen in the line's menu: D149._ _"Upravit komentář" gone, comments are the
+  source's; still no note on one: D161._
 - **D147. Toasts at the bottom; a note's kind chosen as one list** (the owner's calls,
   2026-11-26; refines D87, D146). Every toast sits at the bottom centre, as the undo toast did
   (D87): in a thumb's reach, never over a dialog's title nor the song's toolbar, and above a
@@ -702,7 +704,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   ("jen online" offline), then Kopírovat řádek; on the song's own comment, Upravit komentář
   instead of the notes. Each opens its own dialog: its title, who will see it, the text, and a
   button saying what happens. No choice of kind inside the dialog: picking the wrong one is
-  closing it and picking again.
+  closing it and picking again. _The menu now Poznámka, TODO, Nahlásit chybu; whom a note is
+  for chosen in its dialog: D161._
 - **D150. What a song's ChordPro holds, and a save writes it one way** (the owner's calls,
   2026-11-27, after going through the whole ChordPro 6 spec against the songbook's 432 songs and
   production's 29; `.planning/ongoing/chordpro-directives.md`). The text keeps what describes
@@ -811,3 +814,16 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   was cancelled, and their `mousedown` outside the menu just opened closed it at once. For 400 ms
   after a long-press ends, those are swallowed before anything hears them; a real tap after
   that works as ever. Android Firefox never sent them.
+- **D161. A note "Pro všechny", and comments back in the source** (the owner's calls,
+  2026-12-04, from a remark wanted on the last line of the last chorus;
+  `.planning/ongoing/notes-for-everyone.md`; replaces D145). A comment written from the song
+  view went above a repeated chorus's `{chorus}` line, so it read as about the whole chorus,
+  and one in the written chorus showed in every repeat: ChordPro can't point at one line of a
+  repeat. A note can. A line's menu is now Poznámka, TODO, Nahlásit chybu (and copying it);
+  Poznámka's dialog chooses whom it's for, "Jen pro mě | Playlist | Pro všechny", only the
+  choices the reader has, no switch with one. A note for everyone (`kind = 'song'`) is written
+  by whoever may change the song, changed or deleted by its author or them, seen by everyone who
+  reads the song, signed in or not, at its very line, a repeat's included; marked with a globe,
+  hidden with the other notes. "Komentář do písničky" and "Upravit komentář" are gone: a comment
+  is the song's own text (a heading, "2x"), written in the source; those already written stay.
+  No note on a comment's line (D146). The editor lists no notes beside the source.

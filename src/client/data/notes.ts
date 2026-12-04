@@ -1,6 +1,7 @@
 import { parseSong } from '#shared/chordpro/parse.ts';
 import { notePlaces, placeOf } from '#shared/notes.ts';
 import { editsAsMember } from '#shared/roles.ts';
+import { canChangeSong } from '#shared/songs.ts';
 import type { LocalNote } from './catalog.ts';
 import type { NoteRecord, PlaylistRecord, SongRecord } from './store.ts';
 
@@ -25,13 +26,16 @@ export function notesBy(
  * Whether the viewer may change or delete a note they see (D135): their own, always (once the
  * server has it); a playlist's, while they may edit that playlist (`playlist`: the one it's
  * for, if the device has it); a report, its author (D143), whom the editors who see it don't
- * replace. As the server decides it (`assertCanChangeNote`), so nobody is offered what would
- * be refused. A report resolved can still be deleted, not rewritten (`isResolved`).
+ * replace; one for everyone (D161), its author or whoever may change the song (`song`: the one
+ * it's on, if the device has it). As the server decides it (`assertCanChangeNote`), so nobody is
+ * offered what would be refused. A report resolved can still be deleted, not rewritten
+ * (`isResolved`).
  */
 export function canChangeNote(
   note: LocalNote,
   playlist: Pick<PlaylistRecord, 'id' | 'role'> | null | undefined,
-  viewer: { id: number; emailVerified: boolean } | null,
+  viewer: Parameters<typeof canChangeSong>[0],
+  song: Pick<SongRecord, 'status' | 'createdBy' | 'role'> | null | undefined,
 ): boolean {
   // Waiting for the connection, it isn't the server's yet: nothing to change.
   if (!viewer?.emailVerified || note.waiting) {
@@ -44,6 +48,11 @@ export function canChangeNote(
       return playlist?.id === note.playlistId && editsAsMember(playlist.role);
     case 'report':
       return note.authorId === viewer.id;
+    case 'song':
+      return (
+        note.authorId === viewer.id ||
+        (song !== null && song !== undefined && canChangeSong(viewer, song))
+      );
   }
 }
 
@@ -90,5 +99,5 @@ export function reportLine(source: string, report: NoteRecord): number | null {
   }
   const places = notePlaces(parseSong(source));
   const place = placeOf(places, report.line);
-  return places.flat().find((p) => p !== null && p.place === place)?.before ?? null;
+  return places.flat().find((p) => p !== null && p.place === place)?.sourceLine ?? null;
 }

@@ -1,5 +1,14 @@
 import { opensToAnyone, type PlaylistVisibility } from '#shared/playlistVisibility.ts';
-import { Button, Checkbox, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
+import {
+  Button,
+  Checkbox,
+  Group,
+  Modal,
+  SegmentedControl,
+  Stack,
+  Text,
+  Textarea,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconPencil } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -7,20 +16,13 @@ import { Link } from 'react-router';
 import { url } from '#shared/urls.ts';
 import type { NotePlace } from '#shared/notes.ts';
 import { NOTE_TEXT_MAX } from '#shared/validators/index.ts';
-import {
-  addComment,
-  commentText,
-  removeComment,
-  replaceComment,
-} from '#shared/chordpro/comments.ts';
-import { putNote, putSong, settleNote, useCatalog, waitNote } from '../data/catalog.ts';
+import { putNote, settleNote, useCatalog, waitNote } from '../data/catalog.ts';
 import { useMe } from '../hooks/useMe.ts';
-import { useOnline } from '../hooks/useOnline.ts';
 import { notifyIfQueued } from '../data/offline.ts';
 import type { NoteRecord, SongRecord } from '../data/store.ts';
 import { showUndoToast } from '../components/UndoToast.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { trpc, trpcClient } from '../trpc.ts';
+import { trpc } from '../trpc.ts';
 
 /**
  * What the dialog is about: a new note of a kind chosen in the line's menu (D149), at a line
@@ -30,17 +32,17 @@ import { trpc, trpcClient } from '../trpc.ts';
 export type NoteTarget =
   | { kind: 'new'; songId: number; place: NotePlace | null; as: NewNote }
   | { kind: 'edit'; note: NoteRecord }
-  | { kind: 'review'; note: NoteRecord }
-  /** The song's own comment on source line `at` (D145), to change or remove. */
-  | { kind: 'comment'; at: number; text: string };
+  | { kind: 'review'; note: NoteRecord };
 
 /**
- * What a new note is (D147, D149), chosen in the line's menu: one's own note, or a TODO (one's
- * own too, to tick off), the playlist's, a report of a mistake (D143), or a comment written
- * into the song itself (D145).
+ * What a new note is, chosen in the line's menu (D149, D161): a note (whom it's for chosen in
+ * its dialog: one's own, the playlist's, or everyone's), a TODO of one's own, or a report of a
+ * mistake (D143).
  */
-export type NewNote = 'own' | 'todo' | 'playlist' | 'report' | 'song';
-type Audience = NewNote;
+export type NewNote = 'note' | 'todo' | 'report';
+
+/** Whom a note is for, and so what it is: one's own, a TODO, the playlist's, a report, everyone's. */
+type Audience = 'own' | 'todo' | 'playlist' | 'report' | 'song';
 
 type Props = {
   target: NoteTarget | null;
@@ -48,7 +50,7 @@ type Props = {
   playlist: { id: number; name: string; visibility: PlaylistVisibility } | null;
   /**
    * The song, as loaded, for whoever may change it: they resolve reports, their own here too
-   * (D143), and write comments into it (D145). Null for anyone else.
+   * (D143), and write notes for everyone (D161). Null for anyone else.
    */
   fixing: SongRecord | null;
   onClose: () => void;
@@ -185,87 +187,31 @@ export function useNoteRequests() {
 type NoteRequests = ReturnType<typeof useNoteRequests>;
 
 /**
- * A comment written into the song itself (D145): an edit of its ChordPro like any other,
- * against the song as it was loaded (`seenAt`, D106), recorded as a version (D86). What the
- * server returns goes into the catalog.
- */
-function useSongComments() {
-  const { t, tError } = useI18n();
-  const update = trpc.songs.update.useMutation({
-    onSuccess: (song) => putSong(song),
-    onError: (error) => notifications.show({ color: 'red', message: tError(error) }),
-  });
-  const save = (song: SongRecord, source: string, then: (saved: SongRecord) => void) => {
-    update.mutate({ id: song.id, source, seenAt: song.updatedAt }, { onSuccess: then });
-    notifyIfQueued(t('common.savesWhenOnline'));
-  };
-  return {
-    // Going out now; not one paused for the connection (D133), which the next mustn't wait on.
-    pending: update.isPending && !update.isPaused,
-    save,
-    /** Removed at once, and put back by one tap (D139), as a new version again. */
-    removeWithUndo: (song: SongRecord, at: number, then: () => void) =>
-      save(song, removeComment(song.source, at), (saved) => {
-        then();
-        showUndoToast({
-          id: `comment-removed-${song.id}-${at}`,
-          message: t('notes.songCommentRemoved'),
-          onUndo: async () => {
-            putSong(
-              await trpcClient.songs.update.mutate({
-                id: song.id,
-                source: song.source,
-                seenAt: saved.updatedAt,
-              }),
-            );
-          },
-        });
-      }),
-  };
-}
-
-type SongComments = ReturnType<typeof useSongComments>;
-
-/**
  * Writing a note on a song, or changing one (D135): its text, who it's for (one's own, the
- * playlist's, a report for the editors, D143, or a comment into the song, D145; chosen when
- * it's written), and for one's own, TODO and done. The title, the field and the button follow
- * that choice: the one place a private thought could be published by mistake. A report also
- * opens here for whoever may fix the song, to resolve it; and the song's own comment. The
+ * playlist's, everyone's, D161, or a report for the editors, D143; chosen when it's written),
+ * and for one's own, TODO and done. The title, the field and the button follow that choice:
+ * the one place a private thought could be published by mistake. A report also opens here for
+ * whoever may fix the song, to resolve it. The
  * requests live here, kept mounted, not in the form: one waiting for the connection (D133)
  * outlives the form, closed meanwhile, and still lands in the catalog, or says why it didn't.
  */
 export function NoteModal({ target, ...props }: Props) {
   const { t } = useI18n();
   const requests = useNoteRequests();
-  const comments = useSongComments();
   const key =
     target === null
       ? 'closed'
       : target.kind === 'new'
         ? `new-${target.place?.place ?? 'song'}-${target.as}`
-        : target.kind === 'comment'
-          ? `comment-${target.at}`
-          : `${target.kind}-${target.note.id}`;
-  // What it is: chosen in the menu for a new note (D149), the note's own otherwise.
-  const audience: Audience =
-    target?.kind === 'new'
-      ? target.as
-      : target?.kind === 'edit' || target?.kind === 'review'
-        ? target.note.kind === 'own' && target.note.todo
-          ? 'todo'
-          : target.note.kind
-        : 'own';
+        : `${target.kind}-${target.note.id}`;
   const title =
     target === null
       ? ''
       : target.kind === 'new'
-        ? t(NEW_TITLE[audience])
-        : target.kind === 'comment'
-          ? t('notes.songComment')
-          : target.note.kind === 'report'
-            ? t('notes.report')
-            : t('notes.edit');
+        ? t(NEW_TITLE[target.as])
+        : target.note.kind === 'report'
+          ? t('notes.report')
+          : t('notes.edit');
   // Deleted at once, as in Moje poznámky, taken back from the toast (D139): the dialog closes.
   const deleteNote = (note: NoteRecord) => {
     requests.deleteWithUndo(note);
@@ -284,24 +230,12 @@ export function NoteModal({ target, ...props }: Props) {
           onResolve={props.fixing ? resolveNote : null}
         />
       )}
-      {target?.kind === 'comment' && props.fixing && (
-        <SongCommentForm
-          key={key}
-          fixing={props.fixing}
-          at={target.at}
-          text={target.text}
-          comments={comments}
-          onClose={props.onClose}
-        />
-      )}
       {/* A fresh form for each note: nothing typed for one carries over to the next. */}
       {(target?.kind === 'new' || target?.kind === 'edit') && (
         <NoteForm
           key={key}
           target={target}
-          audience={audience}
           requests={requests}
-          comments={comments}
           onDelete={deleteNote}
           onResolve={resolveNote}
           {...props}
@@ -311,13 +245,11 @@ export function NoteModal({ target, ...props }: Props) {
   );
 }
 
-/** A new note's title, by whom it's for. */
+/** A new note's title, by what was picked in the menu. */
 const NEW_TITLE = {
-  own: 'notes.new',
+  note: 'notes.new',
   todo: 'notes.newTodo',
-  playlist: 'notes.newForPlaylist',
   report: 'song.reportMistake',
-  song: 'notes.newSongComment',
 } as const;
 
 /** What saves a new note, by whom it's for: saying what will happen. */
@@ -326,34 +258,26 @@ const SUBMIT = {
   todo: 'common.save',
   playlist: 'common.save',
   report: 'notes.sendReport',
-  song: 'notes.writeIntoSong',
+  song: 'common.save',
 } as const;
 
 function NoteForm({
   target,
-  audience,
   playlist,
   fixing,
   onClose,
   onSaved,
   requests: { create, update },
-  comments,
   onDelete,
   onResolve,
 }: Props & {
   target: Extract<NoteTarget, { kind: 'new' | 'edit' }>;
-  audience: Audience;
   requests: NoteRequests;
-  comments: SongComments;
   onDelete: (note: NoteRecord) => void;
   onResolve: (note: NoteRecord) => void;
 }) {
   const { t } = useI18n();
   const { playlists } = useCatalog();
-  // The song as it was when the dialog opened: a comment goes where the reader saw the line,
-  // and a song changed meanwhile is refused (`seenAt`, D106), not written at a moved line.
-  const online = useOnline();
-  const [song] = useState(fixing);
   const existing = target.kind === 'edit' ? target.note : null;
   const ownPlaylist =
     existing && existing.playlistId !== null
@@ -362,6 +286,23 @@ function NoteForm({
   const [text, setText] = useState(existing?.text ?? '');
   const [todo, setTodo] = useState(existing?.todo ?? false);
   const [done, setDone] = useState(existing !== null && existing.doneAt !== null);
+  // Whom a new note may be for (D161): oneself always; the playlist being played from, if the
+  // reader may edit it; everyone, if they may change the song.
+  const choices: Audience[] = [
+    'own',
+    ...(playlist ? (['playlist'] as const) : []),
+    ...(fixing ? (['song'] as const) : []),
+  ];
+  const [picked, setPicked] = useState<Audience>('own');
+  // What the menu picked for a new note; null for one being changed.
+  const asNew = target.kind === 'new' ? target.as : null;
+  const audience: Audience = existing
+    ? existing.kind === 'own' && existing.todo
+      ? 'todo'
+      : existing.kind
+    : asNew === 'note' || asNew === null
+      ? picked
+      : asNew;
 
   const words = target.kind === 'edit' ? target.note.line?.text : target.place?.words;
   const isOwn = audience === 'own' || audience === 'todo';
@@ -380,17 +321,6 @@ function NoteForm({
   };
 
   const save = () => {
-    if (audience === 'song') {
-      // Offered only for a new note, to whoever may change the song.
-      if (song && target.kind === 'new') {
-        const source = addComment(song.source, target.place?.before ?? null, text);
-        comments.save(song, source, () => {
-          notifications.show({ message: t('notes.songCommentSaved') });
-          onClose();
-        });
-      }
-      return;
-    }
     if (existing) {
       update.mutate(
         {
@@ -424,13 +354,16 @@ function NoteForm({
   };
 
   // One's own report, by whoever may fix the song: closed here once fixed.
-  const resolvable = existing?.kind === 'report' && song !== null;
+  const resolvable = existing?.kind === 'report' && fixing !== null;
   // Only a request going out now: one waiting for the connection (D133) has let the dialog
   // close, and the next note mustn't wait on it.
   const busy =
-    (create.isPending && !create.isPaused) ||
-    (update.isPending && !update.isPaused) ||
-    comments.pending;
+    (create.isPending && !create.isPaused) || (update.isPending && !update.isPaused);
+  const label = {
+    own: t('notes.forMe'),
+    playlist: t('notes.forPlaylistShort'),
+    song: t('notes.forEveryone'),
+  };
   return (
     <form
       onSubmit={(e) => {
@@ -440,11 +373,21 @@ function NoteForm({
     >
       <Stack>
         <Text size="sm" c="dimmed" lineClamp={2}>
-          {/* Written into the song, it goes above the line (D146): said so. */}
-          {words
-            ? t(audience === 'song' ? 'notes.aboveLine' : 'notes.atLine', { words })
-            : t('notes.wholeSong')}
+          {words ? t('notes.atLine', { words }) : t('notes.wholeSong')}
         </Text>
+        {/* Whom it's for, when the reader has a choice (D161): only those they have. */}
+        {asNew === 'note' && choices.length > 1 && (
+          <SegmentedControl
+            fullWidth
+            aria-label={t('notes.whoFor')}
+            value={picked}
+            onChange={(v) => setPicked(v as Audience)}
+            data={choices.map((value) => ({
+              value,
+              label: label[value as keyof typeof label],
+            }))}
+          />
+        )}
         {/* Who will see it, said before it's written (D149): the one place a private thought
             could be published by mistake. */}
         {!existing && (
@@ -461,11 +404,9 @@ function NoteForm({
                     }`
                   : audience === 'report'
                     ? t('notes.kindReportHint')
-                    : !online
-                      ? t('notes.onlineOnly')
-                      : song?.status === 'private'
-                        ? t('notes.kindSongPrivateHint')
-                        : t('notes.kindSongHint')}
+                    : fixing?.status === 'private'
+                      ? t('notes.forEveryonePrivateHint')
+                      : t('notes.forEveryoneHint')}
           </Text>
         )}
         <Textarea
@@ -483,10 +424,14 @@ function NoteForm({
             {t('notes.forEditors')}
           </Text>
         )}
-        {existing && existing.playlistId !== null && (
+        {existing && (existing.playlistId !== null || existing.kind === 'song') && (
           <Text size="sm" c="dimmed">
             {[
-              ownPlaylist ? t('notes.forPlaylist', { name: ownPlaylist.name }) : null,
+              existing.kind === 'song'
+                ? t('notes.forEveryone')
+                : ownPlaylist
+                  ? t('notes.forPlaylist', { name: ownPlaylist.name })
+                  : null,
               t('notes.byAuthor', { name: existing.authorName }),
             ]
               .filter(Boolean)
@@ -530,11 +475,7 @@ function NoteForm({
                 {t('common.cancel')}
               </Button>
             )}
-            <Button
-              type="submit"
-              disabled={!text.trim() || (audience === 'song' && !online)}
-              loading={busy}
-            >
+            <Button type="submit" disabled={!text.trim()} loading={busy}>
               {existing ? t('common.save') : t(SUBMIT[audience])}
             </Button>
           </Group>
@@ -583,76 +524,5 @@ function ReportReview({
         <Text size="sm">{t('notes.editorWillFix')}</Text>
       )}
     </Stack>
-  );
-}
-
-/**
- * The song's own comment (D145), by whoever may change the song: its text rewritten in place,
- * or removed, with an undo. Saved as an edit of the song, as everyone will read it, against the
- * song as it was when the dialog opened (`seenAt`, D106).
- */
-function SongCommentForm({
-  fixing,
-  at,
-  text: written,
-  comments,
-  onClose,
-}: {
-  fixing: SongRecord;
-  at: number;
-  text: string;
-  comments: SongComments;
-  onClose: () => void;
-}) {
-  const { t } = useI18n();
-  const [song] = useState(fixing);
-  const [text, setText] = useState(written);
-  // An edit of the song, as everyone reads it: online only (D148), as nothing would show it
-  // waiting meanwhile.
-  const online = useOnline();
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        comments.save(song, replaceComment(song.source, at, text), onClose);
-      }}
-    >
-      <Stack>
-        <Text size="sm" c="dimmed">
-          {online ? t('notes.songCommentHint') : t('notes.songCommentOffline')}
-        </Text>
-        <Textarea
-          label={t('notes.textLabel')}
-          value={text}
-          onChange={(e) => setText(e.currentTarget.value)}
-          autosize
-          minRows={1}
-          maxLength={NOTE_TEXT_MAX}
-          data-autofocus
-          required
-        />
-        <Group justify="space-between">
-          <Button
-            variant="default"
-            disabled={!online}
-            onClick={() => comments.removeWithUndo(song, at, onClose)}
-          >
-            {t('common.delete')}
-          </Button>
-          <Group gap="sm" ml="auto">
-            <Button variant="default" onClick={onClose}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              disabled={!online || !commentText(text) || commentText(text) === written}
-              loading={comments.pending}
-            >
-              {t('common.save')}
-            </Button>
-          </Group>
-        </Group>
-      </Stack>
-    </form>
   );
 }

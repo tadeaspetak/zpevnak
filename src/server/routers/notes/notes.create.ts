@@ -5,7 +5,7 @@ import {
   noteLineTextSchema,
   noteTextSchema,
 } from '#shared/validators/index.ts';
-import { loadNote } from '../../notes/record.ts';
+import { assertCanChangeSong, loadNote } from '../../notes/record.ts';
 import { assertCanEdit } from '../../playlists/load.ts';
 import { loadSongRow } from '../../songs/load.ts';
 import { fail, verifiedProcedure } from '../../trpc/trpc.ts';
@@ -13,15 +13,16 @@ import { fail, verifiedProcedure } from '../../trpc/trpc.ts';
 /**
  * A note on a song the author may read (D135): their own, for a playlist they may edit and the
  * song is in, or a report of a mistake for the songbook's editors (D143), on a song they
- * review: never a private one. At a line (its place among the song's lines and its words) or on
- * the whole song. A TODO is one's own only.
+ * review: never a private one; or one for everyone who reads the song, by whoever may change it
+ * (D161). At a line (its place among the song's lines and its words) or on the whole song. A TODO
+ * is one's own only.
  */
 export const create = verifiedProcedure
   .input(
     z
       .object({
         songId: idSchema,
-        kind: z.enum(['own', 'playlist', 'report']),
+        kind: z.enum(['own', 'playlist', 'report', 'song']),
         playlistId: idSchema.nullable(),
         text: noteTextSchema,
         todo: z.boolean(),
@@ -39,6 +40,9 @@ export const create = verifiedProcedure
     }
     if (input.kind === 'report' && song.status === 'private') {
       fail('BAD_REQUEST', 'NOTE_REPORT_PRIVATE');
+    }
+    if (input.kind === 'song') {
+      await assertCanChangeSong(ctx.db, input.songId, ctx.user);
     }
     if (input.playlistId !== null) {
       const playlist = await assertCanEdit(ctx.db, input.playlistId, ctx.user);

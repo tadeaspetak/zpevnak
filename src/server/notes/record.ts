@@ -1,14 +1,16 @@
 import type { Knex } from 'knex';
 import type { SessionUser } from '../auth/sessions.ts';
 import { assertCanEdit, PLAYLIST_VISIBLE } from '../playlists/load.ts';
+import { canChangeSong } from '#shared/songs.ts';
+import { loadSongRow } from '../songs/load.ts';
 import { SONG_READABLE } from '../songs/record.ts';
 import { fail } from '../trpc/trpc.ts';
 
 /**
- * What a note is (D135, D143): its author's own, a playlist's, or a report of a mistake in the
- * song, for the songbook's editors and the song's author.
+ * What a note is (D135, D143, D161): its author's own, a playlist's, a report of a mistake in
+ * the song, for the songbook's editors and the song's author, or one for everyone who reads it.
  */
-type NoteKind = 'own' | 'playlist' | 'report';
+type NoteKind = 'own' | 'playlist' | 'report' | 'song';
 
 type NoteRow = {
   id: number;
@@ -32,7 +34,8 @@ type NoteRow = {
  * their own, and the notes of every playlist they may open (a public one's visitors too) on a
  * song still in it. A song taken out of a playlist keeps its notes there, out of sight, until
  * it comes back. A report (D143): its author's, always; open, the songbook's editors' and the
- * song's author's too, never a player's. Binds `:viewerId`.
+ * song's author's too, never a player's. One for everyone (D161): everyone's who reads the song,
+ * signed in or not. Binds `:viewerId`.
  */
 const NOTE_SELECT = /* sql */ `
   SELECT n.id, n.song_id, n.kind, n.playlist_id, n.author_id, a.display_name AS author_name,
@@ -43,6 +46,7 @@ const NOTE_SELECT = /* sql */ `
   JOIN songs s ON s.id = n.song_id
   WHERE ${SONG_READABLE} AND (
     (n.kind IN ('own', 'report') AND n.author_id = :viewerId)
+    OR n.kind = 'song'
     OR (n.kind = 'playlist' AND EXISTS (
       SELECT 1 FROM playlists p
       JOIN playlist_songs ps ON ps.playlist_id = p.id AND ps.song_id = n.song_id
@@ -111,14 +115,27 @@ export async function loadNote(db: Knex, id: number, viewer: SessionUser | null)
   return note;
 }
 
+/** Whether the viewer may change the song (`canChangeSong`): who writes its notes for everyone. */
+export async function assertCanChangeSong(db: Knex, songId: number, viewer: SessionUser) {
+  const row = await loadSongRow(db, songId, viewer);
+  const song = { status: row.status, createdBy: row.created_by, role: row.viewer_role };
+  if (!canChangeSong(viewer, song)) {
+    fail('FORBIDDEN', 'FORBIDDEN');
+  }
+}
+
 /**
  * Who may change or delete a note (D135): one's own, its author (nobody else even sees it); a
  * playlist's, whoever may edit that playlist (shared work, as its songs are), so a reader who
  * sees it gets FORBIDDEN; a report, its author (D143): the editors who see it resolve it
- * (`notes.resolve`), they don't rewrite it.
+ * (`notes.resolve`), they don't rewrite it; one for everyone (D161), its author or whoever may
+ * change the song.
  */
 export async function assertCanChangeNote(db: Knex, id: number, viewer: SessionUser) {
   const note = await loadNote(db, id, viewer);
+  if (note.kind === 'song' && note.authorId !== viewer.id) {
+    await assertCanChangeSong(db, note.songId, viewer);
+  }
   if (note.kind === 'playlist' && note.playlistId !== null) {
     await assertCanEdit(db, note.playlistId, viewer);
   }

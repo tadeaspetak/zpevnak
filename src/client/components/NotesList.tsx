@@ -13,6 +13,7 @@ import {
   IconFlag,
   IconNote,
   IconPlaylist,
+  IconWorld,
   IconTrash,
 } from '@tabler/icons-react';
 import { useMemo, useRef, useState } from 'react';
@@ -142,7 +143,7 @@ export function NotesList({ me }: { me: Me }) {
                           key={note.id}
                           note={note}
                           playlist={playlist}
-                          canChange={canChangeNote(note, playlist, me)}
+                          canChange={canChangeNote(note, playlist, me, song)}
                           to={noteLink(note, playlist, url.song(song))}
                           linkState={{ ...back, note: note.id }}
                           requests={requests}
@@ -259,6 +260,8 @@ function NoteRow({
           <IconFlag size={18} role="img" aria-label={t('notes.reportMark')} />
         ) : note.kind === 'playlist' ? (
           <IconPlaylist size={18} role="img" aria-label={t('notes.playlistMark')} />
+        ) : note.kind === 'song' ? (
+          <IconWorld size={18} role="img" aria-label={t('notes.forEveryoneMark')} />
         ) : (
           <IconNote size={18} role="img" aria-label={t('notes.mark')} />
         )}

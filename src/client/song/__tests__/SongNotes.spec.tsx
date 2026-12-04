@@ -329,21 +329,19 @@ describe('notes on the song view (D135)', () => {
     expect([line.getAttribute('role'), line.tabIndex]).toEqual(['button', 0]);
     fireEvent.click(line);
     // The line's menu opens, as a long-press does (D149); playing from a playlist they edit,
-    // a note for it among the choices.
-    fireEvent.click(
-      await screen.findByRole('menuitem', { name: 'Poznámka pro playlist' }),
-    );
+    // its note among whom a note may be for (D161).
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Poznámka' }));
     expect(await screen.findByText('U řádku „lu lu lu“')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Poznámka pro playlist' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nová poznámka' })).toBeTruthy();
+    expect(screen.getByText('Playlist')).toBeTruthy();
   });
 
   it('says who will read a band note, a public playlist’s anyone, and names it whole', async () => {
     const long = 'Vánoční koncert na náměstí Míru 2026 sbor';
     const sheet = await play(vrsek('owner', long, 'public'), []);
     fireEvent.contextMenu(sheet.querySelector('[data-place="1"]') as HTMLElement);
-    fireEvent.click(
-      await screen.findByRole('menuitem', { name: 'Poznámka pro playlist' }),
-    );
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Poznámka' }));
+    fireEvent.click(await screen.findByText('Playlist'));
     // Said before it's written (D149): the whole name, and who will see it.
     expect(
       await screen.findByText(
@@ -548,7 +546,7 @@ describe('notes on the song view (D135)', () => {
     });
   });
 
-  describe('comments written into the song (D145)', () => {
+  describe('notes for everyone (D161)', () => {
     const asEditor = () =>
       localStorage.setItem(
         'zpevnak.me',
@@ -561,84 +559,101 @@ describe('notes on the song view (D135)', () => {
           emailVerified: true,
         }),
       );
-    const saved = () =>
+    const created = () =>
       vi
         .mocked(fetch)
-        .mock.calls.filter(([input]) => String(input).includes('songs.update'))
+        .mock.calls.filter(([input]) => String(input).includes('notes.create'))
         .map(([, init]) => JSON.parse(String(init?.body))[0]);
-    const atLine = async (sheet: HTMLElement, place: number, item: string) => {
-      fireEvent.contextMenu(
-        sheet.querySelector(`[data-place="${place}"]`) as HTMLElement,
-      );
-      fireEvent.click(await screen.findByRole('menuitem', { name: item }));
-    };
+    const CHORUS = `{title: Píseň}
+{start_of_chorus}
+lo [D]lo lo
+li [A]li li
+{end_of_chorus}
+{start_of_verse}
+la la [D]la
+{end_of_verse}
+{chorus}
+`;
 
-    it('lets whoever may change the song write a comment into it, above the line', async () => {
+    it('lets whoever may change the song write one, at a line, chosen in the note’s dialog', async () => {
       asEditor();
       const sheet = await play(null, []);
-      await atLine(sheet, 0, 'Komentář do písničky');
+      fireEvent.contextMenu(sheet.querySelector('[data-place="0"]') as HTMLElement);
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Poznámka' }));
+      fireEvent.click(await screen.findByText('Pro všechny'));
       expect(
-        await screen.findByRole('heading', { name: 'Komentář do písničky' }),
+        screen.getByText('Uvidí ji každý, kdo písničku otevře, i bez účtu.'),
       ).toBeTruthy();
       fireEvent.change(screen.getByRole('textbox', { name: 'Text' }), {
         target: { value: 'tiše' },
       });
-      fireEvent.click(screen.getByRole('button', { name: 'Zapsat do písničky' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
       await vi.waitFor(() =>
-        expect(saved()).toEqual([
+        expect(created()).toEqual([
           {
-            id: SONG_ID,
-            source: SOURCE.replace('la la [D]la\n', '{comment: tiše}\nla la [D]la\n'),
-            seenAt: APPROVED.updatedAt,
+            songId: SONG_ID,
+            kind: 'song',
+            playlistId: null,
+            text: 'tiše',
+            todo: false,
+            line: { index: 0, text: 'la la la' },
           },
         ]),
       );
     });
 
-    it('offers it to nobody else', async () => {
+    it('gives a reader who may write only for themselves no choice to make', async () => {
       const sheet = await play(null, []);
       fireEvent.contextMenu(sheet.querySelector('[data-place="0"]') as HTMLElement);
-      const items = await screen.findAllByRole('menuitem');
-      expect(items.map((item) => item.textContent)).not.toContain('Komentář do písničky');
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Poznámka' }));
+      expect(await screen.findByText('Jen pro tebe.')).toBeTruthy();
+      expect(screen.queryByText('Pro všechny')).toBeNull();
     });
 
-    it('changes the song’s own comment where it is, and removes it with an undo', async () => {
-      asEditor();
-      const commented = SOURCE.replace('lu lu [A]lu\n', 'lu lu [A]lu\n{c: pomalu}\n');
-      const sheet = await play(null, [], undefined, true, commented);
-      await atLine(sheet, 2, 'Upravit komentář');
-      const field = await screen.findByRole('textbox', { name: 'Text' });
-      expect(field).toHaveProperty('value', 'pomalu');
-      fireEvent.change(field, { target: { value: 'ještě pomaleji' } });
-      fireEvent.click(screen.getByRole('button', { name: 'Uložit' }));
-      await vi.waitFor(() =>
-        expect(saved().map((input) => input.source)).toEqual([
-          commented.replace('{c: pomalu}', '{c: ještě pomaleji}'),
-        ]),
+    it('shows one at its line of a repeated chorus, not in the chorus as written', async () => {
+      // Places: the written chorus 0–1, the verse 2, the repeat 3–4.
+      const sheet = await play(
+        null,
+        [
+          note(1, {
+            kind: 'song',
+            authorId: 9,
+            authorName: 'Bára',
+            text: 'zeslabit do ztracena',
+            line: { index: 4, text: 'li li li' },
+          }),
+        ],
+        undefined,
+        true,
+        CHORUS,
       );
-    });
-
-    it('removes the song’s own comment from its dialog, at once', async () => {
-      asEditor();
-      const commented = SOURCE.replace('lu lu [A]lu\n', 'lu lu [A]lu\n{c: pomalu}\n');
-      const sheet = await play(null, [], undefined, true, commented);
-      await atLine(sheet, 2, 'Upravit komentář');
-      fireEvent.click(await screen.findByRole('button', { name: 'Smazat' }));
-      await vi.waitFor(() =>
-        expect(saved().map((input) => input.source)).toEqual([SOURCE]),
+      const shown = await screen.findByText('zeslabit do ztracena');
+      const lines = [...sheet.querySelectorAll('[data-place]')].filter(
+        (el) => !el.closest('[inert]'),
       );
+      // Right after the repeat's last line, and nowhere else.
+      const after = (place: string) =>
+        lines.find((el) => el.getAttribute('data-place') === place);
+      expect(after('4')?.nextElementSibling?.contains(shown)).toBe(true);
+      expect(screen.getAllByText('zeslabit do ztracena')).toHaveLength(1);
+      expect(screen.getByRole('img', { name: 'Poznámka pro všechny' })).toBeTruthy();
     });
 
-    it('offers no one else the song’s comment to change', async () => {
-      const commented = SOURCE.replace('lu lu [A]lu\n', 'lu lu [A]lu\n{c: pomalu}\n');
-      const sheet = await play(null, [], undefined, true, commented);
-      fireEvent.contextMenu(sheet.querySelector('[data-place="2"]') as HTMLElement);
-      const items = await screen.findAllByRole('menuitem');
-      expect(items.map((item) => item.textContent)).not.toContain('Upravit komentář');
+    it('opens one for whoever may change the song, and lets another reader only read it', async () => {
+      const notes = [
+        note(1, { kind: 'song', authorId: 9, authorName: 'Bára', text: 'hej' }),
+      ];
+      await play(null, notes);
+      expect(screen.queryByRole('button', { name: /hej/ })).toBeNull();
+      cleanup();
+      asEditor();
+      await play(null, notes);
+      fireEvent.click(await screen.findByRole('button', { name: /hej/ }));
+      expect(await screen.findByText('Pro všechny · Autor: Bára')).toBeTruthy();
     });
   });
 
-  describe('reports and song comments, after the review and the walk (D143–D145)', () => {
+  describe('reports, after the review and the walk (D143–D145)', () => {
     const asEditor = () =>
       localStorage.setItem(
         'zpevnak.me',
@@ -667,34 +682,23 @@ describe('notes on the song view (D135)', () => {
               }),
             )
           : new Promise<Response>(() => {})) as typeof fetch);
-    /** Picks from a line's menu at once: in jsdom it doesn't stay open for long. */
-    const pick = async (sheet: HTMLElement, place: number, item: string) => {
-      fireEvent.contextMenu(
-        sheet.querySelector(`[data-place="${place}"]`) as HTMLElement,
-      );
-      fireEvent.click(await screen.findByRole('menuitem', { name: item }));
-    };
-
     it('offers each kind in the line’s menu, each opening its own dialog (D149)', async () => {
       asEditor();
       const sheet = await play(null, []);
       // One item per kind, each only where this reader may write it (D149).
       fireEvent.contextMenu(sheet.querySelector('[data-place="0"]') as HTMLElement);
       const items = await screen.findAllByRole('menuitem');
+      // No comment into the song: comments are written in the source (D161).
       expect(items.map((item) => item.textContent)).toEqual([
         'Poznámka',
         'TODO',
         'Nahlásit chybu',
-        'Komentář do písničky',
         'Kopírovat řádek',
       ]);
       // Each opens its own dialog: its title, who sees it, and a button saying what happens.
-      fireEvent.click(items[3] as HTMLElement);
-      expect(
-        await screen.findByRole('heading', { name: 'Komentář do písničky' }),
-      ).toBeTruthy();
-      expect(screen.getByText(/^Pro všechny, kdo písničku otevřou/)).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Zapsat do písničky' })).toBeTruthy();
+      fireEvent.click(items[2] as HTMLElement);
+      expect(await screen.findByRole('heading', { name: 'Nahlásit chybu' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Nahlásit' })).toBeTruthy();
     });
 
     it('takes "Vyřešeno" back with one tap, sending nothing', async () => {
@@ -772,51 +776,6 @@ describe('notes on the song view (D135)', () => {
         expect(scrolled.mock.contexts).toEqual([sheet.querySelector('[data-place="1"]')]),
       );
     });
-
-    it('puts a removed song comment back with one tap, as a new version', async () => {
-      asEditor();
-      answer('songs.update', (input: { source: string }) => ({
-        result: {
-          data: {
-            ...APPROVED,
-            source: input.source,
-            updatedAt: '2026-11-26T12:00:00.000Z',
-          },
-        },
-      }));
-      const commented = SOURCE.replace('lu lu [A]lu\n', 'lu lu [A]lu\n{c: pomalu}\n');
-      const sheet = await play(null, [], undefined, true, commented);
-      await pick(sheet, 2, 'Upravit komentář');
-      fireEvent.click(await screen.findByRole('button', { name: 'Smazat' }));
-      fireEvent.click(await screen.findByRole('button', { name: 'Beru zpátky' }));
-      await vi.waitFor(() =>
-        expect(calls('songs.update')).toEqual([
-          { id: SONG_ID, source: SOURCE, seenAt: APPROVED.updatedAt },
-          { id: SONG_ID, source: commented, seenAt: '2026-11-26T12:00:00.000Z' },
-        ]),
-      );
-    });
-
-    it('writes into the song as it was when the dialog opened: a song changed since is refused, not edited at a moved line', async () => {
-      asEditor();
-      const sheet = await play(null, []);
-      await pick(sheet, 0, 'Komentář do písničky');
-      fireEvent.change(await screen.findByRole('textbox', { name: 'Text' }), {
-        target: { value: 'tiše' },
-      });
-      // Saved elsewhere meanwhile: the device's copy moves on under the open dialog.
-      fireEvent.click(screen.getByRole('button', { name: 'změnit jinde', hidden: true }));
-      fireEvent.click(screen.getByRole('button', { name: 'Zapsat do písničky' }));
-      await vi.waitFor(() =>
-        expect(calls('songs.update')).toEqual([
-          {
-            id: SONG_ID,
-            source: SOURCE.replace('la la [D]la\n', '{comment: tiše}\nla la [D]la\n'),
-            seenAt: APPROVED.updatedAt,
-          },
-        ]),
-      );
-    });
   });
 
   describe('the song’s own comment, not a line to take notes on (D146)', () => {
@@ -841,20 +800,17 @@ describe('notes on the song view (D135)', () => {
         }),
       );
 
-    it('offers whoever may change the song the comment to change or remove, on hover', async () => {
+    it('offers an editor nothing to change there either: a comment is the source’s (D161)', async () => {
       asEditor();
       const sheet = await play(null, [], undefined, true, commented);
       hover(sheet, 2);
-      // The hover button opens the line's menu, as a right-click does (D149).
-      fireEvent.click(await screen.findByRole('button', { name: 'Přidat k řádku…' }));
+      expect(screen.queryByRole('button', { name: 'Přidat k řádku…' })).toBeNull();
+      fireEvent.contextMenu(sheet.querySelector('[data-place="2"]') as HTMLElement);
       const items = await screen.findAllByRole('menuitem');
       expect(items.map((item) => item.textContent)).toEqual([
-        'Upravit komentář',
         'Nahlásit chybu',
         'Kopírovat řádek',
       ]);
-      fireEvent.click(items[0] as HTMLElement);
-      expect(await screen.findByRole('button', { name: 'Smazat' })).toBeTruthy();
     });
 
     it('offers a player nothing on hover there, and a note on a sung line as before', async () => {
@@ -933,22 +889,6 @@ describe('notes on the song view (D135)', () => {
       expect(await screen.findByText('Nahlásil(a): Bára')).toBeTruthy();
       expect(screen.getByText('Opraví ji editor.')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Vyřešeno' })).toBeNull();
-    });
-
-    it('writes into the song online only', async () => {
-      as(ME, 'editor');
-      const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-      try {
-        const sheet = await play(null, []);
-        fireEvent.contextMenu(sheet.querySelector('[data-place="1"]') as HTMLElement);
-        const song = await screen.findByRole('menuitem', {
-          name: /^Komentář do písničky/,
-        });
-        expect(song.textContent).toContain('jen online');
-        expect(song.hasAttribute('data-disabled')).toBe(true);
-      } finally {
-        online.mockRestore();
-      }
     });
   });
 });

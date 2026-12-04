@@ -22,7 +22,9 @@ test('a band note, written at a line, is read by a visitor without an account (D
   await owner.goto(`/playlist/${playlist.id}/1`);
   const line = owner.locator('[data-place="1"]');
   await line.click({ button: 'right' });
-  await owner.getByRole('menuitem', { name: 'Note for the playlist' }).click();
+  await owner.getByRole('menuitem', { name: 'Note', exact: true }).click();
+  // Whom it's for, chosen in the note's dialog (D161).
+  await owner.getByRole('dialog').getByText('Playlist', { exact: true }).click();
   await expect(
     owner.getByText(`For playlist “${name}”.`, { exact: false }),
   ).toBeVisible();

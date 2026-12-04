@@ -390,3 +390,86 @@ describe('reports of a mistake (D143)', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('notes for everyone (D161)', () => {
+  const forEveryone = (songId: number) => ({
+    songId,
+    kind: 'song' as const,
+    playlistId: null,
+    text: 'poslední řádek třikrát, do ztracena',
+    todo: false,
+    line: { index: 4, text: 'li li li' },
+  });
+  async function songbook() {
+    const author = await createUser();
+    const editor = await createUser({ role: 'editor' });
+    const player = await createUser();
+    const song = await callerFor(author).songs.create({ source: SONG('Koleda') });
+    await callerFor(editor).songs.verify({ id: song.id, seenAt: await seenAt(song.id) });
+    return { author, editor, player, song };
+  }
+
+  it('is written by whoever may change the song, and seen by everyone who reads it', async () => {
+    const { editor, player, song } = await songbook();
+    const written = await callerFor(editor).notes.create(forEveryone(song.id));
+    expect(written).toMatchObject({ kind: 'song', playlistId: null });
+    expect(await visibleIds(player)).toEqual([written.id]);
+    expect(await visibleIds(null)).toEqual([written.id]);
+  });
+
+  it('is written by a song’s author while it is theirs to change, as the client offers it', async () => {
+    const author = await createUser();
+    const song = await callerFor(author).songs.create({ source: SONG('Moje') });
+    await expect(
+      callerFor(author).notes.create(forEveryone(song.id)),
+    ).resolves.toMatchObject({
+      kind: 'song',
+    });
+  });
+
+  it('is refused to anyone who may not change the song, its author once approved too', async () => {
+    const { author, player, song } = await songbook();
+    for (const user of [player, author]) {
+      await expect(callerFor(user).notes.create(forEveryone(song.id))).rejects.toThrow(
+        'FORBIDDEN',
+      );
+    }
+  });
+
+  it('is never a TODO', async () => {
+    const { editor, song } = await songbook();
+    await expect(
+      callerFor(editor).notes.create({ ...forEveryone(song.id), todo: true }),
+    ).rejects.toThrow('NOTE_TODO_PRIVATE');
+  });
+
+  it('goes with a private song: only those who read it see it', async () => {
+    const owner = await createUser();
+    const stranger = await createUser();
+    const secret = await callerFor(owner).songs.create({
+      source: SONG('Do šuplíku'),
+      isPrivate: true,
+    });
+    const written = await callerFor(owner).notes.create(forEveryone(secret.id));
+    expect(await visibleIds(owner)).toEqual([written.id]);
+    expect(await visibleIds(stranger)).toEqual([]);
+    expect(await visibleIds(null)).toEqual([]);
+  });
+
+  it('is changed or deleted by its author or whoever may change the song, not by a reader', async () => {
+    const { editor, player, song } = await songbook();
+    const other = await createUser({ role: 'editor' });
+    const written = await callerFor(editor).notes.create(forEveryone(song.id));
+    const change = { id: written.id, text: 'jen dvakrát', todo: false, done: false };
+    await expect(callerFor(player).notes.update(change)).rejects.toThrow('FORBIDDEN');
+    await expect(callerFor(player).notes.delete({ id: written.id })).rejects.toThrow(
+      'FORBIDDEN',
+    );
+    await expect(callerFor(other).notes.update(change)).resolves.toMatchObject({
+      text: 'jen dvakrát',
+    });
+    await expect(callerFor(editor).notes.delete({ id: written.id })).resolves.toEqual({
+      ok: true,
+    });
+  });
+});

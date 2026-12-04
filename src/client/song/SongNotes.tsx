@@ -4,11 +4,10 @@ import { notifications } from '@mantine/notifications';
 import {
   IconCopy,
   IconFlag,
-  IconMessage,
-  IconPencil,
   IconNote,
   IconNotes,
   IconPlaylist,
+  IconWorld,
   IconSquare,
   IconSquareCheck,
 } from '@tabler/icons-react';
@@ -28,7 +27,6 @@ import { usePrefs } from '../data/prefs.ts';
 import type { NoteRecord, PlaylistRecord, SongRecord } from '../data/store.ts';
 import { useLinePress } from '../hooks/useLinePress.ts';
 import { useMe } from '../hooks/useMe.ts';
-import { useOnline } from '../hooks/useOnline.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { NoteModal, type NewNote, type NoteTarget } from './NoteModal.tsx';
 import classes from './SongNotes.module.css';
@@ -60,8 +58,8 @@ export function useSongNotes({
   /** As written, not transposed: notes are placed by its lines. */
   song: Song | null;
   /**
-   * The song as loaded: who may fix it (they resolve reports, D143, and write comments into it,
-   * D145), and the text a comment is written into.
+   * The song as loaded: who may fix it (they resolve reports, D143, and write notes for
+   * everyone, D161).
    */
   record: SongRecord | null;
   playlist: Playing | null;
@@ -72,7 +70,6 @@ export function useSongNotes({
   const { me } = useMe();
   const prefs = usePrefs();
   const location = useLocation();
-  const online = useOnline();
   const coarse = useMediaQuery('(pointer: coarse)');
   const places = useMemo(() => (song ? notePlaces(song) : []), [song]);
   const lines = useMemo(
@@ -116,7 +113,7 @@ export function useSongNotes({
       });
     },
   });
-  const canChange = (note: NoteRecord) => canChangeNote(note, playlist, me);
+  const canChange = (note: NoteRecord) => canChangeNote(note, playlist, me, record);
   // A report, to whoever may fix the song (to resolve it), and to the song's author who can't
   // (an approved song: to read it, D148).
   const canReview = (note: LocalNote) =>
@@ -176,26 +173,6 @@ export function useSongNotes({
     null,
   );
   const lineAt = (place: number) => lines.find((l) => l.place === place) ?? null;
-  // The song's own comment opened to change or remove (D145), by its source line.
-  const editComment = (at: number) => {
-    const text = commentOn(at);
-    if (text !== null) {
-      setTarget({ kind: 'comment', at, text });
-    }
-  };
-  // A song comment's whole text, from the song: a place keeps only so many of its words.
-  const commentOn = (source: number) => {
-    for (const block of song?.blocks ?? []) {
-      const found =
-        block.type === 'section'
-          ? block.lines.find((l) => l.type === 'comment' && l.source === source)
-          : undefined;
-      if (found?.type === 'comment') {
-        return found.text;
-      }
-    }
-    return null;
-  };
   const addAt = (place: NotePlace | null, as: NewNote) => {
     setPicking(false);
     if (songId !== null) {
@@ -333,11 +310,11 @@ export function useSongNotes({
   };
 
   // Inside the sheet's box, which it is placed in. It opens the line's menu, as a right-click
-  // does (D149). On the song's own comment only for whoever may change it: a note on a comment
-  // makes no sense (D146).
+  // does (D149). Not on the song's own comment: a note on a comment makes no sense (D146), and a
+  // comment is changed in the source (D161).
   const hovered = hover ? lineAt(hover.place) : null;
   const hoverButton =
-    hover && hovered && !picking && (hovered.comment === null || canFix) ? (
+    hover && hovered && !picking && hovered.comment === null ? (
       // Placed by its wrapper: the button's own transform is Mantine's, nudging it as it's pressed.
       <div
         className={classes.hoverAdd}
@@ -355,31 +332,22 @@ export function useSongNotes({
     ) : null;
 
   /**
-   * What can be written at a line, or on the whole song (null), one item each (D149): the
-   * reader picks what it is here, and its dialog is only for that. Only what this reader may
-   * write; on the song's own comment, no note (D146), changing it instead.
+   * What can be written at a line, or on the whole song (null), one item each (D149, D161): a
+   * note (whom it's for chosen in its dialog), a TODO of one's own, a report. Only what this
+   * reader may write; on the song's own comment, no note (D146): comments are the source's.
    */
   const lineMenu = (line: NotePlace | null) => {
     const onComment = line !== null && line.comment !== null;
-    const offline = !online;
     return (
       <>
         <Menu.Label className={classes.menuLine}>
           {line ? line.words : t('notes.wholeSong')}
         </Menu.Label>
-        {canFix && line !== null && line.comment !== null && (
-          <Menu.Item
-            leftSection={<IconPencil size={16} />}
-            onClick={() => line.comment !== null && editComment(line.comment)}
-          >
-            {t('notes.editComment')}
-          </Menu.Item>
-        )}
         {canWrite && !onComment && (
           <>
             <Menu.Item
               leftSection={<IconNote size={16} />}
-              onClick={() => addAt(line, 'own')}
+              onClick={() => addAt(line, 'note')}
             >
               {t('notes.kindNote')}
             </Menu.Item>
@@ -390,14 +358,6 @@ export function useSongNotes({
               {t('notes.kindTodo')}
             </Menu.Item>
           </>
-        )}
-        {writesForPlaylist && !onComment && (
-          <Menu.Item
-            leftSection={<IconPlaylist size={16} />}
-            onClick={() => addAt(line, 'playlist')}
-          >
-            {t('notes.kindPlaylist')}
-          </Menu.Item>
         )}
         {/* Here for whoever can write it; else the way there (D143). */}
         {offer && (
@@ -412,23 +372,6 @@ export function useSongNotes({
             }
           >
             {t('song.reportMistake')}
-          </Menu.Item>
-        )}
-        {/* An edit of the song: online only (D148). */}
-        {canFix && !onComment && (
-          <Menu.Item
-            leftSection={<IconMessage size={16} />}
-            disabled={offline}
-            rightSection={
-              offline ? (
-                <Text size="xs" c="dimmed">
-                  {t('notes.onlineOnlyShort')}
-                </Text>
-              ) : undefined
-            }
-            onClick={() => addAt(line, 'song')}
-          >
-            {t('notes.kindSong')}
           </Menu.Item>
         )}
         {line && (
@@ -564,6 +507,8 @@ function NoteList({
             <IconFlag role="img" aria-label={t('notes.reportMark')} />
           ) : note.kind === 'playlist' ? (
             <IconPlaylist role="img" aria-label={t('notes.playlistMark')} />
+          ) : note.kind === 'song' ? (
+            <IconWorld role="img" aria-label={t('notes.forEveryoneMark')} />
           ) : note.todo ? (
             // Only open ones: a TODO done is off the song (D138).
             <IconSquare role="img" aria-label={t('notes.todoMark')} />

@@ -36,19 +36,19 @@ describe('notePlaces (D135)', () => {
     ]);
   });
 
-  it('says where a song comment written at a line goes, and which lines are one (D145, D146)', () => {
+  it('says which source line each is on, and which lines are comments (D146, D148)', () => {
     const at = notePlaces(parseSong(SONG))
       .flat()
-      .map((p) => p && [p.before, p.comment]);
+      .map((p) => p && [p.sourceLine, p.comment]);
     expect(at).toEqual([
       [3, null],
       [6, null],
       [7, null],
       null,
-      // The song's own comment: changed where it is.
+      // The song's own comment: no note goes on it.
       [9, 9],
       [12, null],
-      // In a recalled chorus, after the {chorus}: not copied into every repeat.
+      // In a recalled chorus, the {chorus} line: its lines aren't written out.
       [14, null],
     ]);
   });
