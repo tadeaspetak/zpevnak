@@ -816,7 +816,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   that works as ever. Android Firefox never sent them.
 - **D161. A note "Pro všechny", and comments back in the source** (the owner's calls,
   2026-12-04, from a remark wanted on the last line of the last chorus;
-  `.planning/ongoing/notes-for-everyone.md`; replaces D145). A comment written from the song
+  `.planning/done/notes-for-everyone.md`; replaces D145). A comment written from the song
   view went above a repeated chorus's `{chorus}` line, so it read as about the whole chorus,
   and one in the written chorus showed in every repeat: ChordPro can't point at one line of a
   repeat. A note can. A line's menu is now Poznámka, TODO, Nahlásit chybu (and copying it);

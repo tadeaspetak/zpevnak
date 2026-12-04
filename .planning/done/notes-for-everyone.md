@@ -1,7 +1,7 @@
 # Notes for everyone, and comments back in the source
 
-**State:** ongoing. Agreed with Tadeáš on 2026-12-04 (his picks, all four); built as one slice
-(D161), waiting for his go to deploy.
+**State:** done. Agreed with Tadeáš on 2026-12-04 (his picks, all four); built as one slice and
+deployed the same day (D161).
 
 ## Why
 
