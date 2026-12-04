@@ -161,7 +161,7 @@ Agreed to leave, for now:
   the songs coming over in batches; the bands as playlists waiting on the owner and his friend); song history, credits and suggestions (slice 1 done, D86;
   suggested changes would be one more tab in the queue, D144); after the first rehearsal (all
   but D-1). Done: private songs and roles, notes on songs, reports and song comments
-  (D143–D146), notes for everyone (D161) (`.planning/done/`).
+  (D143–D146), notes for everyone (D161), questions for the editors (D166) (`.planning/done/`).
 
 ## Found along the way (2026-11-23)
 
@@ -169,3 +169,6 @@ Agreed to leave, for now:
 - [ ] The chord parser doesn't know Czech flat names: `As` is read as A with the suffix `s`,
       so it shows but transposes as A. Songs write `Ab` for now (CLAUDE.md); reading `As`,
       `Es`, `Ges`, `Des` would let them stay as written.
+- [ ] The queue's four tabs wrap at 390 px ("Otázky" alone on a second row, D166): fit them on
+      one row (shorter labels or a scrolling tab list).
+- [ ] A song's ⋯ menu: the red "Smazat písničku" fails AA contrast (axe, seen 2026-12-04).
