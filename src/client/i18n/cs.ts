@@ -238,6 +238,7 @@ export const cs = {
   'playlists.listedWhat':
     'Najde ho každý v Playlistech i ve vyhledávání. Jinak jen ten, kdo má odkaz nebo QR kód.',
   'playlists.duplicate': 'Duplikovat',
+  'playlists.duplicateTitle': 'Duplikovat playlist',
   'playlists.copyName': '{name} (kopie)',
   'playlists.duplicated': 'Kopie je tvoje a soukromá.',
   'playlists.songsLeftOut_one':

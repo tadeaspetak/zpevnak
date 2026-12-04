@@ -240,6 +240,7 @@ export const en: Record<keyof typeof cs, string> = {
   'playlists.listedWhat':
     'Anyone finds it in Playlists and in search. Otherwise only someone with its link or QR code.',
   'playlists.duplicate': 'Duplicate',
+  'playlists.duplicateTitle': 'Duplicate the playlist',
   'playlists.copyName': '{name} (copy)',
   'playlists.duplicated': 'The copy is yours, and private.',
   'playlists.songsLeftOut_one':

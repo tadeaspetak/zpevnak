@@ -1,4 +1,4 @@
-import { act, fireEvent, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '#tests/client/render.tsx';
@@ -68,15 +68,38 @@ describe('PlaylistPage: duplicating (D159)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('makes a copy of someone else’s playlist, named as one in the reader’s language', async () => {
+  it('asks first: the icon opens a dialog with the copy’s name, and copies nothing yet', async () => {
     await open('Trh');
     fireEvent.click(await screen.findByRole('button', { name: 'Duplikovat' }));
-    await vi.waitFor(() => expect(askedName()).toBe('Trh (kopie)'));
+    const dialog = await screen.findByRole('dialog', { name: 'Duplikovat playlist' });
+    expect(within(dialog).getByRole('textbox', { name: 'Název' })).toHaveProperty(
+      'value',
+      'Trh (kopie)',
+    );
+    expect(askedName()).toBeUndefined();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Zrušit' }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(askedName()).toBeUndefined();
   });
 
-  it('shortens a long name to fit, the copy still saying it is one', async () => {
+  it('makes the copy under the name as changed', async () => {
+    await open('Trh');
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplikovat' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Duplikovat playlist' });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Název' }), {
+      target: { value: 'Trh 2027' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Duplikovat' }));
+    await vi.waitFor(() => expect(askedName()).toBe('Trh 2027'));
+  });
+
+  it('fills in a long name shortened to fit, the copy still saying it is one', async () => {
     await open('x'.repeat(98));
     fireEvent.click(await screen.findByRole('button', { name: 'Duplikovat' }));
-    await vi.waitFor(() => expect(askedName()).toBe(`${'x'.repeat(92)} (kopie)`));
+    const dialog = await screen.findByRole('dialog', { name: 'Duplikovat playlist' });
+    expect(within(dialog).getByRole('textbox', { name: 'Název' })).toHaveProperty(
+      'value',
+      `${'x'.repeat(92)} (kopie)`,
+    );
   });
 });

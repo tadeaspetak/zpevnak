@@ -798,8 +798,10 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   Full screen in Display stays for every pixel.
 - **D159. A playlist can be duplicated** (the owner's call, 2026-12-04). "Duplikovat" in its
   header, for anyone signed in with a confirmed email who can open it, a bandmate copying an
-  unlisted set too. The copy is theirs and private, named "… (kopie)" in the reader's language
-  (the original's name shortened to fit), and opens at once: the songs in order and the keys it
+  unlisted set too. The icon asks first (the owner's call: a stray tap made a copy), in
+  "Duplikovat playlist" with the name filled in as "… (kopie)" in the reader's language (the
+  original's shortened to fit), to change or cancel. The copy is theirs and private, and opens
+  once made: the songs in order and the keys it
   plays them in (D131), as far as the copier may put each in a playlist of their own. Someone
   else's rejected song stays behind (D77), and the toast says how many did. Not its people,
   invites or notes. Online only: the copy needs the server's id.

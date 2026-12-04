@@ -1,5 +1,14 @@
 import { opensToAnyone } from '#shared/playlistVisibility.ts';
-import { Button, Center, Group, Stack, Text, TextInput, Title } from '@mantine/core';
+import {
+  Button,
+  Center,
+  Group,
+  Modal,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
@@ -14,6 +23,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ConfirmModal } from '../components/ConfirmModal.tsx';
+import { ErrorText } from '../components/ErrorText.tsx';
 import { VerifyEmailAlert } from '../components/VerifyEmailAlert.tsx';
 import { toggleOp, type PlaylistOp } from '#shared/playlistOps.ts';
 import { editsAsMember } from '#shared/roles.ts';
@@ -373,19 +383,23 @@ function SongInPlaylist({
 }
 
 /**
- * A copy of the playlist, the viewer's own and private (D159), opened at once. Its name says it
- * is a copy, in the reader's language, the original's shortened if the two would be too long. A
- * song that can't go into a new playlist (someone else's rejected one, D77) stays behind, and
- * the toast says how many.
+ * A copy of the playlist, the viewer's own and private (D159). The icon asks first, in a dialog
+ * with the copy's name filled in, to change or cancel: a stray tap makes nothing. The name says
+ * it is a copy, in the reader's language, the original's shortened if the two would be too long.
+ * Made, the copy opens. A song that can't go into a new playlist (someone else's rejected one,
+ * D77) stays behind, and the toast says how many.
  */
 function DuplicateButton({ playlist }: { playlist: PlaylistRecord }) {
-  const { t, tn, tError } = useI18n();
+  const { t, tn } = useI18n();
   const navigate = useNavigate();
   const online = useOnline();
+  const [asking, { open, close }] = useDisclosure(false);
+  const [name, setName] = useState('');
   const duplicate = trpc.playlists.duplicate.useMutation({
     onSuccess: (copy) => {
       putPlaylist(copy.id, copy);
       touchPlaylist(copy.id);
+      close();
       const left = playlist.songIds.length - copy.songIds.length;
       notifications.show({
         message:
@@ -395,7 +409,6 @@ function DuplicateButton({ playlist }: { playlist: PlaylistRecord }) {
       });
       navigate(url.playlist(copy));
     },
-    onError: (error) => notifications.show({ color: 'red', message: tError(error) }),
   });
   const copyName = () => {
     const full = t('playlists.copyName', { name: playlist.name });
@@ -405,13 +418,53 @@ function DuplicateButton({ playlist }: { playlist: PlaylistRecord }) {
       : full;
   };
   return (
-    <IconButton
-      label={t('playlists.duplicate')}
-      // A new playlist needs the server's id: online only.
-      disabled={!online || duplicate.isPending}
-      onClick={() => duplicate.mutate({ id: playlist.id, name: copyName() })}
-    >
-      <IconCopy size={20} />
-    </IconButton>
+    <>
+      <IconButton
+        label={t('playlists.duplicate')}
+        // A new playlist needs the server's id: online only.
+        disabled={!online}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setName(copyName());
+          duplicate.reset();
+          open();
+        }}
+      >
+        <IconCopy size={20} />
+      </IconButton>
+      <Modal opened={asking} onClose={close} title={t('playlists.duplicateTitle')}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            duplicate.mutate({ id: playlist.id, name });
+          }}
+        >
+          <Stack>
+            <ErrorText error={duplicate.error} />
+            <TextInput
+              label={t('playlists.name')}
+              value={name}
+              onChange={(e) => setName(e.currentTarget.value)}
+              maxLength={PLAYLIST_NAME_MAX}
+              required
+              data-autofocus
+            />
+            <Group justify="flex-end" gap="xs">
+              <Button variant="default" onClick={close}>
+                {t('common.cancel')}
+              </Button>
+              {/* The server trims the name: a name of spaces is no name. */}
+              <Button
+                type="submit"
+                loading={duplicate.isPending}
+                disabled={!name.trim() || !online}
+              >
+                {t('playlists.duplicate')}
+              </Button>
+            </Group>
+          </Stack>
+        </form>
+      </Modal>
+    </>
   );
 }
