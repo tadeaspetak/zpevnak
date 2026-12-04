@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '#tests/client/render.tsx';
 import type { SongRecord } from '../../data/store.ts';
 import { reportOffer } from '../reportOffer.ts';
@@ -28,6 +28,7 @@ function toolbar(
   canDelete = canEdit,
   playlist: InPlaylist | null = null,
   own = semitones,
+  canUnapprove = false,
 ) {
   renderApp(
     <SongToolbar
@@ -42,6 +43,7 @@ function toolbar(
       hasDiagrams={false}
       canEdit={canEdit}
       canDelete={canDelete}
+      canUnapprove={canUnapprove}
       canAddToPlaylist={false}
       report={reportOffer({
         isPrivate: shown.status === 'private',
@@ -221,6 +223,7 @@ describe('SongToolbar: a key per playlist (D131)', () => {
         hasDiagrams={false}
         canEdit={false}
         canDelete={false}
+        canUnapprove={false}
         canAddToPlaylist={false}
         report={null}
         hidden={false}
@@ -241,5 +244,50 @@ describe('SongToolbar: a key per playlist (D131)', () => {
       expect.arrayContaining(['Uložit pro všechny', 'Hrát takhle v tomhle playlistu']),
     );
     expect(screen.getByText('Tónina H')).toBeTruthy();
+  });
+});
+
+describe('SongToolbar: taking an approval back (D165)', () => {
+  beforeEach(() => {
+    localStorage.setItem('zpevnak.locale', 'cs');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify([{ result: { data: { ...song, status: 'pending' } } }]),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          ),
+        ),
+      ),
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const menu = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Další možnosti' }));
+    return await screen.findAllByRole('menuitem');
+  };
+
+  it('offers it only where the page allows it: an editor, an approved song', async () => {
+    toolbar(0, song, true, true);
+    expect((await menu()).map((item) => item.textContent)).not.toContain(
+      'Vrátit ke schválení',
+    );
+  });
+
+  it('sends the song back at once, with the text the editor saw, and says so', async () => {
+    toolbar(0, song, true, true, null, 0, true);
+    const item = (await menu()).find((i) => i.textContent === 'Vrátit ke schválení');
+    fireEvent.click(item as HTMLElement);
+    expect(await screen.findByText('Čeká znovu na schválení: Píseň')).toBeTruthy();
+    const call = vi
+      .mocked(fetch)
+      .mock.calls.find(([input]) => String(input).includes('songs.unverify'));
+    expect(JSON.parse(String(call?.[1]?.body))[0]).toEqual({
+      id: 41,
+      seenAt: '2026-11-22T10:00:00.000Z',
+    });
   });
 });

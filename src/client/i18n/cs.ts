@@ -97,6 +97,8 @@ export const cs = {
   'song.fullscreen': 'Celá obrazovka',
   'song.edit': 'Upravit',
   'song.delete': 'Smazat písničku',
+  'song.unapprove': 'Vrátit ke schválení',
+  'song.unapprovedToast': 'Čeká znovu na schválení: {title}',
   'song.deleteConfirm': 'Opravdu chceš smazat „{title}“? Nejde to vzít zpátky.',
   'song.deleteImpact': 'Zmizí i z playlistů, ve kterých je ({count}).',
   'song.deleted': 'Písnička je smazaná.',
@@ -512,6 +514,7 @@ export const cs = {
     'Písnička je v playlistu někoho dalšího, soukromá být nemůže.',
   'error.SONG_NOT_PRIVATE':
     'Sdílet s lidmi jde jen soukromou písničku. Veřejnou vidí všichni.',
+  'error.SONG_NOT_VERIFIED': 'Písnička není schválená, není co vracet.',
   'error.NOTE_TODO_PRIVATE':
     'TODO může mít jen tvoje vlastní poznámka, ne poznámka pro playlist.',
   'error.NOTE_REPORT_PRIVATE':

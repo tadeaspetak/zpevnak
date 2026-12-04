@@ -1,6 +1,6 @@
 import type { Knex } from 'knex';
 
-export type SongVersionKind = 'create' | 'edit' | 'approve' | 'reject';
+export type SongVersionKind = 'create' | 'edit' | 'approve' | 'reject' | 'unapprove';
 
 /**
  * Records the song's text as it now stands in `songs` as a new version (D86). Call it in the

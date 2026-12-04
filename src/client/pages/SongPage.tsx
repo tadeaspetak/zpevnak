@@ -363,6 +363,7 @@ function SongPlayer({
         hasDiagrams={(parsed?.definitions.length ?? 0) > 0}
         canEdit={canEdit}
         canDelete={canDeleteSong(me, song)}
+        canUnapprove={isEditor(me) && song.status === 'verified'}
         canAddToPlaylist={Boolean(me?.emailVerified)}
         onAddNote={notes.startPicking}
         report={report}

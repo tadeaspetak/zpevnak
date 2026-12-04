@@ -8,7 +8,9 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
 import {
+  IconArrowBackUp,
   IconArrowLeft,
   IconClef,
   IconDeviceFloppy,
@@ -30,10 +32,12 @@ import { DeleteSongModal } from '../components/DeleteSongModal.tsx';
 import { SongShareModal } from '../components/SongShareModal.tsx';
 import { SearchButton } from '../components/SearchButton.tsx';
 import { SettingsButton } from '../components/SettingsButton.tsx';
+import { putSong } from '../data/catalog.ts';
 import { usePrefs } from '../data/prefs.ts';
 import { songText } from '../data/songText.ts';
 import type { SongRecord } from '../data/store.ts';
 import { useI18n } from '../i18n/index.tsx';
+import { trpc } from '../trpc.ts';
 import { url } from '#shared/urls.ts';
 import type { ReportOffer } from './reportOffer.ts';
 import { SaveKeyModal } from './SaveKeyModal.tsx';
@@ -58,6 +62,8 @@ type Props = {
   canEdit: boolean;
   /** May delete it: the same people for a public song, its owner alone for a private one. */
   canDelete: boolean;
+  /** May take its approval back (D165): an editor, on an approved song. */
+  canUnapprove: boolean;
   canAddToPlaylist: boolean;
   /**
    * Starts picking a line for a note (D135): the way in for whoever hasn't found the
@@ -103,14 +109,25 @@ export function SongToolbar(props: Props) {
     hasDiagrams,
     canEdit,
     canDelete,
+    canUnapprove,
     canAddToPlaylist,
     onAddNote,
     report,
     hidden,
     playlist,
   } = props;
-  const { t } = useI18n();
+  const { t, tError } = useI18n();
   const prefs = usePrefs();
+  const utils = trpc.useUtils();
+  // At once, no question: an editor approves it again from the queue if it was a slip (D165).
+  const unapprove = trpc.songs.unverify.useMutation({
+    onSuccess: (saved) => {
+      putSong(saved);
+      void utils.songs.queue.invalidate();
+      notifications.show({ message: t('song.unapprovedToast', { title: saved.title }) });
+    },
+    onError: (error) => notifications.show({ color: 'red', message: tError(error) }),
+  });
   const [adding, { open: openAdd, close: closeAdd }] = useDisclosure(false);
   const [deleting, { open: openDelete, close: closeDelete }] = useDisclosure(false);
   const [savingKey, { open: openSaveKey, close: closeSaveKey }] = useDisclosure(false);
@@ -302,6 +319,16 @@ export function SongToolbar(props: Props) {
                   leftSection={<IconEdit size={16} />}
                 >
                   {t('song.edit')}
+                </Menu.Item>
+              )}
+              {canUnapprove && (
+                <Menu.Item
+                  leftSection={<IconArrowBackUp size={16} />}
+                  onClick={() =>
+                    unapprove.mutate({ id: song.id, seenAt: song.updatedAt })
+                  }
+                >
+                  {t('song.unapprove')}
                 </Menu.Item>
               )}
               {canDelete && (

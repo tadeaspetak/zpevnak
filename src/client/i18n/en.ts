@@ -95,6 +95,8 @@ export const en: Record<keyof typeof cs, string> = {
   'song.fullscreen': 'Full screen',
   'song.edit': 'Edit',
   'song.delete': 'Delete song',
+  'song.unapprove': 'Send back for review',
+  'song.unapprovedToast': 'Waiting for review again: {title}',
   'song.deleteConfirm': "Do you really want to delete “{title}”? It can't be taken back.",
   'song.deleteImpact': 'It also leaves the playlists it is in ({count}).',
   'song.deleted': 'The song is deleted.',
@@ -521,6 +523,7 @@ export const en: Record<keyof typeof cs, string> = {
     'The song is in someone else’s playlist: it can’t be private.',
   'error.SONG_NOT_PRIVATE':
     'Only a private song is shared with people. A public one is everyone’s.',
+  'error.SONG_NOT_VERIFIED': 'The song isn’t approved: there’s nothing to take back.',
   'error.NOTE_TODO_PRIVATE': 'Only your own note can be a TODO, not a playlist’s.',
   'error.NOTE_REPORT_PRIVATE':
     'Editors don’t check private songs: whoever may edit it can fix it.',

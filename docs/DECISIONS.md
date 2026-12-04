@@ -858,3 +858,10 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   run). _Live 2026-12-04 (`3a9700c`): the server listens 6 ms after "Already up to date"; the
   first visitor-made cold start since is still to be read from the logs (the slow requests,
   then the lines around one, `--order=asc`)._
+- **D165. An editor can take an approval back** (the owner's call, 2026-12-04, wanting Čerešne
+  unapproved). "Vrátit ke schválení" in an approved song's ⋯ menu, for editors only
+  (`songs.unverify`): the song is pending again, in the queue and marked unverified wherever it
+  shows, like a new song; its text, author and playlists stay, and nobody is emailed. At once,
+  without a question: it's rare, but undone by approving it again. A version of kind
+  `unapprove` records which text lost its approval and who took it (D86). Before this, the only
+  way was rejecting it from `/queue/:id` and then editing it (D81).
