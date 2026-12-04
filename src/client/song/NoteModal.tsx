@@ -23,26 +23,31 @@ import type { NoteRecord, SongRecord } from '../data/store.ts';
 import { showUndoToast } from '../components/UndoToast.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { trpc } from '../trpc.ts';
+import { QuestionThread } from './QuestionThread.tsx';
 
 /**
  * What the dialog is about: a new note of a kind chosen in the line's menu (D149), at a line
- * (null: the whole song); one to change; or a report for whoever may fix the song to read and
- * resolve (D143).
+ * (null: the whole song); one to change; a report for whoever may fix the song to read and
+ * resolve (D143); or a question for the editors, to read, answer and close (D166).
  */
 export type NoteTarget =
   | { kind: 'new'; songId: number; place: NotePlace | null; as: NewNote }
   | { kind: 'edit'; note: NoteRecord }
-  | { kind: 'review'; note: NoteRecord };
+  | { kind: 'review'; note: NoteRecord }
+  | { kind: 'thread'; note: NoteRecord };
 
 /**
  * What a new note is, chosen in the line's menu (D149, D161): a note (whom it's for chosen in
- * its dialog: one's own, the playlist's, or everyone's), a TODO of one's own, or a report of a
- * mistake (D143).
+ * its dialog: one's own, the playlist's, or everyone's), a TODO of one's own, a report of a
+ * mistake (D143), or a question for the editors (D166).
  */
-export type NewNote = 'note' | 'todo' | 'report';
+export type NewNote = 'note' | 'todo' | 'report' | 'question';
 
-/** Whom a note is for, and so what it is: one's own, a TODO, the playlist's, a report, everyone's. */
-type Audience = 'own' | 'todo' | 'playlist' | 'report' | 'song';
+/**
+ * Whom a note is for, and so what it is: one's own, a TODO, the playlist's, a report, everyone's,
+ * the editors' question.
+ */
+type Audience = 'own' | 'todo' | 'playlist' | 'report' | 'song' | 'question';
 
 type Props = {
   target: NoteTarget | null;
@@ -85,16 +90,85 @@ export function useNoteRequests() {
     onSuccess: ({ note }, { id }) => putNote(id, note),
     onError: (error, { id }) => {
       const code = (error as { message?: string }).message;
-      if (code === 'NOT_FOUND' || code === 'NOTE_RESOLVED') {
+      const kind = notes.get(id)?.kind;
+      if (
+        code === 'NOT_FOUND' ||
+        code === 'NOTE_RESOLVED' ||
+        code === 'QUESTION_CLOSED'
+      ) {
         putNote(id, null);
-        notifications.show({ message: t('notes.alreadyResolved') });
+        notifications.show({
+          message:
+            kind === 'question'
+              ? t('notes.alreadyTalkedThrough')
+              : t('notes.alreadyResolved'),
+        });
       } else {
         onError(error);
       }
     },
     onSettled: (_result, _error, { id }) => settleNote(id),
   });
+  // A question's answers come back in the question: the device keeps it whole (D166).
+  const putQuestion = ({ note }: { note: NoteRecord }) => putNote(note.id, note);
+  const answer = trpc.notes.answer.useMutation({
+    onMutate: (input) => {
+      const was = notes.get(input.noteId);
+      if (navigator.onLine || !was || !me) {
+        return;
+      }
+      const now = new Date().toISOString();
+      // Shown at once, below the rest, marked waiting with the question (D138).
+      waitNote(input.noteId, {
+        ...was,
+        answers: [
+          ...was.answers,
+          {
+            id: -Date.now(),
+            authorId: me.id,
+            authorName: me.displayName,
+            text: input.text,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ],
+      });
+    },
+    onSuccess: putQuestion,
+    onError: (error) => onError(error),
+    onSettled: (_result, _error, input) => settleNote(input.noteId),
+  });
+  const removeAnswer = trpc.notes.deleteAnswer.useMutation({
+    onSuccess: putQuestion,
+    onError: (error) => onError(error),
+  });
   return {
+    answer,
+    updateAnswer: trpc.notes.updateAnswer.useMutation({
+      onSuccess: putQuestion,
+      onError: (error) => onError(error),
+    }),
+    /** Nothing in the question is new to the viewer any more (D166); quietly, no toast. */
+    seen: trpc.notes.seen.useMutation({ onSuccess: putQuestion }),
+    /**
+     * An answer deleted at once, taken back by one tap (D139): `hide` keeps it from sight in the
+     * thread while the toast says so, `show` brings it back on an undo.
+     */
+    deleteAnswerWithUndo: (
+      answerId: number,
+      { hide, show }: { hide: () => void; show: () => void },
+    ) => {
+      hide();
+      showUndoToast({
+        id: `answer-deleted-${answerId}`,
+        message: t('notes.answerDeleted'),
+        onUndo: async () => show(),
+        onKept: () => {
+          removeAnswer.mutate({ id: answerId });
+          notifyIfQueued(t('common.savesWhenOnline'));
+        },
+      });
+    },
     create: trpc.notes.create.useMutation({
       onMutate: (input) => {
         if (navigator.onLine || !me) {
@@ -117,6 +191,8 @@ export function useNoteRequests() {
           resolvedAt: null,
           createdAt: now,
           updatedAt: now,
+          answers: [],
+          unseen: false,
         });
         return { waitingId: id };
       },
@@ -156,7 +232,10 @@ export function useNoteRequests() {
       waitNote(note.id, null);
       showUndoToast({
         id: `note-resolved-${note.id}`,
-        message: t('notes.resolvedDone'),
+        message:
+          note.kind === 'question'
+            ? t('notes.talkedThroughDone')
+            : t('notes.resolvedDone'),
         onUndo: async () => settleNote(note.id),
         onKept: () => {
           resolve.mutate({ id: note.id });
@@ -184,7 +263,7 @@ export function useNoteRequests() {
   };
 }
 
-type NoteRequests = ReturnType<typeof useNoteRequests>;
+export type NoteRequests = ReturnType<typeof useNoteRequests>;
 
 /**
  * Writing a note on a song, or changing one (D135): its text, who it's for (one's own, the
@@ -211,9 +290,11 @@ export function NoteModal({ target, ...props }: Props) {
         ? t(NEW_TITLE[target.as])
         : target.note.kind === 'report'
           ? t('notes.report')
-          : target.note.todo
-            ? t('notes.kindTodo')
-            : t('notes.edit');
+          : target.note.kind === 'question'
+            ? t('notes.kindQuestion')
+            : target.note.todo
+              ? t('notes.kindTodo')
+              : t('notes.edit');
   // Deleted at once, as in Moje poznámky, taken back from the toast (D139): the dialog closes.
   const deleteNote = (note: NoteRecord) => {
     requests.deleteWithUndo(note);
@@ -225,6 +306,15 @@ export function NoteModal({ target, ...props }: Props) {
   };
   return (
     <Modal opened={target !== null} onClose={props.onClose} title={title}>
+      {target?.kind === 'thread' && (
+        <QuestionThread
+          key={key}
+          note={target.note}
+          requests={requests}
+          onDelete={deleteNote}
+          onClose={props.onClose}
+        />
+      )}
       {target?.kind === 'review' && (
         <ReportReview
           key={key}
@@ -252,6 +342,7 @@ const NEW_TITLE = {
   note: 'notes.new',
   todo: 'notes.newTodo',
   report: 'song.reportMistake',
+  question: 'notes.kindQuestion',
 } as const;
 
 /** What saves a new note, by whom it's for: saying what will happen. */
@@ -261,6 +352,7 @@ const SUBMIT = {
   playlist: 'common.save',
   report: 'notes.sendReport',
   song: 'common.save',
+  question: 'notes.ask',
 } as const;
 
 function NoteForm({
@@ -316,6 +408,9 @@ function NoteForm({
     // A report sent: say so, and where its fix will show.
     if (!existing && note.kind === 'report') {
       notifications.show({ message: t('notes.reported') });
+    }
+    if (!existing && note.kind === 'question') {
+      notifications.show({ message: t('notes.asked') });
     }
     onSaved?.();
     onClose();
@@ -406,13 +501,17 @@ function NoteForm({
                     }`
                   : audience === 'report'
                     ? t('notes.kindReportHint')
-                    : fixing?.status === 'private'
-                      ? t('notes.forEveryonePrivateHint')
-                      : t('notes.forEveryoneHint')}
+                    : audience === 'question'
+                      ? t('notes.kindQuestionHint')
+                      : fixing?.status === 'private'
+                        ? t('notes.forEveryonePrivateHint')
+                        : t('notes.forEveryoneHint')}
           </Text>
         )}
         <Textarea
-          label={t('notes.textLabel')}
+          label={
+            audience === 'question' ? t('notes.questionLabel') : t('notes.textLabel')
+          }
           value={text}
           onChange={(e) => setText(e.currentTarget.value)}
           autosize

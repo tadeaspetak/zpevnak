@@ -290,6 +290,7 @@ describe('making a song public or private', () => {
       editedByOthers: false,
       inOthersPlaylists: false,
       reportedByOthers: false,
+      askedByOthers: false,
     });
     await expect(
       callerFor(owner).songs.setVisibility({ id: song.id, isPrivate: true }),

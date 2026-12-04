@@ -124,8 +124,8 @@ Every change to behaviour ships with its tests in the same commit.
   may not see it, not FORBIDDEN; a private song does so to the songbook's editors too. Song
   reads go through `loadSongRow` / `SONG_READABLE` (`src/server/songs/`), never a bare SELECT;
   notes through `loadNote` / `loadVisibleNotes` (`src/server/notes/`), which keep a private
-  song's notes to those who may read it, and a report (D143) to its reporter, the editors and
-  the song's author.
+  song's notes to those who may read it, a report (D143) to its reporter, the editors and
+  the song's author, and a question (D166) to its asker and the editors.
 - **Sharing is one router** (`sharing`, with a `kind`: playlist or song): invites, joining,
   people, roles. Each kind's tables are in `SHARED_TABLES` (`src/server/sharing/`).
 - **URLs come from `src/shared/urls.ts`** (`url.song(…)`, `routes`), on the client and in the
@@ -178,8 +178,8 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
 - **The song is played with gestures, not menus:** a tap hides the bars (D93, D109), a swipe
   turns the song, a pinch (fingers, or a laptop's touchpad) changes the text size (D130,
   D137), a long-press or right-click on a line opens its menu: one item per kind of note,
-  a report, copying it (D135, D149); whom a note is for (me, the playlist, everyone) is chosen in
-  its dialog (D161). So text on the song view can't
+  a report, an editor's question for the editors (D166), copying it (D135, D149); whom a note is
+  for (me, the playlist, everyone) is chosen in its dialog (D161). So text on the song view can't
   be selected on touch. ⋯ keeps a way to each for a keyboard.
 - **The back arrow goes one level up** to a fixed parent, and says where ("Back to Vršek
   2026"); history is the browser's back (D60). **Search is

@@ -40,6 +40,8 @@ const note = (id: number, fields: Partial<NoteRecord>): NoteRecord => ({
   resolvedAt: null,
   createdAt: `2026-11-25T10:00:0${id}.000Z`,
   updatedAt: `2026-11-25T10:00:0${id}.000Z`,
+  answers: [],
+  unseen: false,
   ...fields,
   // A playlist's note when it names one, unless the test says what it is.
   kind: fields.kind ?? (fields.playlistId ? 'playlist' : 'own'),
@@ -693,6 +695,7 @@ la la [D]la
         'Poznámka',
         'TODO',
         'Nahlásit chybu',
+        'Otázka pro editory',
         'Kopírovat řádek',
       ]);
       // Each opens its own dialog: its title, who sees it, and a button saying what happens.
@@ -914,6 +917,130 @@ la la [D]la
       expect(await screen.findByText('Nahlásil(a): Bára')).toBeTruthy();
       expect(screen.getByText('Opraví ji editor.')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Vyřešeno' })).toBeNull();
+    });
+  });
+
+  describe('questions for the editors (D166)', () => {
+    const asEditor = () =>
+      localStorage.setItem(
+        'zpevnak.me',
+        JSON.stringify({
+          id: ME,
+          email: 'ja@example.com',
+          displayName: 'Já',
+          role: 'editor',
+          locale: 'cs',
+          emailVerified: true,
+        }),
+      );
+    const calls = (procedure: string) =>
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([input]) => String(input).includes(procedure))
+        .map(([, init]) => JSON.parse(String(init?.body))[0]);
+    const lineMenu = async (sheet: HTMLElement) => {
+      fireEvent.contextMenu(sheet.querySelector('[data-place="0"]') as HTMLElement);
+      return screen.findAllByRole('menuitem');
+    };
+    const asked = (fields: Partial<NoteRecord> = {}) =>
+      note(1, {
+        kind: 'question',
+        authorId: 9,
+        authorName: 'Pepa',
+        text: 'Je tu Hm, nebo D?',
+        ...fields,
+      });
+
+    it('isn’t offered to a player, who reports a mistake instead', async () => {
+      const sheet = await play(null, []);
+      expect((await lineMenu(sheet)).map((i) => i.textContent)).not.toContain(
+        'Otázka pro editory',
+      );
+    });
+
+    it('is asked from a line’s menu, saying who will see it, as the server takes it', async () => {
+      asEditor();
+      const sheet = await play(null, []);
+      const item = (await lineMenu(sheet)).find(
+        (i) => i.textContent === 'Otázka pro editory',
+      );
+      fireEvent.click(item as HTMLElement);
+      expect(
+        await screen.findByRole('heading', { name: 'Otázka pro editory' }),
+      ).toBeTruthy();
+      expect(screen.getByText(/Uvidí jen editoři/)).toBeTruthy();
+      fireEvent.change(screen.getByRole('textbox', { name: 'Otázka' }), {
+        target: { value: 'Je tu Hm?' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Zeptat se' }));
+      await vi.waitFor(() => expect(calls('notes.create')).toHaveLength(1));
+      expect(calls('notes.create')[0]).toEqual({
+        songId: SONG_ID,
+        kind: 'question',
+        playlistId: null,
+        text: 'Je tu Hm?',
+        todo: false,
+        line: { index: 0, text: 'la la la' },
+      });
+    });
+
+    it('shows on the song with its answers and what’s new; opened, it’s read', async () => {
+      asEditor();
+      const answers = [
+        {
+          id: 5,
+          authorId: 8,
+          authorName: 'Jana',
+          text: 'Spíš D.',
+          createdAt: '2026-11-25T11:00:00.000Z',
+          updatedAt: '2026-11-25T11:00:00.000Z',
+        },
+      ];
+      await play(null, [asked({ answers, unseen: true })]);
+      const mark = screen.getByRole('button', { name: /Je tu Hm, nebo D\?/ });
+      expect(mark.textContent).toContain('1\u00a0odpověď');
+      expect(mark.textContent).toContain('nové');
+      fireEvent.click(mark);
+      expect(await screen.findByText('Spíš D.')).toBeTruthy();
+      expect(screen.getByText(/Ptá se: Pepa/)).toBeTruthy();
+      await vi.waitFor(() => expect(calls('notes.seen')).toEqual([{ id: 1 }]));
+    });
+
+    it('is answered from its dialog, as the server takes it', async () => {
+      asEditor();
+      await play(null, [asked()]);
+      fireEvent.click(screen.getByRole('button', { name: /Je tu Hm, nebo D\?/ }));
+      fireEvent.change(await screen.findByLabelText('Odpověď'), {
+        target: { value: 'Hm, určitě.' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Odpovědět' }));
+      await vi.waitFor(() =>
+        expect(calls('notes.answer')).toEqual([{ noteId: 1, text: 'Hm, určitě.' }]),
+      );
+      // Nothing new in it: no read sent.
+      expect(calls('notes.seen')).toEqual([]);
+    });
+
+    it('takes "Probráno" back with one tap, sending nothing', async () => {
+      asEditor();
+      await play(null, [asked()]);
+      fireEvent.click(screen.getByRole('button', { name: /Je tu Hm, nebo D\?/ }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Probráno' }));
+      expect(
+        await screen.findByText('Probráno. Otázka zmizela z písničky.'),
+      ).toBeTruthy();
+      expect(screen.queryByText('Je tu Hm, nebo D?')).toBeNull();
+      fireEvent.click(await screen.findByRole('button', { name: 'Beru zpátky' }));
+      await vi.waitFor(() => expect(screen.getByText(/Je tu Hm, nebo D\?/)).toBeTruthy());
+      expect(calls('notes.resolve')).toEqual([]);
+    });
+
+    it('lets its asker change or delete it there; another editor only answers', async () => {
+      asEditor();
+      await play(null, [asked({ authorId: ME, authorName: 'Já' })]);
+      fireEvent.click(screen.getByRole('button', { name: /Je tu Hm, nebo D\?/ }));
+      expect(await screen.findByRole('button', { name: 'Upravit otázku' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Smazat' })).toBeTruthy();
     });
   });
 });

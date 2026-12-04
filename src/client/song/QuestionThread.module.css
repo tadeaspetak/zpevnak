@@ -1,0 +1,5 @@
+/* The answers set apart from the question, as a note is from the song (D139). */
+.answers {
+  border-left: 3px solid var(--note-rule);
+  padding-left: var(--mantine-spacing-sm);
+}

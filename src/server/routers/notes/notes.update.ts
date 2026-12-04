@@ -22,9 +22,10 @@ export const update = verifiedProcedure
     if (input.todo && note.kind !== 'own') {
       fail('BAD_REQUEST', 'NOTE_TODO_PRIVATE');
     }
-    // A report fixed is what was reported: kept as it was, to look back at (D143).
+    // A report fixed is what was reported, a question closed what was asked: kept as they were,
+    // to look back at (D143, D166).
     if (note.resolvedAt !== null) {
-      fail('BAD_REQUEST', 'NOTE_RESOLVED');
+      fail('BAD_REQUEST', note.kind === 'question' ? 'QUESTION_CLOSED' : 'NOTE_RESOLVED');
     }
     await ctx.db.raw(
       /* sql */ `

@@ -865,3 +865,17 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   without a question: it's rare, but undone by approving it again. A version of kind
   `unapprove` records which text lost its approval and who took it (D86). Before this, the only
   way was rejecting it from `/queue/:id` and then editing it (D81).
+- **D166. Otázka pro editory** (the owner's calls, 2026-12-04, wanting a fellow editor's opinion
+  on a song; `.planning/ongoing/questions-for-editors.md`). A fourth kind in a line's menu, for
+  editors only, never on a private song: a question at a line or on the whole song, seen by the
+  editors and its asker, not by the song's author who isn't one, nor players. It shows on the
+  song with a question mark, its number of answers and "nové" when something in it is new to the
+  reader. Its dialog shows the question, who asked, the answers in order and a field to answer;
+  "Probráno" closes it (any editor, undone from the toast), and it leaves the song and the
+  queue, kept by its asker in Moje poznámky. Its asker changes or deletes the question there,
+  an answer's author their answer, in place. The queue has a tab "Otázky", grouped by song,
+  each with who answered last; it and the queue's count show the questions with something new
+  to this editor (asked by someone else and never opened, or answered by someone else since),
+  kept per editor on the server, so a question read on the laptop isn't new on the phone.
+  Opening one marks it read; answering does too. **No email**, ever. A song with another
+  editor's open question can't go private (`SONG_ASKED_BY_OTHERS`), as with a report (D146).

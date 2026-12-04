@@ -1,7 +1,7 @@
 # Otázka pro editory
 
-**State:** next. Asked for by Tadeáš on 2026-12-04; Decided 1–2 are his, the rest waits for his
-word.
+**State:** done (D166): all three phases shipped together on 2026-12-04. Asked for by Tadeáš on 2026-12-04, who took the recommended pick on every
+proposal and open question the same day ("your picks for all, build it").
 
 ## Why
 
@@ -24,6 +24,9 @@ it's talked through.
    D149): the same dialog, the same places on the song, its own wording.
 2. **No email**, ever (2026-12-04): the editors find questions on the song and in the queue, as
    they find reports (D143, D144).
+3. **Everything under "Proposed" below, as proposed**, and the open questions' A picks: the
+   song's author who isn't an editor doesn't see questions; only editors ask; what's new is
+   kept per editor on the server (2026-12-04).
 
 ## Proposed, settle while building
 
@@ -81,11 +84,11 @@ it's talked through.
 
 ## Phases
 
-1. **Asking and closing.** The kind, visibility, the menu item and dialog, the mark on the song,
+1. **Asking and closing (shipped, D166).** The kind, visibility, the menu item and dialog, the mark on the song,
    "Probráno" with undo, Moje poznámky. Useful alone: a question at a line that editors see,
    talked over elsewhere.
-2. **Answers.** The table, the thread in the dialog, change and delete in place.
-3. **In the queue, and what's new.** The "Otázky" tab, the reads table, the count and the bold
+2. **Answers (shipped, D166).** The table, the thread in the dialog, change and delete in place.
+3. **In the queue, and what's new (shipped, D166).** The "Otázky" tab, the reads table, the count and the bold
    unseen ones.
 
 ## Tests that matter most
@@ -110,3 +113,22 @@ it's talked through.
    report.
 3. **Phase 3's "new" mark:** (A) per editor on the server (proposed), (B) per device, simpler,
    but a question read on the laptop is still new on the phone.
+
+## As built
+
+- **All three phases in one change**, not one by one: small enough together, and phase 1 alone
+  would have shipped a question nobody could answer in the app.
+- **A closed question** says so in its own words: `QUESTION_CLOSED` ("Tahle otázka už je
+  probraná."), not a report's "Tahle chyba už je vyřešená."
+- **Answers live inside the question's record** (`answers`, with `unseen`), so the device keeps a
+  question whole; an answer's change touches the question's `updated_at`. An answer written
+  offline shows below the rest, "čeká na připojení", until it lands.
+- **The asker's question opens in the thread too**, not the note form: changed (pencil) or
+  deleted (bin) beside "Ptá se: …", where the other editors see the same thread.
+- **At 390 px the queue's four tabs wrap**, "Otázky" on a second row. Left as it is for now.
+
+## Open questions, answered
+
+1. The song's author who isn't an editor doesn't see questions (A, 2026-12-04).
+2. Only editors ask (A).
+3. What's new is kept per editor on the server (A), `song_note_reads`.

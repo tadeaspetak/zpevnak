@@ -11,6 +11,7 @@ import {
 import {
   IconArrowRight,
   IconFlag,
+  IconMessageQuestion,
   IconNote,
   IconPlaylist,
   IconWorld,
@@ -181,9 +182,10 @@ function NoteRow({
   linkState: SongLinkState;
   requests: NoteRequests;
 }) {
-  const { t } = useI18n();
+  const { t, tn } = useI18n();
   const done = note.doneAt !== null;
-  // A report fixed is kept as it was reported: deleted, not rewritten (D143).
+  // A report fixed is kept as it was reported, a question closed as it was asked: deleted, not
+  // rewritten (D143, D166).
   const resolved = isResolved(note);
   const editable = canChange && !resolved;
   // What is being typed, while the note is open in place.
@@ -256,6 +258,12 @@ function NoteRow({
               void save({ done: e.currentTarget.checked }).catch(() => undefined)
             }
           />
+        ) : note.kind === 'question' ? (
+          <IconMessageQuestion
+            size={18}
+            role="img"
+            aria-label={t('notes.questionMark')}
+          />
         ) : note.kind === 'report' ? (
           <IconFlag size={18} role="img" aria-label={t('notes.reportMark')} />
         ) : note.kind === 'playlist' ? (
@@ -315,6 +323,17 @@ function NoteRow({
             {resolved
               ? `${t('notes.forEditors')} · ${t('notes.resolvedMark')}`
               : t('notes.forEditors')}
+          </Text>
+        )}
+        {note.kind === 'question' && (
+          <Text size="xs" c="dimmed">
+            {[
+              t('notes.forEditorsQuestion'),
+              note.answers.length > 0 ? tn('notes.answers', note.answers.length) : null,
+              resolved ? t('notes.talkedThrough') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </Text>
         )}
         {/* A row of its own: the line's words may be long, the playlist's name must show. */}

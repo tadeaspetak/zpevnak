@@ -38,6 +38,8 @@ const note = (id: number, fields: Partial<NoteRecord>): NoteRecord => ({
   resolvedAt: null,
   createdAt: `2026-11-25T10:00:0${id}.000Z`,
   updatedAt: `2026-11-25T10:00:0${id}.000Z`,
+  answers: [],
+  unseen: false,
   ...fields,
   // A playlist's note when it names one, unless the test says what it is.
   kind: fields.kind ?? (fields.playlistId ? 'playlist' : 'own'),

@@ -4,6 +4,7 @@ import { notifications } from '@mantine/notifications';
 import {
   IconCopy,
   IconFlag,
+  IconMessageQuestion,
   IconNote,
   IconNotes,
   IconPlaylist,
@@ -19,7 +20,7 @@ import type { SongLinkState } from '../components/SongRow.tsx';
 import type { Song } from '#shared/chordpro/types.ts';
 import { notePlaces, placeOf, type NotePlace } from '#shared/notes.ts';
 import { editsAsMember } from '#shared/roles.ts';
-import { canChangeSong } from '#shared/songs.ts';
+import { canChangeSong, isEditor } from '#shared/songs.ts';
 import { IconButton } from '../components/IconButton.tsx';
 import { useCatalog, type LocalNote } from '../data/catalog.ts';
 import { canChangeNote, inFilter, isResolved } from '../data/notes.ts';
@@ -83,6 +84,8 @@ export function useSongNotes({
   // may fix the song resolves the reports (D143). Not on a private song: no editor reviews it.
   const canFix = record !== null && canChangeSong(me, record);
   const canReport = canWrite && record !== null && record.status !== 'private';
+  // Editors ask each other, never on a private song: no editor reviews it (D166).
+  const canAsk = canReport && isEditor(me);
   const navigate = useNavigate();
   // "Nahlásit chybu" for anyone (D143): the report here, or the way to it (signing in, or
   // confirming the email first). The same in ⋯ and in a line's menu.
@@ -296,11 +299,18 @@ export function useSongNotes({
     }
   });
 
-  // One's own to change; a report, for whoever may fix the song, to resolve (D143).
+  // One's own to change; a report, for whoever may fix the song, to resolve (D143); a question,
+  // for every editor who sees it, to read and answer, its asker too (D166).
   const opens = (note: LocalNote) =>
-    (canChange(note) || canReview(note)) && !note.waiting;
+    (note.kind === 'question' || canChange(note) || canReview(note)) && !note.waiting;
   const open = (note: NoteRecord) =>
-    setTarget(canChange(note) ? { kind: 'edit', note } : { kind: 'review', note });
+    setTarget(
+      note.kind === 'question'
+        ? { kind: 'thread', note }
+        : canChange(note)
+          ? { kind: 'edit', note }
+          : { kind: 'review', note },
+    );
   const shown = prefs.showNotes;
   const copy = (words: string) => {
     void navigator.clipboard?.writeText(words).then(
@@ -333,7 +343,8 @@ export function useSongNotes({
 
   /**
    * What can be written at a line, or on the whole song (null), one item each (D149, D161): a
-   * note (whom it's for chosen in its dialog), a TODO of one's own, a report. Only what this
+   * note (whom it's for chosen in its dialog), a TODO of one's own, a report, an editor's
+   * question for the other editors (D166). Only what this
    * reader may write; on the song's own comment, no note (D146): comments are the source's.
    */
   const lineMenu = (line: NotePlace | null) => {
@@ -372,6 +383,14 @@ export function useSongNotes({
             }
           >
             {t('song.reportMistake')}
+          </Menu.Item>
+        )}
+        {canAsk && !onComment && (
+          <Menu.Item
+            leftSection={<IconMessageQuestion size={16} />}
+            onClick={() => addAt(line, 'question')}
+          >
+            {t('notes.kindQuestion')}
           </Menu.Item>
         )}
         {line && (
@@ -498,12 +517,14 @@ function NoteList({
   opens: (note: LocalNote) => boolean;
   onOpen: (note: NoteRecord) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tn } = useI18n();
   return (
     <div className={classes.notes} data-notes>
       {notes.map((note) => {
         const icon =
-          note.kind === 'report' ? (
+          note.kind === 'question' ? (
+            <IconMessageQuestion role="img" aria-label={t('notes.questionMark')} />
+          ) : note.kind === 'report' ? (
             <IconFlag role="img" aria-label={t('notes.reportMark')} />
           ) : note.kind === 'playlist' ? (
             <IconPlaylist role="img" aria-label={t('notes.playlistMark')} />
@@ -525,6 +546,16 @@ function NoteList({
                 </span>
               )}
               {note.text}
+              {/* A question's answers, and whether something in it is new to the reader (D166). */}
+              {note.kind === 'question' && note.answers.length > 0 && (
+                <span className={classes.meta}>
+                  {' · '}
+                  {tn('notes.answers', note.answers.length)}
+                </span>
+              )}
+              {note.unseen && (
+                <span className={classes.unseen}> · {t('notes.newMark')}</span>
+              )}
               {note.waiting && (
                 <span className={classes.waiting}> · {t('notes.waiting')}</span>
               )}

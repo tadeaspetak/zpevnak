@@ -164,6 +164,11 @@ describe('noteFromDevice', () => {
     } as const;
     expect(noteFromDevice(report)).toMatchObject(report);
   });
+
+  it('reads a note kept from before questions as one with no answers and nothing new (D166)', () => {
+    const old = { id: 1, playlistId: null, kind: 'own' } as unknown as NoteRecord;
+    expect(noteFromDevice(old)).toMatchObject({ answers: [], unseen: false });
+  });
 });
 
 describe('withWaiting (D135)', () => {

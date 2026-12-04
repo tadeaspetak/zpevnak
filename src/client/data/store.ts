@@ -77,16 +77,20 @@ export function fromDevice(
 }
 
 /**
- * A note as an older version kept it (D143 added `kind` and `resolvedAt`): from before reports,
- * so its kind is what its playlist said, and it was never resolved.
+ * A note as an older version kept it (D143 added `kind` and `resolvedAt`, D166 `answers` and
+ * `unseen`): from before reports, so its kind is what its playlist said, and it was never
+ * resolved; from before questions, so it has no answers and nothing new.
  */
 export function noteFromDevice(
-  note: Omit<NoteRecord, 'kind' | 'resolvedAt'> & Partial<NoteRecord>,
+  note: Omit<NoteRecord, 'kind' | 'resolvedAt' | 'answers' | 'unseen'> &
+    Partial<NoteRecord>,
 ): NoteRecord {
   return {
     ...note,
     kind: note.kind ?? (note.playlistId === null ? 'own' : 'playlist'),
     resolvedAt: note.resolvedAt ?? null,
+    answers: note.answers ?? [],
+    unseen: note.unseen ?? false,
   };
 }
 

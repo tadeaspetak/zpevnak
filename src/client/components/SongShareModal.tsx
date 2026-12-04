@@ -53,7 +53,9 @@ export function SongShareModal({ song, opened, onClose }: Props) {
       ? t('songs.cantGoPrivateUsed')
       : blockers.data?.reportedByOthers
         ? t('songs.cantGoPrivateReported')
-        : null;
+        : blockers.data?.askedByOthers
+          ? t('songs.cantGoPrivateAsked')
+          : null;
   const viewLink = `${window.location.origin}${url.song(song)}`;
   // Until the server has said, the way back isn't offered.
   const privateClosed = !isPrivate && (!blockers.data || whyNotPrivate !== null);

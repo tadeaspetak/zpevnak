@@ -8,6 +8,7 @@ export const en: Record<keyof typeof cs, string> = {
   'common.save': 'Save',
   'common.saved': 'Saved',
   'common.delete': 'Delete',
+  'common.edit': 'Edit',
   'common.close': 'Close',
   'common.loading': 'Loading…',
   'common.offline': 'Offline',
@@ -195,6 +196,31 @@ export const en: Record<keyof typeof cs, string> = {
     'Just for you, to tick off. You’ll find them all in your account: Notes.',
   'notes.kindReportHint':
     'For the editors and the song’s author. Once it’s fixed, it leaves the song; you’ll find it fixed in your account: Notes.',
+  'notes.kindQuestion': 'Question for the editors',
+  'notes.kindQuestionHint':
+    'Only the editors see it, and they can answer. Once you’ve talked it through, it leaves the song; you’ll find it in your account: Notes.',
+  'notes.questionLabel': 'Question',
+  'notes.ask': 'Ask',
+  'notes.asked':
+    'Asked. The editors will see it on the song and in To review: Questions.',
+  'notes.questionMark': 'Question for the editors',
+  'notes.forEditorsQuestion': 'For the editors: a question',
+  'notes.askedBy': 'Asked by {name}',
+  'notes.answerLabel': 'Answer',
+  'notes.answerSend': 'Reply',
+  'notes.noAnswers': 'No answers yet.',
+  'notes.answers_one': '{count}\u00a0answer',
+  'notes.answers_few': '{count}\u00a0answers',
+  'notes.answers_many': '{count}\u00a0answers',
+  'notes.answers_other': '{count}\u00a0answers',
+  'notes.newMark': 'new',
+  'notes.editQuestion': 'Edit the question',
+  'notes.editAnswerOf': 'Edit answer: {text}',
+  'notes.deleteAnswerOf': 'Delete answer: {text}',
+  'notes.answerDeleted': 'Answer deleted.',
+  'notes.talkedThrough': 'Talked through',
+  'notes.talkedThroughDone': 'Talked through. The question has left the song.',
+  'notes.alreadyTalkedThrough': 'Someone has already closed this question.',
   'notes.newTodo': 'New TODO',
   'notes.showInText': 'Show in the text',
   'notes.editorWillFix': 'An editor will fix it.',
@@ -427,6 +453,9 @@ export const en: Record<keyof typeof cs, string> = {
   'queue.rejected': 'Rejected',
   'queue.reports': 'Reports',
   'queue.noReports': 'No mistakes reported.',
+  'queue.questions': 'Questions',
+  'queue.noQuestions': 'No questions.',
+  'queue.lastAnswer': 'Last answer: {name}',
   'queue.empty': 'Nothing here. Nice work!',
   'queue.inPlaylist': 'in {name}',
   'queue.inPlaylists': 'in {names}',
@@ -528,6 +557,11 @@ export const en: Record<keyof typeof cs, string> = {
   'error.NOTE_REPORT_PRIVATE':
     'Editors don’t check private songs: whoever may edit it can fix it.',
   'error.NOTE_RESOLVED': 'This mistake has already been fixed.',
+  'error.QUESTION_CLOSED': 'This question has already been talked through.',
+  'error.NOTE_QUESTION_PRIVATE':
+    'Editors don’t see private songs: a question for them has nowhere to go.',
+  'error.SONG_ASKED_BY_OTHERS':
+    'An editor asked something about this song that isn’t talked through yet: it can’t go private now.',
   'error.crashed':
     'Something broke here. Your songs are on the device; reloading will help.',
   'error.reload': 'Reload',
@@ -566,6 +600,8 @@ export const en: Record<keyof typeof cs, string> = {
     'It can’t be private any more: someone else has worked on it.',
   'songs.cantGoPrivateReported':
     'It can’t go private now: someone reported a mistake in it that isn’t fixed yet.',
+  'songs.cantGoPrivateAsked':
+    'It can’t go private now: an editor asked something about it that isn’t talked through yet.',
   'songs.cantGoPrivateUsed':
     'It can’t be private any more: it is in someone else’s playlist.',
   'songs.privateMark': 'Private',

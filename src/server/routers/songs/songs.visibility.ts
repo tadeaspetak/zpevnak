@@ -26,7 +26,13 @@ async function privateBlockers(db: Knex, songId: number, ownerId: number) {
           SELECT 1 FROM song_notes n
           WHERE n.song_id = :songId AND n.kind = 'report' AND n.resolved_at IS NULL
             AND n.author_id <> :ownerId
-        ) AS reported_by_others
+        ) AS reported_by_others,
+        -- An editor's question still being talked over (D166): never on a private song either.
+        EXISTS (
+          SELECT 1 FROM song_notes n
+          WHERE n.song_id = :songId AND n.kind = 'question' AND n.resolved_at IS NULL
+            AND n.author_id <> :ownerId
+        ) AS asked_by_others
     `,
     { songId, ownerId },
   );
@@ -34,6 +40,7 @@ async function privateBlockers(db: Knex, songId: number, ownerId: number) {
     editedByOthers: rows[0].edited_by_others as boolean,
     inOthersPlaylists: rows[0].in_others_playlists as boolean,
     reportedByOthers: rows[0].reported_by_others as boolean,
+    askedByOthers: rows[0].asked_by_others as boolean,
   };
 }
 
@@ -80,6 +87,9 @@ export const setVisibility = verifiedProcedure
       }
       if (blockers.reportedByOthers) {
         fail('BAD_REQUEST', 'SONG_REPORTED_BY_OTHERS');
+      }
+      if (blockers.askedByOthers) {
+        fail('BAD_REQUEST', 'SONG_ASKED_BY_OTHERS');
       }
       await trx.raw(
         /* sql */ `

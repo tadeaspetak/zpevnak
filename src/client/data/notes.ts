@@ -26,7 +26,7 @@ export function notesBy(
  * Whether the viewer may change or delete a note they see (D135): their own, always (once the
  * server has it); a playlist's, while they may edit that playlist (`playlist`: the one it's
  * for, if the device has it); a report, its author (D143), whom the editors who see it don't
- * replace; one for everyone (D161), its author or whoever may change the song (`song`: the one
+ * replace; a question, its asker (D166), the other editors answering it; one for everyone (D161), its author or whoever may change the song (`song`: the one
  * it's on, if the device has it). As the server decides it (`assertCanChangeNote`), so nobody is
  * offered what would be refused. A report resolved can still be deleted, not rewritten
  * (`isResolved`).
@@ -47,6 +47,7 @@ export function canChangeNote(
     case 'playlist':
       return playlist?.id === note.playlistId && editsAsMember(playlist.role);
     case 'report':
+    case 'question':
       return note.authorId === viewer.id;
     case 'song':
       return (
@@ -72,7 +73,22 @@ export function openReports(
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id);
 }
 
-/** A report of a mistake that has been fixed (D143): off the song, kept by its author. */
+/**
+ * The questions open for the editors (D166), the oldest first: the queue's "Otázky". An editor's
+ * device has every one (`notes.visible`), as with reports.
+ */
+export function openQuestions(
+  notes: Map<number, LocalNote>,
+  songs: Map<number, SongRecord>,
+): LocalNote[] {
+  return [...notes.values()]
+    .filter(
+      (n) => n.kind === 'question' && !isResolved(n) && !n.waiting && songs.has(n.songId),
+    )
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id);
+}
+
+/** A report of a mistake that has been fixed (D143), a question talked through (D166). */
 export function isResolved(note: NoteRecord): boolean {
   return note.resolvedAt !== null;
 }

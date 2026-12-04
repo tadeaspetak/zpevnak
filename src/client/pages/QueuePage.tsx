@@ -6,7 +6,7 @@ import { PageHeader } from '../components/PageHeader.tsx';
 import { useMemo } from 'react';
 import type { SongLinkState } from '../components/SongRow.tsx';
 import { useCatalog, type LocalNote } from '../data/catalog.ts';
-import { openReports } from '../data/notes.ts';
+import { openQuestions, openReports } from '../data/notes.ts';
 import { reviewContext } from '../data/reviewContext.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -15,7 +15,8 @@ import { url } from '#shared/urls.ts';
 import rowClasses from '../components/SongRow.module.css';
 import { PageLoader } from '../components/PageLoader.tsx';
 
-type Status = 'pending' | 'rejected' | 'reports';
+type Status = 'pending' | 'rejected' | 'reports' | 'questions';
+const TABS: readonly string[] = ['rejected', 'reports', 'questions'];
 
 export function QueuePage() {
   const { t } = useI18n();
@@ -23,8 +24,11 @@ export function QueuePage() {
   const { notes, songs } = useCatalog();
   const [params, setParams] = useSearchParams();
   const asked = params.get('status');
-  const status: Status = asked === 'rejected' || asked === 'reports' ? asked : 'pending';
+  const status: Status =
+    asked !== null && TABS.includes(asked) ? (asked as Status) : 'pending';
   const reports = useMemo(() => openReports(notes, songs), [notes, songs]);
+  const questions = useMemo(() => openQuestions(notes, songs), [notes, songs]);
+  const unseen = questions.filter((q) => q.unseen).length;
   const pendingCount = trpc.songs.queue.useQuery(
     { status: 'pending' },
     { enabled: isEditor },
@@ -49,7 +53,7 @@ export function QueuePage() {
         <Tabs
           value={status}
           onChange={(v) =>
-            setParams(v === 'rejected' || v === 'reports' ? { status: v } : {}, {
+            setParams(v !== null && TABS.includes(v) ? { status: v } : {}, {
               replace: true,
             })
           }
@@ -81,10 +85,25 @@ export function QueuePage() {
             >
               {t('queue.reports')}
             </Tabs.Tab>
+            {/* Counted while something in them is new to this editor (D166). */}
+            <Tabs.Tab
+              value="questions"
+              rightSection={
+                unseen > 0 ? (
+                  <Badge size="sm" variant="filled" color="orange" circle>
+                    {unseen}
+                  </Badge>
+                ) : null
+              }
+            >
+              {t('queue.questions')}
+            </Tabs.Tab>
           </Tabs.List>
         </Tabs>
         {status === 'reports' ? (
           <ReportList reports={reports} />
+        ) : status === 'questions' ? (
+          <QuestionList questions={questions} />
         ) : (
           <SongQueue status={status} />
         )}
@@ -210,6 +229,87 @@ function ReportList({ reports }: { reports: LocalNote[] }) {
                     </Text>
                   </UnstyledButton>
                 ))}
+              </Stack>
+            </section>
+          )
+        );
+      })}
+    </Stack>
+  );
+}
+
+/**
+ * The questions for the editors by song (D166), as reports are (D144): each with what, where, who
+ * asked and who answered last, leading to its place in the song; what's new to this editor bold.
+ */
+function QuestionList({ questions }: { questions: LocalNote[] }) {
+  const { t, tn, formatDate } = useI18n();
+  const { songs } = useCatalog();
+  const back = { backTo: url.queue('questions'), backName: t('queue.title') };
+  const bySong = new Map<number, LocalNote[]>();
+  for (const question of questions) {
+    bySong.set(question.songId, [...(bySong.get(question.songId) ?? []), question]);
+  }
+  if (bySong.size === 0) {
+    return (
+      <Text c="dimmed" ta="center" py="xl">
+        {t('queue.noQuestions')}
+      </Text>
+    );
+  }
+  return (
+    <Stack gap="md">
+      {[...bySong].map(([songId, list]) => {
+        const song = songs.get(songId);
+        return (
+          song && (
+            <section key={songId}>
+              <Text fw={600} truncate>
+                {song.title}
+              </Text>
+              <Stack gap={0} mx="-md">
+                {list.map((question) => {
+                  const last = question.answers.at(-1);
+                  return (
+                    <UnstyledButton
+                      key={question.id}
+                      component={Link}
+                      to={url.song(song)}
+                      state={{ ...back, note: question.id } satisfies SongLinkState}
+                      className={rowClasses.row}
+                    >
+                      <Text
+                        size="sm"
+                        fw={question.unseen ? 700 : undefined}
+                        lineClamp={3}
+                        style={{ whiteSpace: 'pre-line' }}
+                      >
+                        {question.text}
+                      </Text>
+                      <Text size="sm" c="dimmed" truncate>
+                        {question.line
+                          ? t('notes.atLine', { words: question.line.text })
+                          : t('notes.wholeSong')}
+                      </Text>
+                      <Text size="sm" c="dimmed" truncate>
+                        {`${t('notes.askedBy', { name: question.authorName })} · ${formatDate(question.createdAt)}`}
+                      </Text>
+                      <Text size="sm" c="dimmed" truncate>
+                        {[
+                          last
+                            ? `${t('queue.lastAnswer', { name: last.authorName })} · ${formatDate(last.createdAt)}`
+                            : t('notes.noAnswers'),
+                          question.answers.length > 1
+                            ? tn('notes.answers', question.answers.length)
+                            : null,
+                          question.unseen ? t('notes.newMark') : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </Text>
+                    </UnstyledButton>
+                  );
+                })}
               </Stack>
             </section>
           )

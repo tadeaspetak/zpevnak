@@ -22,6 +22,8 @@ const report = (id: number, fields: Partial<NoteRecord> = {}): NoteRecord => ({
   resolvedAt: null,
   createdAt: `2026-11-26T10:00:0${id}.000Z`,
   updatedAt: `2026-11-26T10:00:0${id}.000Z`,
+  answers: [],
+  unseen: false,
   ...fields,
 });
 

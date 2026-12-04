@@ -29,6 +29,8 @@ const report = (id: number, fields: Partial<NoteRecord> = {}): NoteRecord => ({
   resolvedAt: null,
   createdAt: `2026-11-26T10:00:0${id}.000Z`,
   updatedAt: `2026-11-26T10:00:0${id}.000Z`,
+  answers: [],
+  unseen: false,
   ...fields,
 });
 
@@ -38,15 +40,18 @@ function Arrived() {
   return <p>{`${location.pathname} ${JSON.stringify(location.state)}`}</p>;
 }
 
-async function open(notes: NoteRecord[]) {
+async function open(notes: NoteRecord[], tab: 'reports' | 'questions' = 'reports') {
   renderApp(
     <Routes>
       <Route path="/queue" element={<QueuePage />} />
       <Route path="*" element={<Arrived />} />
     </Routes>,
-    { path: '/queue?status=reports' },
+    { path: `/queue?status=${tab}` },
   );
-  await screen.findByRole('tab', { name: /Hlášení/, selected: true });
+  await screen.findByRole('tab', {
+    name: tab === 'reports' ? /Hlášení/ : /Otázky/,
+    selected: true,
+  });
   act(() => {
     putSong(song);
     putSong({ ...song, id: 8, title: 'Jiná' });
@@ -122,5 +127,78 @@ describe('QueuePage: reports (D143)', () => {
   it('says when nothing is reported', async () => {
     await open([]);
     expect(screen.getByText('Žádné nahlášené chyby.')).toBeTruthy();
+  });
+});
+
+describe('QueuePage: questions for the editors (D166)', () => {
+  beforeEach(() => {
+    localStorage.setItem('zpevnak.locale', 'cs');
+    localStorage.setItem(
+      'zpevnak.me',
+      JSON.stringify({
+        id: 3,
+        email: 'editor@example.com',
+        displayName: 'Editor',
+        role: 'editor',
+        locale: 'cs',
+        emailVerified: true,
+      }),
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  });
+  afterEach(() => {
+    act(() => [1, 2, 3, 4].forEach((id) => putNote(id, null)));
+    localStorage.clear();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  const question = (id: number, fields: Partial<NoteRecord> = {}) =>
+    report(id, { kind: 'question', text: `otázka ${id}`, ...fields });
+  const answer = {
+    id: 9,
+    authorId: 5,
+    authorName: 'Jana',
+    text: 'Spíš D.',
+    createdAt: '2026-11-27T10:00:00.000Z',
+    updatedAt: '2026-11-27T10:00:00.000Z',
+  };
+
+  it('lists the open questions with who answered last, counting only what’s new', async () => {
+    await open(
+      [
+        question(1, { unseen: true }),
+        question(2, { answers: [answer] }),
+        question(3, { resolvedAt: '2026-11-26T11:00:00.000Z' }),
+      ],
+      'questions',
+    );
+    expect(screen.queryAllByText(/^otázka \d$/).map((el) => el.textContent)).toEqual([
+      'otázka 1',
+      'otázka 2',
+    ]);
+    expect(screen.getByRole('tab', { name: /Otázky/ }).textContent).toContain('1');
+    expect(screen.getAllByText(/^Ptá se: Bára · /)).toHaveLength(2);
+    expect(screen.getByText(/Zatím bez odpovědi\. · nové/)).toBeTruthy();
+    expect(screen.getByText(/^Naposledy odpověděl\(a\): Jana · /)).toBeTruthy();
+  });
+
+  it('leads to the question in its song, and back to the questions', async () => {
+    await open([question(1)], 'questions');
+    fireEvent.click(screen.getByText('otázka 1'));
+    const arrived = await screen.findByText(/^\/song\//);
+    expect(JSON.parse(arrived.textContent?.split(' ').slice(1).join(' ') ?? '')).toEqual({
+      backTo: '/queue?status=questions',
+      backName: 'Ke kontrole',
+      note: 1,
+    });
+  });
+
+  it('says when nobody asks anything', async () => {
+    await open([], 'questions');
+    expect(screen.getByText('Žádné otázky.')).toBeTruthy();
   });
 });
