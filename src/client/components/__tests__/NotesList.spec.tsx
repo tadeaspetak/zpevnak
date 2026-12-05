@@ -293,6 +293,21 @@ describe('Moje poznámky, the account’s tab (D135, D139)', () => {
     expect(screen.queryByText(/podrž prst/)).toBeNull();
   });
 
+  it('names what each note is on its mark, on hover, so kinds are told apart', async () => {
+    await open([
+      note(1, { kind: 'question', text: 'je tu Hm?' }),
+      note(2, { kind: 'report' }),
+      note(3, {}),
+    ]);
+    // The tooltip is the mark's box's, which the pointer enters.
+    const box = (name: string) =>
+      screen.getByRole('img', { name }).parentElement as HTMLElement;
+    fireEvent.mouseEnter(box('Otázka pro editory'));
+    expect(await screen.findByText('Otázka pro editory')).toBeTruthy();
+    fireEvent.mouseEnter(box('Hlášení chyby'));
+    expect(await screen.findByText('Hlášení chyby')).toBeTruthy();
+  });
+
   it('names each song once, its notes under it, the song with the latest note first', async () => {
     await open([note(1, {}), note(2, { songId: 9 }), note(3, {})]);
     const headings = screen.getAllByRole('link', { name: /^(Píseň|Jiná)/ });

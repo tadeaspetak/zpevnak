@@ -6,6 +6,7 @@ import {
   Stack,
   Text,
   Textarea,
+  Tooltip,
   UnstyledButton,
 } from '@mantine/core';
 import {
@@ -231,6 +232,20 @@ function NoteRow({
     }
   };
 
+  // What the note is, said by its mark (D166 added questions).
+  const mark =
+    note.kind === 'question'
+      ? { Icon: IconMessageQuestion, label: t('notes.questionMark') }
+      : note.kind === 'report'
+        ? { Icon: IconFlag, label: t('notes.reportMark') }
+        : note.kind === 'playlist'
+          ? { Icon: IconPlaylist, label: t('notes.playlistMark') }
+          : note.kind === 'song'
+            ? { Icon: IconWorld, label: t('notes.forEveryoneMark') }
+            : note.todo
+              ? { Icon: IconNote, label: t('notes.todoMark') }
+              : { Icon: IconNote, label: t('notes.mark') };
+
   const shownText = (
     <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
       {/* Only the note struck through, done or fixed: "čeká na připojení" stays readable. */}
@@ -247,33 +262,24 @@ function NoteRow({
   );
   return (
     <Group gap="sm" wrap="nowrap" align="flex-start">
-      {/* One width whatever leads, so the notes' text lines up. */}
-      <Box w={20} pt={2} style={{ flex: 'none' }}>
-        {note.todo ? (
-          <Checkbox
-            checked={done}
-            disabled={!canChange}
-            aria-label={t('notes.doneOf', { text: note.text })}
-            onChange={(e) =>
-              void save({ done: e.currentTarget.checked }).catch(() => undefined)
-            }
-          />
-        ) : note.kind === 'question' ? (
-          <IconMessageQuestion
-            size={18}
-            role="img"
-            aria-label={t('notes.questionMark')}
-          />
-        ) : note.kind === 'report' ? (
-          <IconFlag size={18} role="img" aria-label={t('notes.reportMark')} />
-        ) : note.kind === 'playlist' ? (
-          <IconPlaylist size={18} role="img" aria-label={t('notes.playlistMark')} />
-        ) : note.kind === 'song' ? (
-          <IconWorld size={18} role="img" aria-label={t('notes.forEveryoneMark')} />
-        ) : (
-          <IconNote size={18} role="img" aria-label={t('notes.mark')} />
-        )}
-      </Box>
+      {/* One width whatever leads, so the notes' text lines up. Each mark says its kind on
+          hover or a tap, so what a note is can be checked at a glance. */}
+      <Tooltip label={mark.label} events={{ hover: true, focus: false, touch: true }}>
+        <Box w={20} pt={2} style={{ flex: 'none' }}>
+          {note.todo ? (
+            <Checkbox
+              checked={done}
+              disabled={!canChange}
+              aria-label={t('notes.doneOf', { text: note.text })}
+              onChange={(e) =>
+                void save({ done: e.currentTarget.checked }).catch(() => undefined)
+              }
+            />
+          ) : (
+            <mark.Icon size={18} role="img" aria-label={mark.label} />
+          )}
+        </Box>
+      </Tooltip>
       <Stack gap={2} flex={1} miw={0}>
         {draft !== null ? (
           <Textarea
