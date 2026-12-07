@@ -72,9 +72,9 @@ printed to the server log.
   version must not hang on a tab still open on the old one (`blocked`/`blocking` in `store.ts`).
 - **The ChordPro text is the only truth about a song.** Title and artist are read from its
   header on every save (`src/server/songs/header.ts`); never edit them separately.
-- **Changing a song** (save, approve, reject, delete) locks its row and decides on it inside the
-  transaction (D104). Save, approve and reject also carry `seenAt`, the song's `updatedAt` as the
-  page loaded it; the server refuses with `SONG_CHANGED` if it moved on (D106).
+- **Changing a song** (save, approve, reject, un-approve, delete) locks its row and decides on it
+  inside the transaction (D104). All but delete also carry `seenAt`, the song's `updatedAt` as
+  the page loaded it; the server refuses with `SONG_CHANGED` if it moved on (D106, D165).
 - **Requests that write are mutations,** never GETs. Email the request doesn't depend on goes out
   with `sendEmailInBackground` (a failure is logged; the request stands).
 - **Production:** Cloud Run (GCP project `zpevnak`, europe-west4) and Neon Postgres. Local

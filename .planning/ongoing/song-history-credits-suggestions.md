@@ -29,7 +29,8 @@ As shipped, it differs from the sketch below in four ways: the kinds are `create
 that use them); every approval records a version, not only one with edits; an edit that leaves
 the text unchanged records nothing; and a rejection is a version too, with its reason and note
 (`rejection_reason`, `rejection_note`, D102), so a fixed song can say it was fixed. Code:
-`src/server/songs/versions.ts`.
+`src/server/songs/versions.ts`. _Since 2026-12-04 also `unapprove`, an approval an editor took
+back (D165)._
 
 Every save stores a copy of the song. Nothing shows it yet; it starts the record.
 
@@ -73,7 +74,8 @@ saving over it. The approved version stays exactly as it is until an editor acce
   a way to improve their own approved song, which D3 doesn't allow today.
 - **Editor's side:** the review queue gets a second kind of item, "Návrhy" (suggestions), next
   to new songs. The checklist badge (D63) counts both. _Since 2026-11-26 the queue is a tab
-  per kind (D144: Čeká, Zamítnuté, Hlášení), and the badge counts the open reports too:
+  per kind (D144: Čeká, Zamítnuté, Hlášení; Otázky since D166), and the badge counts the open
+  reports, and the questions with something new, too:
   "Návrhy" would be one more tab, counted the same way. A report (D143) is the light form of a
   suggestion, words instead of a changed text._
   - **The review screen** shows the suggestion against the current version: a line diff of the

@@ -212,7 +212,8 @@ entry that says which it replaces and what changed.
 
 - **D81. Changing a rejected song sends it back for review**, whoever changes it, an editor or
   admin too (their own song included): the rejection was of the old text. Edits keep a pending
-  or verified song's status. (2026-11-09)
+  or verified song's status. (2026-11-09) _An editor sends an approved song back for review
+  from its ⋯ menu: D165._
 - **D82. A song's state sits at the top of the song, in two strengths:** not yet approved is a
   quiet one-line grey banner; rejected is a red banner (the reason for its author and editors,
   "waiting to be fixed" for others). It used to be a line at the foot of the song. (2026-11-09)
@@ -240,6 +241,8 @@ entry that says which it replaces and what changed.
   when their author's account goes. Songs from before had one `create` version backfilled from
   their current text, dated and credited as when they were added; the seed's songs have no
   author, so neither do their versions. All are kept: a song is a few kB. (2026-11-10)
+  _Rejecting records a version since D102 (`reject`); an approval taken back is `unapprove`:
+  D165._
 - **D87. Taking someone out of a playlist is one tap, undone by one tap.** The owner's × removes
   the listmate at once; a toast at the bottom (at the top it would cover the dialog) says
   "{name} už v playlistu není" with "Beru zpátky" for 8 seconds. Undo puts them back as they
@@ -596,13 +599,13 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   toast (D87). The delete is sent only when the toast closes without an undo, so the app
   closed meanwhile keeps the note rather than losing it. The song's note dialog deletes the
   same way, without asking first. A confirm stays where a delete is rare, heavy and reaches
-  others (a song, a playlist) or can't be undone (leaving a shared one). (2026-11-25)
+  others (a song, a playlist) or can't be undone (leaving a shared one). (2026-11-25) _In Moje poznámky each note's mark names its kind on hover or a tap: D166._
 - **D106. Nobody changes a song they haven't seen as it is.** Saving, approving and rejecting
   send the song's `updatedAt` as the page loaded it (`seenAt`); if the song has changed since,
   the server refuses with "Mezitím ji někdo změnil" (`SONG_CHANGED`). Reloading keeps the typed
   edits (D95) and shows what changed. With the row lock (D104), an editor can't approve or
   reject a fix they never read, and an author can't overwrite an editor's correction.
-  (2026-11-10)
+  (2026-11-10) _Taking an approval back carries it too: D165._
 - **D107. Paths and rejection reasons are written once, in `src/shared`:** `urls.ts` builds the
   client's links and the server's emailed ones; `rejectionReasons.ts` gives the app and the
   email the same words (they had already drifted). Requests that write are mutations, never
@@ -651,7 +654,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   2026-11-26; `.planning/done/reports-and-song-comments.md`): Čeká, Zamítnuté, and Hlášení,
   the open reports (D143) oldest first, each with the song, what, where, who and when, leading
   to its place in the song. The count on the overview's queue icon adds the open reports to the
-  songs waiting. Suggested changes, when they come, are one more tab. _Grouped by song: D146._
+  songs waiting. Suggested changes, when they come, are one more tab. _Grouped by song: D146._ _Otázky, the editors' questions: D166._
 - **D145. Whoever may change a song writes comments into it from the song view** (the owner's
   call, 2026-11-26; `.planning/done/reports-and-song-comments.md`). The note dialog's "Pro koho"
   offers them "Do písničky (uvidí všichni)": a `{comment: …}` line after the chosen line (after
@@ -879,3 +882,6 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   kept per editor on the server, so a question read on the laptop isn't new on the phone.
   Opening one marks it read; answering does too. **No email**, ever. A song with another
   editor's open question can't go private (`SONG_ASKED_BY_OTHERS`), as with a report (D146).
+  In Moje poznámky each note's mark names its kind in a tooltip, on hover or a tap (Otázka pro
+  editory, Hlášení chyby, Poznámka pro playlist…), so what a note is can be checked at a glance
+  (the owner's ask, 2026-12-05).
