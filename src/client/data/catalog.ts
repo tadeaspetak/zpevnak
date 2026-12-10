@@ -3,8 +3,8 @@
  * in step with the server. Components read it through `useCatalog`.
  */
 import { useSyncExternalStore } from 'react';
+import { inViewersLists } from '#shared/playlistVisibility.ts';
 import { trpcClient } from '../trpc.ts';
-import { playingPlaylistId } from './session.ts';
 import {
   loadStored,
   storeAll,
@@ -102,6 +102,8 @@ function update(patch: Partial<Catalog>) {
 }
 
 let loading: Promise<void> | null = null;
+/** Puts that came before the device's copy was loaded: applied on top of it. */
+const putBeforeLoad: (() => void)[] = [];
 
 function loadFromDevice() {
   loading ??= loadStored().then((stored) => {
@@ -113,8 +115,24 @@ function loadFromDevice() {
       notes: new Map(stored.notes.map((n) => [n.id, n])),
       loaded: true,
     });
+    // In the same tick, so no page sees the device's copy without them.
+    putBeforeLoad.splice(0).forEach((put) => put());
   });
   return loading;
+}
+
+/**
+ * Runs a put once the device's copy is in memory. One that came first (a link opened on a new
+ * phone: the page's own load answered before the device did) would be overwritten by it, and
+ * its write to the device would replace what's there with just itself.
+ */
+function whenLoaded(put: () => void) {
+  if (state.loaded) {
+    put();
+  } else {
+    putBeforeLoad.push(put);
+    void loadFromDevice();
+  }
 }
 
 /**
@@ -184,18 +202,19 @@ export function mergeFetched<T extends Fetched>(
 }
 
 /**
- * The playlist being played stays on the device though the sync didn't send it: an unlisted
- * one of someone else's is in nobody's lists, and came by its link (D156). Gone for real
- * (deleted, made private), its page's fresh load finds out and takes it off.
+ * A playlist that came by its link stays on the device though the sync didn't send it: someone
+ * else's unlisted one is in nobody's lists, so `playlists.all` never sends it (D156), and the
+ * sync can't tell it's gone. Gone for real (deleted, made private), its page's fresh load finds
+ * out and takes it off. A change of viewer clears it with the rest.
  */
-export function keepPlayed<T extends Fetched>(
-  merged: Map<number, T>,
-  local: Map<number, T>,
-  playingId: number | null,
-): Map<number, T> {
-  const played = playingId === null ? undefined : local.get(playingId);
-  if (played && !merged.has(played.id)) {
-    merged.set(played.id, played);
+export function keepByLink(
+  merged: Map<number, PlaylistRecord>,
+  local: Map<number, PlaylistRecord>,
+): Map<number, PlaylistRecord> {
+  for (const playlist of local.values()) {
+    if (!inViewersLists(playlist) && !merged.has(playlist.id)) {
+      merged.set(playlist.id, playlist);
+    }
   }
   return merged;
 }
@@ -255,10 +274,9 @@ async function runSync(viewer: number | null) {
     };
     update({
       songs: mergeSongs(state.songs, changes, replaceAll, putDuringSync),
-      playlists: keepPlayed(
+      playlists: keepByLink(
         mergeFetched(state.playlists, playlists, playlistsPutDuringSync),
         state.playlists,
-        playingPlaylistId(),
       ),
       notes: mergeFetched(state.notes, notes, notesPutDuringSync),
       synced: true,
@@ -300,25 +318,29 @@ export function syncCatalog(viewer: number | null): Promise<void> {
 
 /** Applies a song the server just returned, without waiting for the next sync. */
 export function putSong(song: SongRecord) {
-  putDuringSync.add(song.id);
-  const songs = new Map(state.songs);
-  songs.set(song.id, song);
-  update({ songs });
-  void storeSongs(
-    { songs: [song], removedIds: [], replaceAll: false },
-    { cursor, viewerId },
-  );
+  whenLoaded(() => {
+    putDuringSync.add(song.id);
+    const songs = new Map(state.songs);
+    songs.set(song.id, song);
+    update({ songs });
+    void storeSongs(
+      { songs: [song], removedIds: [], replaceAll: false },
+      { cursor, viewerId },
+    );
+  });
 }
 
 /** Drops a song deleted on this device, without waiting for the next sync. */
 export function dropSong(id: number) {
-  const songs = new Map(state.songs);
-  songs.delete(id);
-  update({ songs });
-  void storeSongs(
-    { songs: [], removedIds: [id], replaceAll: false },
-    { cursor, viewerId },
-  );
+  whenLoaded(() => {
+    const songs = new Map(state.songs);
+    songs.delete(id);
+    update({ songs });
+    void storeSongs(
+      { songs: [], removedIds: [id], replaceAll: false },
+      { cursor, viewerId },
+    );
+  });
 }
 
 /**
@@ -326,15 +348,17 @@ export function dropSong(id: number) {
  * the copy here (a page's fetch overtaken by an edit) is ignored.
  */
 export function putPlaylist(id: number, playlist: PlaylistRecord | null) {
-  playlistsPutDuringSync.add(id);
-  const playlists = new Map(state.playlists);
-  if (playlist) {
-    playlists.set(id, newer(playlists.get(id), playlist));
-  } else {
-    playlists.delete(id);
-  }
-  update({ playlists });
-  void storeAll('playlists', [...playlists.values()]);
+  whenLoaded(() => {
+    playlistsPutDuringSync.add(id);
+    const playlists = new Map(state.playlists);
+    if (playlist) {
+      playlists.set(id, newer(playlists.get(id), playlist));
+    } else {
+      playlists.delete(id);
+    }
+    update({ playlists });
+    void storeAll('playlists', [...playlists.values()]);
+  });
 }
 
 /**
@@ -342,15 +366,17 @@ export function putPlaylist(id: number, playlist: PlaylistRecord | null) {
  * next sync (D135).
  */
 export function putNote(id: number, note: NoteRecord | null) {
-  notesPutDuringSync.add(id);
-  const notes = new Map(state.notes);
-  if (note) {
-    notes.set(id, newer(notes.get(id), note));
-  } else {
-    notes.delete(id);
-  }
-  update({ notes });
-  void storeAll('notes', [...notes.values()]);
+  whenLoaded(() => {
+    notesPutDuringSync.add(id);
+    const notes = new Map(state.notes);
+    if (note) {
+      notes.set(id, newer(notes.get(id), note));
+    } else {
+      notes.delete(id);
+    }
+    update({ notes });
+    void storeAll('notes', [...notes.values()]);
+  });
 }
 
 /**

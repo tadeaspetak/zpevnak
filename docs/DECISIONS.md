@@ -788,7 +788,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   (`PlaylistVisibilityField`, the owner's call: all three chosen from the start). The
   playlists public before stay listed, as they were. In the lists a public playlist keeps its
   globe, an unlisted one has a link. A visitor's device keeps someone else's unlisted playlist
-  while it's played (the sync keeps the playlist being played), not in a list after.
+  that came by its link, in no list (`keepByLink`: the sync can't send it, so it never drops
+  it; the page's own load does, once it's gone). Keeping only the one being played (as first
+  built) lost it in a private tab before it showed (the owner's call, 2026-12-10).
 - **D157. Email comes from the app's own domain** (the owner's call, 2026-12-02; refines D140).
   `noreply@zpevnak.cz`, not `@zpevnak.tadeaspetak.com`: a sign-in or reset email linking to one
   domain from another reads as spam to filters and to careful people. The deploy writes the

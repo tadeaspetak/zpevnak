@@ -63,8 +63,9 @@ printed to the server log.
   IndexedDB (`src/client/data/`) and is searched on the device with MiniSearch. `songs.sync`
   sends what changed since a cursor; `playlists.all` and `notes.visible` send everything (they
   are small): every playlist in the viewer's lists, as an unlisted one of someone else's comes
-  by its link, and the sync keeps the playlist being played (`keepPlayed`, D156). Reads go through `useCatalog()`, not tRPC queries. After a mutation, put the
-  returned record into the catalog (`putSong`, `putPlaylist`, `putNote`). A change of viewer
+  by its link, and the sync keeps one that came by its link (`keepByLink`, D156). Reads go through `useCatalog()`, not tRPC queries. After a mutation, put the
+  returned record into the catalog (`putSong`, `putPlaylist`, `putNote`); one that comes
+  before the device copy has loaded waits for it (`whenLoaded`), or the load would undo it. A change of viewer
   (sign-in, sign-out) clears the device copy before fetching (`syncCatalog`). Offline, requests
   that write wait for the connection and say so (`notifyIfQueued`, D133), in memory only: lost
   if the app is closed first, and the toast says so (D148); a note's change also shows at once,

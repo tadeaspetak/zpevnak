@@ -56,7 +56,7 @@ describe('SongReports: the song’s open reports where it is fixed (D146)', () =
       .mock.calls.filter(([input]) => String(input).includes('notes.resolve'))
       .map(([, init]) => JSON.parse(String(init?.body))[0]);
 
-  it('lists the song’s open reports, not a fixed one nor another song’s', () => {
+  it('lists the song’s open reports, not a fixed one nor another song’s', async () => {
     renderApp(<SongReports songId={song.id} lineOf={lineOf} onShow={onShow} />);
     act(() => {
       putSong(song);
@@ -65,7 +65,8 @@ describe('SongReports: the song’s open reports where it is fixed (D146)', () =
       putNote(2, report(2, { resolvedAt: '2026-11-26T11:00:00.000Z' }));
       putNote(3, report(3, { songId: 8 }));
     });
-    expect(screen.getByText('Nahlášené chyby: 1')).toBeTruthy();
+    // The first test in the file: the puts wait for the device's copy to load.
+    expect(await screen.findByText('Nahlášené chyby: 1')).toBeTruthy();
     expect(screen.getByText('chyba 1')).toBeTruthy();
     expect(screen.queryByText('chyba 2')).toBeNull();
     expect(screen.queryByText('chyba 3')).toBeNull();

@@ -225,6 +225,19 @@ test('an owner shares a public playlist to look at, and the invite offers just l
   await expect(
     stranger.getByRole('heading', { level: 1, name: playlist.name }),
   ).toBeVisible();
+
+  // The gig's QR code: the link opened straight, on a phone that never saw the app. The sync
+  // that follows the page's own load doesn't send an unlisted playlist; it once took it away.
+  const audience = await browser.newPage();
+  await audience.addInitScript(() => localStorage.setItem('zpevnak.locale', 'en'));
+  const synced = audience.waitForResponse((r) => r.url().includes('playlists.all'));
+  await audience.goto(await viewLink.inputValue());
+  const heading = audience.getByRole('heading', { level: 1, name: playlist.name });
+  await expect(heading).toBeVisible();
+  // Still there once the sync's answer is in, not only before.
+  await synced;
+  await audience.waitForTimeout(300);
+  await expect(heading).toBeVisible();
 });
 
 test('a player ticks a song into a playlist and unticks it out again (D124)', async ({

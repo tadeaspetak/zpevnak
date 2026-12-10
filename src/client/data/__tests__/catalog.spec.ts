@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  keepPlayed,
+  keepByLink,
   mergeFetched,
   mergeSongs,
   playable,
@@ -21,7 +21,15 @@ const playlist = (
   id: number,
   songIds: number[],
   updatedAt = '2026-11-10T10:00:00.000Z',
-) => ({ id, name: `List ${id}`, songIds, updatedAt }) as PlaylistRecord;
+) =>
+  ({
+    id,
+    name: `List ${id}`,
+    songIds,
+    updatedAt,
+    visibility: 'private',
+    role: 'owner',
+  }) as PlaylistRecord;
 const songs = (...list: SongRecord[]) => new Map(list.map((s) => [s.id, s]));
 
 describe('mergeSongs', () => {
@@ -113,25 +121,32 @@ describe('playable', () => {
   });
 });
 
-describe('keepPlayed', () => {
-  it('keeps the playlist being played though the sync didn’t send it (D156)', () => {
+describe('keepByLink', () => {
+  // Someone else's unlisted playlist: in no list of this viewer's.
+  const byLink: PlaylistRecord = {
+    ...playlist(2, [2]),
+    visibility: 'unlisted',
+    role: null,
+  };
+
+  it('keeps an unlisted playlist that came by its link, though the sync never sends it (D156)', () => {
+    // Opened in a private tab: the page's own load put it here before the sync started.
     const local = new Map([
       [1, playlist(1, [1])],
-      [2, playlist(2, [2])],
+      [2, byLink],
     ]);
-    // Someone else's unlisted one, opened by its link: the sync sends only the listed.
-    const merged = keepPlayed(mergeFetched(local, [playlist(1, [1])]), local, 2);
+    const merged = keepByLink(mergeFetched(local, [playlist(1, [1])]), local);
     expect([...merged.keys()].sort()).toEqual([1, 2]);
   });
 
-  it('lets anything else the sync didn’t send go, and plays the sync’s copy when sent', () => {
+  it('lets a listed one the sync didn’t send go, and takes the sync’s copy when sent', () => {
     const local = new Map([
       [1, playlist(1, [1])],
-      [2, playlist(2, [2])],
+      [2, byLink],
     ]);
-    expect([...keepPlayed(mergeFetched(local, []), local, null).keys()]).toEqual([]);
-    const fresh = playlist(1, [1, 3], '2026-11-11T10:00:00.000Z');
-    expect(keepPlayed(mergeFetched(local, [fresh]), local, 1).get(1)).toBe(fresh);
+    expect([...keepByLink(mergeFetched(local, []), local).keys()]).toEqual([2]);
+    const fresh = { ...byLink, songIds: [2, 3], updatedAt: '2026-11-11T10:00:00.000Z' };
+    expect(keepByLink(mergeFetched(local, [fresh]), local).get(2)).toBe(fresh);
   });
 });
 
