@@ -56,26 +56,28 @@ export const cs = {
   'about.link': 'O Zpěvňáku',
   'about.more': 'Víc o Zpěvňáku',
   'about.title': 'O Zpěvňáku',
+  'about.introTitle': 'Co je Zpěvňák',
   'about.intro':
-    'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš v mobilu nebo tabletu na stojanu, i bez internetu.',
+    'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš na mobilu nebo tabletu, i offline.',
   'about.onceTitle': 'Každá písnička jednou',
   'about.once':
-    'Každou písničku tu najdeš jen jednou. Dokud ji nezkontroluje editor, je označená „{badge}“: hrát ji můžeš, jen v ní může být chyba. Chybu nahlásíš, když podržíš prst na řádku (nebo v ⋯ „{report}“).',
+    'Každou písničku tu najdeš jen jednou. Dokud ji nezkontroluje editor, je označena „{badge}“: hrát ji můžeš, jen v ní může být chyba. Chybu nahlásíš, když podržíš prst na řádku (nebo v ⋯ „{report}“).',
   'about.addTitle': 'Přidat písničku',
   'about.add':
-    'S účtem přidáš písničku přes + na hlavní stránce. Stačí vložit text s akordy, třeba z jiného webu, Zpěvňák ho převede. Pak ji zkontroluje editor.',
-  'about.playlistsTitle': 'Playlisty pro kapelu',
+    'Po přihlášení přidáš písničku přes + na hlavní stránce. Stačí vložit text s akordy, třeba z jiného webu, Zpěvňák ti ji pomůže převést. Pak ji zkontroluje editor.',
+  'about.playlistsTitle': 'Playlist',
   'about.playlists':
-    'Playlist je seznam písniček na zkoušku nebo koncert; hraješ ho písničku po písničce. Pozvi do něj parťáky z kapely, nebo ho pošli odkazem či QR kódem, aby si ho otevřeli i lidé bez účtu.',
+    'Playlist je seznam písniček na zkoušku či koncert, který běží písničku po písničce. Pozvi do něj parťáky z kapely, nebo ho pošli odkazem či QR kódem, aby si ho otevřeli i lidé bez účtu.',
   'about.offlineTitle': 'V mobilu a bez internetu',
-  'about.offline':
-    'Zpěvňák si v zařízení drží všechny písničky, takže hraješ i bez signálu.',
+  'about.offline': 'Zpěvňák si v zařízení drží všechny písničky, takže hraješ i offline.',
   'about.install': 'Přidej si ho na plochu a otevře se jako aplikace.',
   'about.editorTitle': 'Chceš být editor?',
-  'about.editor': 'Editoři schvalují a opravují písničky. Napiš mi a domluvíme se.',
-  'intro.title': 'Písničky s akordy pro společné hraní',
+  'about.editor': 'Editoři schvalují a opravují písničky. Chceš-li být editor:',
+  // The link at the end of about.editor; a full stop follows it.
+  'about.editorContact': 'pošli mi sovu',
+  'intro.title': 'Zpěvňák: písničky s akordy pro společné hraní',
   'intro.text':
-    'Každá písnička je tu jednou a kontrolují ji editoři. Kdokoliv může přidávat písničky a skládat playlisty pro svou kapelu. Funguje v mobilu, i bez internetu.',
+    'Každá písnička je tu jenom jednou a každou zkontroluje editor. Přidávat písničky a tvořit playlisty může kdokoli, kdo se přihlásí. Zpěvňák funguje v mobilu i offline.',
   'home.searchLabel': 'Hledat',
   'home.noResults': 'Pro „{query}“ jsme nic nenašli.',
   'home.recentPlaylists': 'Poslední playlisty',

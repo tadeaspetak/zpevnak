@@ -3,7 +3,6 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { url } from '#shared/urls.ts';
 import { InstallButton } from '../components/InstallApp.tsx';
-import { OwlIcon } from '../components/OwlIcon.tsx';
 import { Page } from '../components/Page.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { mailtoAuthor } from '../contact.ts';
@@ -38,7 +37,7 @@ export function AboutPage() {
       />
       <Page>
         <Stack gap="lg">
-          <Text>{t('about.intro')}</Text>
+          <Part title={t('about.introTitle')}>{t('about.intro')}</Part>
           <Part id={APPROVAL} title={t('about.onceTitle')}>
             {t('about.once', {
               badge: t('common.unverified'),
@@ -57,13 +56,13 @@ export function AboutPage() {
               <InstallButton variant="default" />
             </Group>
           )}
-          <Part title={t('about.editorTitle')}>{t('about.editor')}</Part>
-          <Anchor href={mailtoAuthor(t('app.name'))} w="fit-content">
-            <Group gap={6} wrap="nowrap">
-              <OwlIcon size={16} />
-              {t('about.contact')}
-            </Group>
-          </Anchor>
+          <Part title={t('about.editorTitle')}>
+            {t('about.editor')}{' '}
+            <Anchor href={mailtoAuthor(t('app.name'))} underline="always">
+              {t('about.editorContact')}
+            </Anchor>
+            .
+          </Part>
         </Stack>
       </Page>
     </>

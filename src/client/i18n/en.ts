@@ -52,26 +52,28 @@ export const en: Record<keyof typeof cs, string> = {
   'about.link': 'About Zpěvňák',
   'about.more': 'More about Zpěvňák',
   'about.title': 'About Zpěvňák',
+  'about.introTitle': 'What Zpěvňák is',
   'about.intro':
-    'Zpěvňák is a songbook for playing together: songs with chords to open on a phone or a tablet on a stand, offline too.',
+    'Zpěvňák is a songbook for playing together: songs with chords to open on a phone or a tablet, offline too.',
   'about.onceTitle': 'Every song once',
   'about.once':
     'Each song is here only once. Until an editor has checked it, it’s marked “{badge}”: you can play it, it just may have mistakes. To report one, press and hold the line (or ⋯ → “{report}”).',
   'about.addTitle': 'Adding a song',
   'about.add':
-    'With an account, add a song with + on the home page. Paste the lyrics with chords, from another site if you like; Zpěvňák converts them. An editor then checks it.',
-  'about.playlistsTitle': 'Playlists for your band',
+    'Once signed in, add a song with + on the home page. Paste the lyrics with chords, from another site if you like; Zpěvňák helps you convert it. An editor then checks it.',
+  'about.playlistsTitle': 'Playlists',
   'about.playlists':
     'A playlist is a set of songs for a rehearsal or a gig, played one song after another. Invite your bandmates, or send it as a link or a QR code so people can open it without an account.',
   'about.offlineTitle': 'On a phone, offline',
   'about.offline':
-    'Zpěvňák keeps every song on your device, so you can play without signal.',
+    'Zpěvňák keeps every song on your device, so you can play offline too.',
   'about.install': 'Add it to your home screen and it opens like an app.',
   'about.editorTitle': 'Want to be an editor?',
-  'about.editor': 'Editors approve and fix songs. Write to me and we’ll talk.',
-  'intro.title': 'Songs with chords, for playing together',
+  'about.editor': 'Editors approve and fix songs. If you’d like to be one,',
+  'about.editorContact': 'send me an owl',
+  'intro.title': 'Zpěvňák: songs with chords, for playing together',
   'intro.text':
-    'Every song is here once, checked by editors. Anyone can add songs and build playlists for their band. Works on a phone, offline too.',
+    'Every song is here just once, and an editor checks each one. Anyone who signs in can add songs and make playlists. Zpěvňák works on a phone, offline too.',
   'home.searchLabel': 'Search',
   'home.noResults': 'Nothing found for “{query}”.',
   'home.recentPlaylists': 'Recent playlists',

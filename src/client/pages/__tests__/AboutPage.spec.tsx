@@ -6,6 +6,14 @@ import { AboutPage } from '../AboutPage.tsx';
 describe('AboutPage', () => {
   afterEach(() => localStorage.clear());
 
+  it('opens with a heading, like every part after it', () => {
+    localStorage.setItem('zpevnak.locale', 'cs');
+    renderApp(<AboutPage />, { path: '/about' });
+    expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe(
+      'Co je Zpěvňák',
+    );
+  });
+
   it('explains the badge and reporting in the words the app uses for them', () => {
     localStorage.setItem('zpevnak.locale', 'en');
     renderApp(<AboutPage />, { path: '/about' });
@@ -18,7 +26,7 @@ describe('AboutPage', () => {
     renderApp(<AboutPage />, { path: '/about' });
     expect(screen.getByRole('heading', { name: 'Chceš být editor?' })).toBeTruthy();
     expect(
-      screen.getAllByRole('link', { name: 'Pošli mi sovu' })[0]?.getAttribute('href'),
+      screen.getByRole('link', { name: 'pošli mi sovu' }).getAttribute('href'),
     ).toMatch(/^mailto:/);
   });
 

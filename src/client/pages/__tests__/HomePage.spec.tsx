@@ -6,7 +6,7 @@ import { touchPlaylist } from '../../data/session.ts';
 import type { PlaylistRecord, SongRecord } from '../../data/store.ts';
 import { HomePage } from '../HomePage.tsx';
 
-const INTRO = 'Písničky s akordy pro společné hraní';
+const INTRO = 'Zpěvňák: písničky s akordy pro společné hraní';
 const INSTALL = 'Zpěvňák jako aplikace';
 
 const song = {
