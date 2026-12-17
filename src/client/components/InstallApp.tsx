@@ -1,10 +1,10 @@
-import { Button, Group, List, Modal, Paper, Stack, Text, Title } from '@mantine/core';
-import { IconDeviceMobilePlus, IconShare2, IconX } from '@tabler/icons-react';
+import { Button, Group, List, Modal, Stack } from '@mantine/core';
+import { IconDeviceMobilePlus, IconShare2 } from '@tabler/icons-react';
 import { useState } from 'react';
 import { readLocal, writeLocal } from '../data/local.ts';
 import { setInstallSteps, useInstall, useInstallSteps } from '../data/install.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { IconButton } from './IconButton.tsx';
+import { HintCard } from './HintCard.tsx';
 
 /**
  * "Přidat na plochu" where this device can (D141): on Android the browser's own dialog, on an
@@ -100,30 +100,14 @@ export function InstallHint() {
     return null;
   }
   return (
-    <Paper withBorder p="md" radius="md">
-      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-        <Stack gap={4}>
-          <Title order={2} size="h5">
-            {t('install.title')}
-          </Title>
-          <Text size="sm" c="dimmed">
-            {t('install.why')}
-          </Text>
-        </Stack>
-        <IconButton
-          label={t('install.hide')}
-          size="md"
-          onClick={() => {
-            writeLocal('installHintHidden', '1');
-            setHidden(true);
-          }}
-        >
-          <IconX size={16} />
-        </IconButton>
-      </Group>
-      <Group mt="sm">
-        <InstallButton />
-      </Group>
-    </Paper>
+    <HintCard
+      title={t('install.title')}
+      text={t('install.why')}
+      action={<InstallButton />}
+      onHide={() => {
+        writeLocal('installHintHidden', '1');
+        setHidden(true);
+      }}
+    />
   );
 }
