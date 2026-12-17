@@ -54,7 +54,7 @@ export const en: Record<keyof typeof cs, string> = {
   'about.title': 'About Zpěvňák',
   'about.introTitle': 'What Zpěvňák is',
   'about.intro':
-    'Zpěvňák is a songbook for playing together: songs with chords to open on a phone or a tablet, offline too.',
+    'Zpěvňák is a songbook for playing together: songs with chords to open on a phone or a tablet.',
   'about.onceTitle': 'Every song once',
   'about.once':
     'Each song is here only once. Until an editor has checked it, it’s marked “{badge}”: you can play it, it just may have mistakes. To report one, press and hold the line (or ⋯ → “{report}”).',

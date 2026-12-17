@@ -58,7 +58,7 @@ export const cs = {
   'about.title': 'O Zpěvňáku',
   'about.introTitle': 'Co je Zpěvňák',
   'about.intro':
-    'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš na mobilu nebo tabletu, i offline.',
+    'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš na mobilu nebo tabletu.',
   'about.onceTitle': 'Každá písnička jednou',
   'about.once':
     'Každou písničku tu najdeš jen jednou. Dokud ji nezkontroluje editor, je označena „{badge}“: hrát ji můžeš, jen v ní může být chyba. Chybu nahlásíš, když podržíš prst na řádku (nebo v ⋯ „{report}“).',
