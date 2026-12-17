@@ -5,6 +5,7 @@ import {
   createTheme,
   type MantineColorsTuple,
   Modal,
+  Tooltip,
   defaultVariantColorsResolver,
   type CSSVariablesResolver,
   type VariantColorsResolver,
@@ -61,6 +62,11 @@ export const theme = createTheme({
   components: {
     // Icon buttons are quiet by default: the toolbar's and headers' many. A filled one says so.
     ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'subtle', color: 'gray' } }),
+    // An icon's name shows to the keyboard too, not only to a mouse. Never on touch: a tap
+    // acts, and a name left hanging over the page would hide what it opened.
+    Tooltip: Tooltip.extend({
+      defaultProps: { events: { hover: true, focus: true, touch: false } },
+    }),
     // Badges are neutral unless they mean something (D61); never the tinted `light`.
     Badge: Badge.extend({ defaultProps: { variant: 'default' } }),
     // An alert's colour says what kind of message it is: never the brand orange, which in dark

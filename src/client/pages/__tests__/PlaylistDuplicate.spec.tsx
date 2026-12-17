@@ -103,3 +103,25 @@ describe('PlaylistPage: duplicating (D159)', () => {
     );
   });
 });
+
+describe('PlaylistPage: a guest’s header', () => {
+  beforeEach(() => {
+    localStorage.setItem('zpevnak.locale', 'cs');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+  });
+  afterEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('has no divider with nothing on its left', async () => {
+    await open('Trh');
+    await screen.findAllByText('Trh');
+    const header = document.querySelector('header')!;
+    expect(within(header).queryByRole('button', { name: 'Duplikovat' })).toBeNull();
+    expect(header.querySelector('.mantine-Divider-root')).toBeNull();
+  });
+});

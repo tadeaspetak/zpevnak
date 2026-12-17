@@ -49,7 +49,7 @@ export const en: Record<keyof typeof cs, string> = {
   'refresh.label': 'Get what’s new',
   'about.source': 'Source on GitHub',
   'about.contact': 'Send me an owl',
-  'home.searchLabel': 'Search songs',
+  'home.searchLabel': 'Search',
   'home.noResults': 'Nothing found for “{query}”.',
   'home.recentPlaylists': 'Recent playlists',
   'home.allPlaylists': 'All playlists',
@@ -301,6 +301,8 @@ export const en: Record<keyof typeof cs, string> = {
   'playlists.songDown_many': 'Played {count}\u00a0semitones lower',
   'playlists.songDown_other': 'Played {count}\u00a0semitones lower',
   'playlists.signInToCreate': 'Log in to make your own playlists.',
+  'playlists.confirmToCreate':
+    "You can make playlists once you confirm your email. We've sent you the link.",
   'sharing.role.owner': 'Owner',
   'sharing.role.collaborator': 'Can edit',
   'sharing.role.viewer': 'Can only read',
@@ -331,7 +333,7 @@ export const en: Record<keyof typeof cs, string> = {
     'Whoever joins through it finds the playlist among their own and can read it, the private songs in it too, but not change it.',
   'playlists.visibilityPrivate': 'Private',
   'playlists.visibilityPublic': 'Public',
-  'playlists.privateWhat': 'Only listmates see it',
+  'playlists.privateWhat': 'Only you and the listmates you invite',
   'playlists.viewLinkTitle': 'Link to the playlist',
   'playlists.viewLinkPrivate': 'Opens it only for listmates.',
   'playlists.viewLinkPublic':

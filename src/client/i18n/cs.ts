@@ -53,7 +53,7 @@ export const cs = {
   'refresh.label': 'Načíst novinky',
   'about.source': 'Zdroják na GitHubu',
   'about.contact': 'Pošli mi sovu',
-  'home.searchLabel': 'Hledat písničky',
+  'home.searchLabel': 'Hledat',
   'home.noResults': 'Pro „{query}“ jsme nic nenašli.',
   'home.recentPlaylists': 'Poslední playlisty',
   'home.allPlaylists': 'Všechny playlisty',
@@ -297,6 +297,8 @@ export const cs = {
   'playlists.songDown_many': 'Hraje se o {count}\u00a0půltónu níž',
   'playlists.songDown_other': 'Hraje se o {count}\u00a0půltónů níž',
   'playlists.signInToCreate': 'Pro vlastní playlisty se přihlas.',
+  'playlists.confirmToCreate':
+    'Playlisty můžeš vytvářet, až potvrdíš e-mail. Odkaz jsme ti poslali.',
   'sharing.role.owner': 'Vlastník',
   'sharing.role.collaborator': 'Může upravovat',
   'sharing.role.viewer': 'Jen čte',
@@ -326,7 +328,7 @@ export const cs = {
     'Kdo se přes něj přidá, najde playlist mezi svými a může ho číst, i soukromé písničky v něm. Měnit ho nemůže.',
   'playlists.visibilityPrivate': 'Soukromý',
   'playlists.visibilityPublic': 'Veřejný',
-  'playlists.privateWhat': 'Vidí ho jen parťáci',
+  'playlists.privateWhat': 'Jen ty a parťáci, které pozveš',
   'playlists.viewLinkTitle': 'Odkaz na playlist',
   'playlists.viewLinkPrivate': 'Otevře ho jen parťákům.',
   'playlists.viewLinkPublic':

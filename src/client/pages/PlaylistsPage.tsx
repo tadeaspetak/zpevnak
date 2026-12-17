@@ -1,5 +1,14 @@
 import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
-import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Group,
+  Modal,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconPlus } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
@@ -10,6 +19,7 @@ import { Page } from '../components/Page.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { PageLoader } from '../components/PageLoader.tsx';
 import { PlaylistRow } from '../components/PlaylistRow.tsx';
+import { VerifyEmailAlert } from '../components/VerifyEmailAlert.tsx';
 import { putPlaylist, useCatalog } from '../data/catalog.ts';
 import { useOnline } from '../hooks/useOnline.ts';
 import { groupPlaylists } from '../data/playlistFacts.ts';
@@ -46,6 +56,7 @@ export function PlaylistsPage() {
     <>
       <PageHeader
         title={t('playlists.title')}
+        titleOnPhone="page"
         backTo={url.home()}
         backLabel={t('nav.backHome')}
         actions={
@@ -58,6 +69,13 @@ export function PlaylistsPage() {
       />
       <Page pill>
         <Stack gap="lg">
+          {/* On a phone the header has no room for the title beside "Nový playlist". */}
+          <Title order={1} size="h3" hiddenFrom="sm">
+            {t('playlists.title')}
+          </Title>
+          {me && !me.emailVerified && (
+            <VerifyEmailAlert message={t('playlists.confirmToCreate')} />
+          )}
           {!me && (
             <Alert>
               <Group justify="space-between">

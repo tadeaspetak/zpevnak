@@ -207,7 +207,9 @@ test('an owner shares a public playlist to look at, and the invite offers just l
   await owner.getByRole('button', { name: 'Sharing' }).click();
   // What each choice means sits inside it.
   await expect(
-    owner.getByRole('radio', { name: /^Private\s*Only listmates see it/ }),
+    owner.getByRole('radio', {
+      name: /^Private\s*Only you and the listmates you invite/,
+    }),
   ).toBeChecked();
   // The link is there while private too: it still takes listmates straight in.
   const viewLink = owner.getByRole('textbox', { name: 'Link to the playlist' });

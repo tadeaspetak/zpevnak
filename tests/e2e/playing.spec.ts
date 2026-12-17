@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function searchFor(page: Page, query: string) {
-  await page.getByRole('searchbox', { name: 'Search songs' }).fill(query);
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill(query);
   // On the overview the query goes into the address as a low-priority update; until it lands,
   // the full song list (same titles, no search to return to) is still on screen. Wait for it.
   if (new URL(page.url()).pathname === '/') {
@@ -45,7 +45,7 @@ test('a player goes through a playlist, takes a detour, and comes back', async (
   await expect(heading).toHaveText('Lajla tov (Dobrou noc)');
 
   // A request from the crowd: search over the song, play another, then return.
-  await page.getByRole('button', { name: 'Search songs' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await searchFor(page, 'zkusebni');
   await page.getByRole('link', { name: /Zkušební písnička/ }).click();
   await expect(heading).toHaveText('Zkušební písnička');
@@ -80,7 +80,7 @@ test('songs stay searchable and playable offline', async ({ page, context }) => 
   await expect(page.getByRole('heading', { level: 1, name: /Lajla tov/ })).toBeVisible();
 
   // And the search overlay, from the song.
-  await page.getByRole('button', { name: 'Search songs' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await searchFor(page, 'andelska');
   await page.getByRole('link', { name: /Andělská/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Andělská' })).toBeVisible();

@@ -9,6 +9,7 @@ import {
   Switch,
   Text,
   Title,
+  Tooltip,
   useMantineColorScheme,
 } from '@mantine/core';
 import { IconAdjustmentsHorizontal, IconMinus, IconPlus } from '@tabler/icons-react';
@@ -58,19 +59,22 @@ export function SettingsButton({ size = 'lg' }: Props) {
       opened={opened}
       onChange={setOpened}
     >
-      <Popover.Target>
-        <ActionIcon
-          size={size}
-          aria-label={label}
-          aria-haspopup="dialog"
-          onClick={() => setOpened((was) => !was)}
-        >
-          {/* Hidden chords are remembered too: a dot says so, from every page. */}
-          <Indicator size={8} offset={2} disabled={prefs.showChords}>
-            <IconAdjustmentsHorizontal size={size === 'xl' ? 22 : 20} />
-          </Indicator>
-        </ActionIcon>
-      </Popover.Target>
+      {/* Named like every other icon; not over its own open settings. */}
+      <Tooltip label={label} disabled={opened}>
+        <Popover.Target>
+          <ActionIcon
+            size={size}
+            aria-label={label}
+            aria-haspopup="dialog"
+            onClick={() => setOpened((was) => !was)}
+          >
+            {/* Hidden chords are remembered too: a dot says so, from every page. */}
+            <Indicator size={8} offset={2} disabled={prefs.showChords}>
+              <IconAdjustmentsHorizontal size={size === 'xl' ? 22 : 20} />
+            </Indicator>
+          </ActionIcon>
+        </Popover.Target>
+      </Tooltip>
       <Popover.Dropdown>
         <Stack gap="lg">
           <Part title={t('settings.songs')}>

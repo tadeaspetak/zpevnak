@@ -24,7 +24,7 @@ import {
   IconPlus,
   IconTag,
   IconTrash,
-  IconUsers,
+  IconShare,
 } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { AddToPlaylistModal } from '../components/AddToPlaylistModal.tsx';
@@ -255,7 +255,7 @@ export function SongToolbar(props: Props) {
                 </Menu.Item>
               )}
               {canOpenSharing && (
-                <Menu.Item leftSection={<IconUsers size={16} />} onClick={openShare}>
+                <Menu.Item leftSection={<IconShare size={16} />} onClick={openShare}>
                   {t('songs.share')}
                 </Menu.Item>
               )}

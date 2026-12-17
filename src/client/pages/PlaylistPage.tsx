@@ -13,12 +13,12 @@ import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
   IconCheck,
-  IconCopy,
+  IconCopyPlus,
   IconPencil,
   IconPlayerPlayFilled,
   IconPlus,
   IconTrash,
-  IconUsers,
+  IconShare,
 } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -126,6 +126,9 @@ export function PlaylistPage() {
   const facts = playlistFacts(playlist, { t, tn });
   const toggle = (songId: number) => edits.edit(toggleOp(playlist.songIds, songId));
   const currentPosition = session?.playlistId === id ? session.position : null;
+  // A guest has none: no divider then, with nothing beside it.
+  const canDuplicate = Boolean(me?.emailVerified);
+  const hasActions = canEdit || isMember || canDuplicate;
   // Taking a song out is one tap, so putting it back is one tap too, in its place (D87).
   const editWithUndo = (op: PlaylistOp) => {
     edits.edit(op);
@@ -154,36 +157,38 @@ export function PlaylistPage() {
         backTo={url.playlists()}
         backLabel={backLabel}
         actions={
-          <>
-            {canEdit && (
-              <IconButton
-                label={isEditing ? t('playlists.done') : t('playlists.edit')}
-                variant={isEditing ? 'filled' : undefined}
-                color={isEditing ? 'orange' : undefined}
-                onClick={() => setEditing((e) => !e)}
-                aria-pressed={isEditing}
-              >
-                {isEditing ? <IconCheck size={20} /> : <IconPencil size={20} />}
-              </IconButton>
-            )}
-            {/* Who's in, and the way out: any member, a confirmed email or not (D68). */}
-            {isMember && (
-              <IconButton
-                label={t('playlists.share')}
-                onClick={openShare}
-                aria-haspopup="dialog"
-              >
-                <IconUsers size={20} />
-              </IconButton>
-            )}
-            {/* Anyone signed in who can open it makes a copy of their own (D159). */}
-            {me?.emailVerified && <DuplicateButton playlist={playlist} />}
-            {canEdit && playlist.role === 'owner' && (
-              <IconButton label={t('common.delete')} onClick={confirmDelete}>
-                <IconTrash size={20} />
-              </IconButton>
-            )}
-          </>
+          hasActions && (
+            <>
+              {canEdit && (
+                <IconButton
+                  label={isEditing ? t('playlists.done') : t('playlists.edit')}
+                  variant={isEditing ? 'filled' : undefined}
+                  color={isEditing ? 'orange' : undefined}
+                  onClick={() => setEditing((e) => !e)}
+                  aria-pressed={isEditing}
+                >
+                  {isEditing ? <IconCheck size={20} /> : <IconPencil size={20} />}
+                </IconButton>
+              )}
+              {/* Who's in, and the way out: any member, a confirmed email or not (D68). */}
+              {isMember && (
+                <IconButton
+                  label={t('playlists.share')}
+                  onClick={openShare}
+                  aria-haspopup="dialog"
+                >
+                  <IconShare size={20} />
+                </IconButton>
+              )}
+              {/* Anyone signed in who can open it makes a copy of their own (D159). */}
+              {canDuplicate && <DuplicateButton playlist={playlist} />}
+              {canEdit && playlist.role === 'owner' && (
+                <IconButton label={t('common.delete')} onClick={confirmDelete}>
+                  <IconTrash size={20} />
+                </IconButton>
+              )}
+            </>
+          )
         }
       />
       {/* Playing another playlist: the way back to it (D32). */}
@@ -430,7 +435,7 @@ function DuplicateButton({ playlist }: { playlist: PlaylistRecord }) {
           open();
         }}
       >
-        <IconCopy size={20} />
+        <IconCopyPlus size={20} />
       </IconButton>
       <Modal opened={asking} onClose={close} title={t('playlists.duplicateTitle')}>
         <form

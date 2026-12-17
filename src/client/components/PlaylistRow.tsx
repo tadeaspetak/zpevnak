@@ -1,6 +1,6 @@
 import { Box, Group, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import type { PlaylistVisibility } from '#shared/playlistVisibility.ts';
-import { IconListDetails, IconLink, IconWorld } from '@tabler/icons-react';
+import { IconLink, IconPlaylist, IconWorld } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { url } from '#shared/urls.ts';
 import { playlistFacts } from '../data/playlistFacts.ts';
@@ -29,7 +29,7 @@ export function PlaylistRow({
       data-active={active || undefined}
     >
       <Group gap="sm" wrap="nowrap" align="flex-start">
-        <IconListDetails size={20} className={classes.playlistIcon} />
+        <IconPlaylist size={20} className={classes.playlistIcon} />
         <Box flex={1} miw={0}>
           <Group gap={6} wrap="nowrap">
             <Text fw={600} truncate>
