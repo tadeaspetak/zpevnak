@@ -402,7 +402,8 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   Elsewhere: full screen is an app setting, not a song one; a new song's untouched example
   says a song can just be pasted (and clears it); roles use the device's own picker; home shows
   3 recent songs and 3 recent playlists. Czech copy says "kdokoliv". (2026-11-12) _A playlist
-  made Veřejný is unlisted unless listed: D156._
+  made Veřejný is unlisted unless listed: D156._ _Before any playlist was played, 3 public ones:
+  D167._
 - **D116. "Načíst novinky" is in the settings, on every page** (refines D74). A full button at
   the bottom of the popover, which also gets the playlist being played; the song view in an
   installed app has no reload otherwise. The icon stays only on a playlist's page, where a
@@ -634,7 +635,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   Android's browsers that offer it (`beforeinstallprompt`) open their own dialog on a tap; an
   iPhone or iPad, where a page can't, gets the steps through Share. Firefox on Android is left
   out on purpose: it offers no event, and its menu changes. (`useInstall`, `InstallApp.tsx`)
-  _Firefox on Android after all: D142._
+  _Firefox on Android after all: D142._ _To a stranger, only once the intro card is closed: D167._
 - **D142. Firefox on Android gets the steps too** (the owner's call, 2026-11-26; refines
   D141, the owner plays from it). Like an iPhone it can't be asked to install, so the steps go
   through its menu: ⋮ (bottom or top right), „Nainstalovat“ or „Přidat na plochu“ (both named:
@@ -887,3 +888,19 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   In Moje poznámky each note's mark names its kind in a tooltip, on hover or a tap (Otázka pro
   editory, Hlášení chyby, Poznámka pro playlist…), so what a note is can be checked at a glance
   (the owner's ask, 2026-12-05).
+- **D167. A stranger is told what Zpěvňák is, on home only** (the owner's calls, 2026-12-17,
+  wanting to start spreading the app; `.planning/ongoing/first-visit-and-navigation.md`, from the
+  UX walk of 2026-12-16; refines D141 and D115). Signed out, home's first card says what it is:
+  „Písničky s akordy pro společné hraní“, each song here once and checked by editors, anyone
+  adds songs and builds playlists, on a phone and offline, and „Víc o Zpěvňáku“. Closed, it is
+  gone on that device. Home shows one card at a time: the install card (D141) only once this
+  one is closed, or to someone signed in. Never on a playlist or a song: a link or a QR code
+  leads there to play (D155), and nothing stands in the way. **About** (`/about`) says the same
+  at more length: each song once, what „Neschváleno“ means and how to report a mistake, adding a
+  song, playlists for a band, offline and the home screen (only where the device can, D141),
+  and becoming an editor: **write to the author for now** (the owl link), no application. It is
+  linked from the card, the footer (every page but a song's), the login and sign-up pages, and
+  the unapproved song's banner („Tuhle písničku zatím neschválil žádný editor, může v ní být
+  chyba. Co to znamená?“; the badge stays „Neschváleno“, D83). Home without a playlist played
+  on the device shows up to 3 public ones, „Veřejné playlisty“, where „Poslední playlisty“ will
+  be (D115). Login says why when a guest's „Nahlásit chybu“ led there. (`HintCard`, `AboutPage`)

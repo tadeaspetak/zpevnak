@@ -17,7 +17,7 @@ import { Page } from '../components/Page.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { trpc } from '../trpc.ts';
-import { url } from '#shared/urls.ts';
+import { REPORT_PARAM, url } from '#shared/urls.ts';
 import { PageLoader } from '../components/PageLoader.tsx';
 
 /**
@@ -27,6 +27,26 @@ import { PageLoader } from '../components/PageLoader.tsx';
 function useNext(): string | null {
   const [params] = useSearchParams();
   return safeAppPath(params.get('next'));
+}
+
+/** Why an account, and where to read what Zpěvňák is: under login and sign-up alike. */
+function WhyAccount() {
+  const { t } = useI18n();
+  return (
+    <Text size="sm" c="dimmed">
+      {t('auth.whyAccount')}{' '}
+      <Anchor component={Link} to={url.about()} inherit underline="always">
+        {t('about.more')}
+      </Anchor>
+    </Text>
+  );
+}
+
+/** Sent here by a guest's "Nahlásit chybu" (`url.reporting`): the page says why. */
+function comesToReport(next: string | null): boolean {
+  return (
+    next !== null && new URL(next, 'http://app').searchParams.get(REPORT_PARAM) === '1'
+  );
 }
 
 function AuthPage({ title, children }: { title: string; children: ReactNode }) {
@@ -67,6 +87,7 @@ export function LogInPage() {
   };
   return (
     <AuthPage title={t('auth.logInTitle')}>
+      {comesToReport(next) && <Text>{t('auth.whyReport')}</Text>}
       <form onSubmit={submit}>
         <Stack>
           <ErrorText error={logIn.error} />
@@ -99,9 +120,7 @@ export function LogInPage() {
           {t('auth.signUp')}
         </Anchor>
       </Text>
-      <Text size="sm" c="dimmed">
-        {t('auth.whyAccount')}
-      </Text>
+      <WhyAccount />
     </AuthPage>
   );
 }
@@ -187,6 +206,7 @@ export function SignUpPage() {
           {t('auth.logIn')}
         </Anchor>
       </Text>
+      <WhyAccount />
     </AuthPage>
   );
 }

@@ -106,7 +106,9 @@ test('an editor reviews a song from the song itself and comes back to it (D121, 
   await editor.getByRole('button', { name: 'Approve' }).click();
   await expect(editor).toHaveURL(songUrl);
   await expect(editor.getByRole('heading', { level: 1, name: title })).toBeVisible();
-  await expect(editor.getByText('Nobody has approved this song yet.')).toHaveCount(0);
+  await expect(
+    editor.getByText('No editor has approved this song yet', { exact: false }),
+  ).toHaveCount(0);
 });
 
 test('an author keeps a song private, and shares it by the reading link (D127)', async ({

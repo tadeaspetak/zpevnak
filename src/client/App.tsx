@@ -6,6 +6,7 @@ import { syncCatalog } from './data/catalog.ts';
 import { openSearch } from './data/omnibox.ts';
 import { useKeys } from './hooks/useKeys.ts';
 import { useMe } from './hooks/useMe.ts';
+import { AboutPage } from './pages/AboutPage.tsx';
 import { AccountPage, NotesRedirect } from './pages/AccountPage.tsx';
 import {
   ForgotPasswordPage,
@@ -80,6 +81,7 @@ export function App() {
         <Route path={routes.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
         <Route path={routes.verify} element={<VerifyEmailPage />} />
+        <Route path={routes.about} element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>

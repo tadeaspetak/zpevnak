@@ -49,10 +49,34 @@ export const en: Record<keyof typeof cs, string> = {
   'refresh.label': 'Get what’s new',
   'about.source': 'Source on GitHub',
   'about.contact': 'Send me an owl',
+  'about.link': 'About Zpěvňák',
+  'about.more': 'More about Zpěvňák',
+  'about.title': 'About Zpěvňák',
+  'about.intro':
+    'Zpěvňák is a songbook for playing together: songs with chords to open on a phone or a tablet on a stand, offline too.',
+  'about.onceTitle': 'Every song once',
+  'about.once':
+    'Each song is here only once. Until an editor has checked it, it’s marked “{badge}”: you can play it, it just may have mistakes. To report one, press and hold the line (or ⋯ → “{report}”).',
+  'about.addTitle': 'Adding a song',
+  'about.add':
+    'With an account, add a song with + on the home page. Paste the lyrics with chords, from another site if you like; Zpěvňák converts them. An editor then checks it.',
+  'about.playlistsTitle': 'Playlists for your band',
+  'about.playlists':
+    'A playlist is a set of songs for a rehearsal or a gig, played one song after another. Invite your bandmates, or send it as a link or a QR code so people can open it without an account.',
+  'about.offlineTitle': 'On a phone, offline',
+  'about.offline':
+    'Zpěvňák keeps every song on your device, so you can play without signal.',
+  'about.install': 'Add it to your home screen and it opens like an app.',
+  'about.editorTitle': 'Want to be an editor?',
+  'about.editor': 'Editors approve and fix songs. Write to me and we’ll talk.',
+  'intro.title': 'Songs with chords, for playing together',
+  'intro.text':
+    'Every song is here once, checked by editors. Anyone can add songs and build playlists for their band. Works on a phone, offline too.',
   'home.searchLabel': 'Search',
   'home.noResults': 'Nothing found for “{query}”.',
   'home.recentPlaylists': 'Recent playlists',
   'home.allPlaylists': 'All playlists',
+  'home.publicPlaylists': 'Public playlists',
   'home.recentSongs': 'Recently played',
   'home.allSongs': 'All songs',
   'home.tags': 'Tags',
@@ -131,7 +155,8 @@ export const en: Record<keyof typeof cs, string> = {
   'song.next': 'Next song',
   'song.nextUp': 'Next: {title}',
   'song.lastInPlaylist': 'Last in the playlist',
-  'song.unverifiedNote': 'Nobody has approved this song yet.',
+  'song.unverifiedNote': 'No editor has approved this song yet, so it may have mistakes.',
+  'song.unverifiedWhat': 'What does that mean?',
   'song.review': 'Review',
   'notes.title': 'My notes',
   'notes.none':
@@ -520,6 +545,7 @@ export const en: Record<keyof typeof cs, string> = {
   'auth.setPassword': 'Set password',
   'auth.verifyTitle': 'Confirming your email',
   'auth.verified': 'Your email is confirmed. You can add songs and playlists.',
+  'auth.whyReport': 'Log in to report a mistake.',
   'auth.whyAccount':
     'You can see songs and public playlists without an account. You need one for your own playlists, notes, adding songs and reporting mistakes.',
 

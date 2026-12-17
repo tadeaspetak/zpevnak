@@ -23,9 +23,12 @@ describe('SongStatusBanner: from an unchecked song to its review (D121)', () => 
     );
   });
 
-  it('only says it is unchecked to everyone else', () => {
+  it('only says it is unchecked to everyone else, and where to read what that means', () => {
     renderApp(<SongStatusBanner song={pending} />);
-    expect(screen.getByText('Tuhle písničku zatím nikdo neschválil.')).toBeTruthy();
+    expect(screen.getByText(/zatím neschválil žádný editor/)).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Co to znamená?' }).getAttribute('href'),
+    ).toBe('/about#schvaleni');
     expect(screen.queryByRole('link', { name: 'Zkontrolovat' })).toBeNull();
   });
 });

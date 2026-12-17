@@ -71,7 +71,7 @@ test('songs stay searchable and playable offline', async ({ page, context }) => 
   await expect(page.getByRole('link', { name: /Lajla tov/ }).first()).toBeVisible();
 
   await context.setOffline(true);
-  await expect(page.getByText('Offline')).toBeVisible();
+  await expect(page.getByText('Offline', { exact: true })).toBeVisible();
   await searchFor(page, 'lajla');
   await page
     .getByRole('link', { name: /Lajla tov/ })

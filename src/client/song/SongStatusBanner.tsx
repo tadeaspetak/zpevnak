@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Text } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Text } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconChecklist,
@@ -6,6 +6,7 @@ import {
   IconPencil,
 } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router';
+import { url } from '#shared/urls.ts';
 import type { SongLinkState } from '../components/SongRow.tsx';
 import type { SongRecord } from '../data/store.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -45,7 +46,17 @@ export function SongStatusBanner({
     return (
       <Alert icon={<IconInfoCircle size={18} />} className={classes.quiet}>
         <Group justify="space-between" gap="xs">
-          <Text size="sm">{t('song.unverifiedNote')}</Text>
+          <Text size="sm">
+            {t('song.unverifiedNote')}{' '}
+            <Anchor
+              component={Link}
+              to={url.about('approval')}
+              inherit
+              underline="always"
+            >
+              {t('song.unverifiedWhat')}
+            </Anchor>
+          </Text>
           {reviewTo && (
             <Button
               component={Link}

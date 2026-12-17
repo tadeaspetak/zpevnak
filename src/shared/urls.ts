@@ -65,6 +65,8 @@ export const url = {
   signUp: (next?: string) =>
     next ? `/signup?next=${encodeURIComponent(next)}` : '/signup',
   forgotPassword: () => '/forgot-password',
+  /** What Zpěvňák is; `approval`: what "Neschváleno" means. */
+  about: (section?: 'approval') => (section ? '/about#schvaleni' : '/about'),
   /** The emailed links: confirming an email (then on to `next`), and setting a new password. */
   verifyEmail: (token: string, next?: string | null) =>
     `/verify?token=${encodeURIComponent(token)}${next ? `&next=${encodeURIComponent(next)}` : ''}`,
@@ -112,6 +114,7 @@ export const routes = {
   logIn: '/login',
   signUp: '/signup',
   forgotPassword: '/forgot-password',
+  about: '/about',
   resetPassword: '/reset-password',
   verify: '/verify',
 };

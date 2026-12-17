@@ -53,10 +53,34 @@ export const cs = {
   'refresh.label': 'Načíst novinky',
   'about.source': 'Zdroják na GitHubu',
   'about.contact': 'Pošli mi sovu',
+  'about.link': 'O Zpěvňáku',
+  'about.more': 'Víc o Zpěvňáku',
+  'about.title': 'O Zpěvňáku',
+  'about.intro':
+    'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš v mobilu nebo tabletu na stojanu, i bez internetu.',
+  'about.onceTitle': 'Každá písnička jednou',
+  'about.once':
+    'Každou písničku tu najdeš jen jednou. Dokud ji nezkontroluje editor, je označená „{badge}“: hrát ji můžeš, jen v ní může být chyba. Chybu nahlásíš, když podržíš prst na řádku (nebo v ⋯ „{report}“).',
+  'about.addTitle': 'Přidat písničku',
+  'about.add':
+    'S účtem přidáš písničku přes + na hlavní stránce. Stačí vložit text s akordy, třeba z jiného webu, Zpěvňák ho převede. Pak ji zkontroluje editor.',
+  'about.playlistsTitle': 'Playlisty pro kapelu',
+  'about.playlists':
+    'Playlist je seznam písniček na zkoušku nebo koncert; hraješ ho písničku po písničce. Pozvi do něj parťáky z kapely, nebo ho pošli odkazem či QR kódem, aby si ho otevřeli i lidé bez účtu.',
+  'about.offlineTitle': 'V mobilu a bez internetu',
+  'about.offline':
+    'Zpěvňák si v zařízení drží všechny písničky, takže hraješ i bez signálu.',
+  'about.install': 'Přidej si ho na plochu a otevře se jako aplikace.',
+  'about.editorTitle': 'Chceš být editor?',
+  'about.editor': 'Editoři schvalují a opravují písničky. Napiš mi a domluvíme se.',
+  'intro.title': 'Písničky s akordy pro společné hraní',
+  'intro.text':
+    'Každá písnička je tu jednou a kontrolují ji editoři. Kdokoliv může přidávat písničky a skládat playlisty pro svou kapelu. Funguje v mobilu, i bez internetu.',
   'home.searchLabel': 'Hledat',
   'home.noResults': 'Pro „{query}“ jsme nic nenašli.',
   'home.recentPlaylists': 'Poslední playlisty',
   'home.allPlaylists': 'Všechny playlisty',
+  'home.publicPlaylists': 'Veřejné playlisty',
   'home.recentSongs': 'Naposledy hrané',
   'home.allSongs': 'Všechny písničky',
   'home.tags': 'Štítky',
@@ -132,7 +156,9 @@ export const cs = {
   'song.next': 'Další písnička',
   'song.nextUp': 'Další: {title}',
   'song.lastInPlaylist': 'Poslední v playlistu',
-  'song.unverifiedNote': 'Tuhle písničku zatím nikdo neschválil.',
+  'song.unverifiedNote':
+    'Tuhle písničku zatím neschválil žádný editor, může v ní být chyba.',
+  'song.unverifiedWhat': 'Co to znamená?',
   'song.review': 'Zkontrolovat',
   'notes.title': 'Moje poznámky',
   'notes.none':
@@ -510,6 +536,7 @@ export const cs = {
   'auth.setPassword': 'Nastavit heslo',
   'auth.verifyTitle': 'Potvrzení e-mailu',
   'auth.verified': 'E-mail je potvrzený. Můžeš přidávat písničky a playlisty.',
+  'auth.whyReport': 'Chybu nahlásíš po přihlášení.',
   'auth.whyAccount':
     'Písničky a veřejné playlisty uvidíš i bez účtu. Účet potřebuješ na vlastní playlisty, poznámky, přidávání písniček a hlášení chyb.',
 

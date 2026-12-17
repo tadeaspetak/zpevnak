@@ -17,6 +17,8 @@ type LocalKey =
   | 'colorScheme'
   // The overview's card offering the home screen, closed on this device (D141).
   | 'installHintHidden'
+  // The overview's card saying what Zpěvňák is, closed on this device.
+  | 'introHintHidden'
   // Unsaved ChordPro, one per editor page (useDraft).
   | `draft:${string}`;
 

@@ -1,7 +1,7 @@
 # First visit and navigation
 
 **State:** ongoing. Agreed with the owner 2026-12-17, from the UX walk of 2026-12-16 (every
-recommended pick taken).
+recommended pick taken). Phases 1 and 2 shipped (D167).
 
 ## Why
 
@@ -37,7 +37,7 @@ verdict nobody explains.
 1. **Small fixes** (shipped): tooltips on focus (theme), settings' tooltip, the verify-email alert on
    /playlists, the stray divider, "Playlisty" title on a phone's page, search named "Hledat",
    one playlist glyph, the share and duplicate glyphs, the private option's words.
-2. **Explaining**: the About page, the intro card (`HintCard` shared with the install card),
+2. **Explaining** (shipped, D167): the About page, the intro card (`HintCard` shared with the install card),
    "Veřejné playlisty" on home, the footer link, the unapproved banner, login and sign-up lines.
 3. **Labels**: header labels from 768 px up.
 

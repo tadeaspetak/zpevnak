@@ -23,10 +23,11 @@ import {
   IconWifiOff,
   IconX,
 } from '@tabler/icons-react';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Footer } from '../components/Footer.tsx';
 import { PlaylistPill } from '../components/PlaylistPill.tsx';
+import { HintCard } from '../components/HintCard.tsx';
 import { InstallHint } from '../components/InstallApp.tsx';
 import { ListSection } from '../components/ListSection.tsx';
 import { PlaylistRow } from '../components/PlaylistRow.tsx';
@@ -35,6 +36,8 @@ import { SettingsButton } from '../components/SettingsButton.tsx';
 import { SongRow } from '../components/SongRow.tsx';
 import { inSearch } from '#shared/songs.ts';
 import { useCatalog } from '../data/catalog.ts';
+import { readLocal, writeLocal } from '../data/local.ts';
+import { groupPlaylists } from '../data/playlistFacts.ts';
 import { openQuestions, openReports } from '../data/notes.ts';
 import { sortByTitle } from '../data/search.ts';
 import { usePlayer } from '../data/session.ts';
@@ -94,6 +97,21 @@ export function HomePage() {
         .flatMap(([id]) => playlists.get(Number(id)) ?? [])
         .slice(0, RECENT_PLAYLISTS),
     [recentPlaylists, playlists],
+  );
+  // Nothing played here yet: the public ones, so home names playlists in words, not only by
+  // the header's icon. The same as "Veřejné" on the playlists page.
+  const playlistSection =
+    recentPlaylistList.length > 0
+      ? { title: t('home.recentPlaylists'), list: recentPlaylistList }
+      : {
+          title: t('home.publicPlaylists'),
+          list: groupPlaylists(playlists.values(), recentPlaylists).others.slice(
+            0,
+            RECENT_PLAYLISTS,
+          ),
+        };
+  const [introHidden, setIntroHidden] = useState(
+    () => readLocal('introHintHidden') === '1',
   );
   const recentSongList = recentSongs
     .flatMap((id) => songs.get(id) ?? [])
@@ -205,17 +223,35 @@ export function HomePage() {
           </Group>
         ) : (
           <Stack gap="xl" pt="sm">
-            <InstallHint />
-            {recentPlaylistList.length > 0 && (
+            {/* One card at a time: what this is, to a stranger, before offering the home
+                screen. Never on a playlist or a song, where a link or a QR code leads. */}
+            {!me && !introHidden ? (
+              <HintCard
+                title={t('intro.title')}
+                text={t('intro.text')}
+                action={
+                  <Button component={Link} to={url.about()} size="sm" variant="default">
+                    {t('about.more')}
+                  </Button>
+                }
+                onHide={() => {
+                  writeLocal('introHintHidden', '1');
+                  setIntroHidden(true);
+                }}
+              />
+            ) : (
+              <InstallHint />
+            )}
+            {playlistSection.list.length > 0 && (
               <ListSection
-                title={t('home.recentPlaylists')}
+                title={playlistSection.title}
                 aside={
                   <Anchor component={Link} to={url.playlists()} size="sm">
                     {t('home.allPlaylists')}
                   </Anchor>
                 }
               >
-                {recentPlaylistList.map((p) => (
+                {playlistSection.list.map((p) => (
                   <PlaylistRow key={p.id} playlist={p} />
                 ))}
               </ListSection>
