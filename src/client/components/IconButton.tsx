@@ -1,6 +1,7 @@
-import { ActionIcon, type ActionIconProps, Tooltip } from '@mantine/core';
+import { ActionIcon, type ActionIconProps, Button, Tooltip } from '@mantine/core';
 import type { AriaAttributes, MouseEvent, ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useHeaderLabels } from '../hooks/useBreakpoints.ts';
 
 type Props = ActionIconProps &
   Pick<AriaAttributes, 'aria-pressed' | 'aria-haspopup' | 'aria-busy'> & {
@@ -14,8 +15,22 @@ type Props = ActionIconProps &
     to?: string;
     /** What the link carries to the page it leads to (`SongLinkState`). */
     state?: unknown;
+    /**
+     * A header's way somewhere: from 768 px up its name stands beside the icon (D168); `true`
+     * says the label, a string says something shorter (the label stays its full name).
+     */
+    labelled?: boolean | string;
     children: ReactNode;
   };
+
+/** A header's icon with its name beside it (D168): as quiet, and as tall, as the bare icon. */
+export const NAMED_ICON = {
+  variant: 'subtle',
+  color: 'gray',
+  size: 'sm',
+  h: 34,
+  px: 10,
+} as const;
 
 /**
  * An icon with its name: the toolbar's and page headers' buttons. Subtle and grey by the theme;
@@ -27,9 +42,41 @@ export function IconButton({
   to,
   state,
   size = 'lg',
+  labelled = false,
   children,
   ...props
 }: Props) {
+  const wide = useHeaderLabels();
+  if (labelled !== false && wide) {
+    const text = labelled === true ? label : labelled;
+    const { variant, color, disabled, onClick } = props;
+    const common = {
+      ...NAMED_ICON,
+      variant: variant ?? NAMED_ICON.variant,
+      color: color ?? NAMED_ICON.color,
+      leftSection: children,
+      disabled,
+      'aria-label': text === label ? undefined : label,
+      'aria-pressed': props['aria-pressed'],
+      'aria-haspopup': props['aria-haspopup'],
+    } as const;
+    const named =
+      to === undefined ? (
+        <Button {...common} onClick={onClick}>
+          {text}
+        </Button>
+      ) : (
+        <Button {...common} component={Link} to={to} state={state} onClick={onClick}>
+          {text}
+        </Button>
+      );
+    // The name is on the button; a tooltip only says what it doesn't.
+    return tooltip === undefined || tooltip === text ? (
+      named
+    ) : (
+      <Tooltip label={tooltip}>{named}</Tooltip>
+    );
+  }
   return (
     <Tooltip label={tooltip ?? label}>
       {to === undefined ? (

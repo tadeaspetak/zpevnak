@@ -1,7 +1,7 @@
 # First visit and navigation
 
-**State:** ongoing. Agreed with the owner 2026-12-17, from the UX walk of 2026-12-16 (every
-recommended pick taken). Phases 1 and 2 shipped (D167).
+**State:** done. Agreed with the owner 2026-12-17, from the UX walk of 2026-12-16 (every
+recommended pick taken). Shipped 2026-12-17 as D167 and D168.
 
 ## Why
 
@@ -39,7 +39,14 @@ verdict nobody explains.
    one playlist glyph, the share and duplicate glyphs, the private option's words.
 2. **Explaining** (shipped, D167): the About page, the intro card (`HintCard` shared with the install card),
    "Veřejné playlisty" on home, the footer link, the unapproved banner, login and sign-up lines.
-3. **Labels**: header labels from 768 px up.
+3. **Labels** (shipped, D168): header labels from 768 px up.
+
+   **As built:** settings is named on home only, where it sits above the search box and was
+   read as a filter; on other pages it stays an icon beside search, so a long title keeps its
+   room. A playlist's pencil says „Upravit“ (its full name stays „Upravit playlist“ for a screen
+   reader). With the names beside them, a long playlist title was cut to a few words at 768 px:
+   from there up, a page title takes a second line instead. The queue's count moves to the
+   named button's corner, clear of its text.
 
 ## Tests that matter most
 
@@ -47,3 +54,7 @@ verdict nobody explains.
   install card at once.
 - The verify-email alert shows for an unconfirmed account only.
 - No divider when a playlist header has no actions.
+
+## Open questions
+
+None left: becoming an editor is "write to me for now" (D167).

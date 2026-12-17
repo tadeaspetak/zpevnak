@@ -45,6 +45,7 @@ import { useTags } from '../data/tags.ts';
 import { useKeys } from '../hooks/useKeys.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useOnline } from '../hooks/useOnline.ts';
+import { useHeaderLabels } from '../hooks/useBreakpoints.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { url } from '#shared/urls.ts';
 import classes from './HomePage.module.css';
@@ -61,6 +62,7 @@ export function HomePage() {
   const { t, tn, compare } = useI18n();
   const { me, isEditor } = useMe();
   const online = useOnline();
+  const labelled = useHeaderLabels();
   const { songs, playlists, notes, loaded, synced } = useCatalog();
   const { recentPlaylists, recentSongs, session } = usePlayer();
   const tags = useTags();
@@ -136,18 +138,25 @@ export function HomePage() {
               )}
             </Group>
             <Group gap={4} wrap="nowrap">
-              <IconButton to={url.playlists()} label={t('nav.playlists')}>
+              <IconButton to={url.playlists()} label={t('nav.playlists')} labelled>
                 <IconPlaylist />
               </IconButton>
               {me?.emailVerified && (
-                <IconButton to={url.newSong()} label={t('nav.newSong')}>
+                <IconButton to={url.newSong()} label={t('nav.newSong')} labelled>
                   <IconPlus />
                 </IconButton>
               )}
               {isEditor && (
-                <Indicator label={waiting} size={18} offset={6} disabled={waiting === 0}>
+                <Indicator
+                  label={waiting}
+                  size={18}
+                  // On the named button, at its corner, clear of its last letter.
+                  offset={labelled ? 0 : 6}
+                  disabled={waiting === 0}
+                >
                   <IconButton
                     to={url.queue()}
+                    labelled={t('nav.queue')}
                     label={
                       waiting > 0
                         ? t('nav.queueWaiting', { count: waiting })
@@ -158,7 +167,7 @@ export function HomePage() {
                   </IconButton>
                 </Indicator>
               )}
-              <SettingsButton />
+              <SettingsButton labelled />
               {me ? (
                 <IconButton to={url.account()} label={t('nav.account')}>
                   <IconUserCircle />

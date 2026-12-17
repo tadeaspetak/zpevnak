@@ -889,7 +889,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   editory, Hlášení chyby, Poznámka pro playlist…), so what a note is can be checked at a glance
   (the owner's ask, 2026-12-05).
 - **D167. A stranger is told what Zpěvňák is, on home only** (the owner's calls, 2026-12-17,
-  wanting to start spreading the app; `.planning/ongoing/first-visit-and-navigation.md`, from the
+  wanting to start spreading the app; `.planning/done/first-visit-and-navigation.md`, from the
   UX walk of 2026-12-16; refines D141 and D115). Signed out, home's first card says what it is:
   „Písničky s akordy pro společné hraní“, each song here once and checked by editors, anyone
   adds songs and builds playlists, on a phone and offline, and „Víc o Zpěvňáku“. Closed, it is
@@ -904,3 +904,18 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   chyba. Co to znamená?“; the badge stays „Neschváleno“, D83). Home without a playlist played
   on the device shows up to 3 public ones, „Veřejné playlisty“, where „Poslední playlisty“ will
   be (D115). Login says why when a guest's „Nahlásit chybu“ led there. (`HintCard`, `AboutPage`)
+- **D168. Header icons say their names where there is room** (the owner's calls, 2026-12-17;
+  `.planning/done/first-visit-and-navigation.md`; keeps D30, D60, D113). From 768 px up, home's
+  ways somewhere carry their names beside the icons (Playlisty, Přidat písničku, Ke kontrole,
+  Nastavení; the account stays an icon), and so do a playlist's actions (Upravit, Sdílení,
+  Duplikovat; delete stays an icon). A page's own settings and search stay icons beside the
+  divider. A long page title takes a second line there rather than losing its end. On a phone
+  the headers keep bare icons and the words are in the page (D167); the song view keeps its
+  icons (D20). No bottom tab bar: the bottom holds the playlist's bar, the pill and the toasts
+  (D32, D34, D147). Every icon's tooltip shows on keyboard focus too, never on touch (theme);
+  settings has its tooltip. One glyph per meaning: `IconPlaylist` for a playlist everywhere,
+  `IconShare` for sharing (the playlist and the song's ⋯), `IconCopyPlus` for duplicating.
+  Smaller fixes of the same walk: search is named „Hledat“ (it finds playlists too, D50); an
+  unconfirmed account is told on /playlists why it can't make one, with the link again; a
+  new playlist's private option reads „Jen ty a parťáci, které pozveš“.
+  (`IconButton` `labelled`, `useHeaderLabels`)

@@ -10,6 +10,8 @@ async function searchFor(page: Page, query: string) {
   // the full song list (same titles, no search to return to) is still on screen. Wait for it.
   if (new URL(page.url()).pathname === '/') {
     await expect(page).toHaveURL(new RegExp(`[?&]q=${encodeURIComponent(query)}`));
+    // The address can land a render before the results do: wait for the list to give way.
+    await expect(page.getByRole('heading', { name: 'All songs' })).toHaveCount(0);
   }
 }
 

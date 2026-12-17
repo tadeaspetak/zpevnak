@@ -17,3 +17,16 @@ export function usePhone(): boolean {
   const { breakpoints } = useMantineTheme();
   return useMediaQuery(`(max-width: ${breakpoints.sm})`) ?? false;
 }
+
+/**
+ * Wide enough for a header's icons to carry their names (D168). Read on the first render, so a
+ * phone never flashes the names before taking them away.
+ */
+export function useHeaderLabels(): boolean {
+  const { breakpoints } = useMantineTheme();
+  return (
+    useMediaQuery(`(min-width: ${breakpoints.sm})`, undefined, {
+      getInitialValueInEffect: false,
+    }) ?? false
+  );
+}

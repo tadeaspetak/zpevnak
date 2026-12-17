@@ -15,3 +15,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* From 768 px up the actions carry their names (D168) and take the room a long name had: it
+   goes onto a second line rather than losing its end. */
+@media (min-width: $mantine-breakpoint-sm) {
+  .title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

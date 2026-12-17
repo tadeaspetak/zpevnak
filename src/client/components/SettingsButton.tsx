@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Button,
   Group,
   Indicator,
   type MantineColorScheme,
@@ -19,17 +20,23 @@ import { idFromRef, routes } from '#shared/urls.ts';
 import type { Locale } from '#shared/validators/index.ts';
 import { FONT_SCALES, usePrefs } from '../data/prefs.ts';
 import { useFullscreen } from '../hooks/useFullscreen.ts';
+import { useHeaderLabels } from '../hooks/useBreakpoints.ts';
 import { usePlayer } from '../data/session.ts';
 import { INSTRUMENTS, type Instrument } from '#shared/chordpro/shapes.ts';
 import { holdPlace } from '../song/keepPlace.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { InstallButton } from './InstallApp.tsx';
 import { RefreshAction } from './RefreshAction.tsx';
+import { NAMED_ICON } from './IconButton.tsx';
 
 /** On a song, the line at the top of the screen stays there as the size changes (D130). */
 const keepTopLine = () => holdPlace(window.innerWidth / 4, 72);
 
-type Props = { size?: 'lg' | 'xl' };
+type Props = {
+  size?: 'lg' | 'xl';
+  /** On home, beside the search box it could be taken to filter: named from 768 px up (D168). */
+  labelled?: boolean;
+};
 
 /**
  * Every setting, on this device, from every page (D113): how songs are shown, and the app's
@@ -37,7 +44,7 @@ type Props = { size?: 'lg' | 'xl' };
  * what's new, with the playlist on the page and the one being played (D116, D117). Next to
  * search, at the top right everywhere.
  */
-export function SettingsButton({ size = 'lg' }: Props) {
+export function SettingsButton({ size = 'lg', labelled = false }: Props) {
   const { t, locale, setLocale } = useI18n();
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const prefs = usePrefs();
@@ -49,6 +56,14 @@ export function SettingsButton({ size = 'lg' }: Props) {
   const label = prefs.showChords
     ? t('settings.open')
     : `${t('settings.open')}: ${t('song.chordsHidden')}`;
+  const named = useHeaderLabels() && labelled;
+  // Hidden chords are remembered too: a dot says so, from every page.
+  const icon = (
+    <Indicator size={8} offset={2} disabled={prefs.showChords}>
+      <IconAdjustmentsHorizontal size={size === 'xl' ? 22 : 20} />
+    </Indicator>
+  );
+  const toggle = () => setOpened((was) => !was);
   return (
     <Popover
       position="bottom-end"
@@ -59,22 +74,33 @@ export function SettingsButton({ size = 'lg' }: Props) {
       opened={opened}
       onChange={setOpened}
     >
-      {/* Named like every other icon; not over its own open settings. */}
-      <Tooltip label={label} disabled={opened}>
+      {named ? (
         <Popover.Target>
-          <ActionIcon
-            size={size}
-            aria-label={label}
+          <Button
+            {...NAMED_ICON}
+            leftSection={icon}
+            aria-label={label === t('settings.open') ? undefined : label}
             aria-haspopup="dialog"
-            onClick={() => setOpened((was) => !was)}
+            onClick={toggle}
           >
-            {/* Hidden chords are remembered too: a dot says so, from every page. */}
-            <Indicator size={8} offset={2} disabled={prefs.showChords}>
-              <IconAdjustmentsHorizontal size={size === 'xl' ? 22 : 20} />
-            </Indicator>
-          </ActionIcon>
+            {t('settings.open')}
+          </Button>
         </Popover.Target>
-      </Tooltip>
+      ) : (
+        // Named like every other icon; not over its own open settings.
+        <Tooltip label={label} disabled={opened}>
+          <Popover.Target>
+            <ActionIcon
+              size={size}
+              aria-label={label}
+              aria-haspopup="dialog"
+              onClick={toggle}
+            >
+              {icon}
+            </ActionIcon>
+          </Popover.Target>
+        </Tooltip>
+      )}
       <Popover.Dropdown>
         <Stack gap="lg">
           <Part title={t('settings.songs')}>

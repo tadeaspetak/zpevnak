@@ -162,6 +162,7 @@ export function PlaylistPage() {
               {canEdit && (
                 <IconButton
                   label={isEditing ? t('playlists.done') : t('playlists.edit')}
+                  labelled={isEditing ? true : t('common.edit')}
                   variant={isEditing ? 'filled' : undefined}
                   color={isEditing ? 'orange' : undefined}
                   onClick={() => setEditing((e) => !e)}
@@ -174,6 +175,7 @@ export function PlaylistPage() {
               {isMember && (
                 <IconButton
                   label={t('playlists.share')}
+                  labelled
                   onClick={openShare}
                   aria-haspopup="dialog"
                 >
@@ -426,6 +428,7 @@ function DuplicateButton({ playlist }: { playlist: PlaylistRecord }) {
     <>
       <IconButton
         label={t('playlists.duplicate')}
+        labelled
         // A new playlist needs the server's id: online only.
         disabled={!online}
         aria-haspopup="dialog"
