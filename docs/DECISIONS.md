@@ -1009,3 +1009,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   on either side: the first two lines of a part go together, and so do the last two. A tab or a
   grid stays whole. More songs fit on screen in columns because of it (D129 measures the same
   layout).
+- **D181. An unapproved song's notice carries the pick with the „i“** (the owner's call,
+  2026-12-18; with D175 and D178). The quiet line over an unapproved song shows the footer's
+  pick with the „i“ in place of the round info icon: it says something about how Zpěvňák works,
+  and leads to „O Zpěvňáku“. The icon sits level with the first line of the words, the notice on
+  one line or wrapped, and an editor's „Zkontrolovat“ wraps under the words, not under the icon.

@@ -16,3 +16,26 @@
 .quiet {
   padding-block: 0.4rem;
 }
+
+/* The words' first line, and the icon centred on it (sm text at 1.55). Beside a button, the
+   words come down to the button's middle, and the icon with them. */
+.quietRow {
+  --line: calc(var(--mantine-font-size-sm) * var(--mantine-line-height));
+  --to-button: 0px;
+
+  &[data-with-action] {
+    /* Mantine's xs button, 1.875rem: its variable is set on the button alone. */
+    --to-button: calc((1.875rem - var(--line)) / 2);
+  }
+}
+
+.quietText {
+  padding-top: var(--to-button);
+}
+
+.quietIcon {
+  display: flex;
+  flex: none;
+  margin-top: calc(var(--to-button) + (var(--line) - 18px) / 2);
+  color: var(--mantine-color-dimmed);
+}

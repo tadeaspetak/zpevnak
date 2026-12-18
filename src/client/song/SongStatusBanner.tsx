@@ -1,12 +1,8 @@
 import { Alert, Anchor, Button, Group, Text } from '@mantine/core';
-import {
-  IconAlertTriangle,
-  IconChecklist,
-  IconInfoCircle,
-  IconPencil,
-} from '@tabler/icons-react';
+import { IconAlertTriangle, IconChecklist, IconPencil } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router';
 import { url } from '#shared/urls.ts';
+import { PickInfoIcon } from '../components/PickInfoIcon.tsx';
 import type { SongLinkState } from '../components/SongRow.tsx';
 import type { SongRecord } from '../data/store.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -44,31 +40,46 @@ export function SongStatusBanner({
   const noteIsReason = rejection?.reason === 'other' && Boolean(rejection.note);
   if (song.status === 'pending') {
     return (
-      <Alert icon={<IconInfoCircle size={18} />} className={classes.quiet}>
-        <Group justify="space-between" gap="xs">
-          <Text size="sm">
-            {t('song.unverifiedNote')}{' '}
-            <Anchor
-              component={Link}
-              to={url.about('approval')}
-              inherit
-              underline="always"
-            >
-              {t('about.more')}
-            </Anchor>
-          </Text>
-          {reviewTo && (
-            <Button
-              component={Link}
-              to={reviewTo}
-              state={reviewState}
-              size="xs"
-              variant="default"
-              leftSection={<IconChecklist size={14} />}
-            >
-              {t('song.review')}
-            </Button>
-          )}
+      <Alert className={classes.quiet}>
+        {/* The icon level with the words' first line, on one line or wrapped; the button
+            beside the words or under them, never under the icon. Alert's own icon sits at the
+            top, off the line once the button is beside it. The pick says it's about Zpěvňák,
+            as the footer's link does (D175). */}
+        <Group
+          gap={10}
+          wrap="nowrap"
+          align="flex-start"
+          className={classes.quietRow}
+          data-with-action={reviewTo ? true : undefined}
+        >
+          <span className={classes.quietIcon} aria-hidden>
+            <PickInfoIcon size={18} />
+          </span>
+          <Group justify="space-between" gap="xs" flex={1} align="flex-start">
+            <Text size="sm" className={classes.quietText}>
+              {t('song.unverifiedNote')}{' '}
+              <Anchor
+                component={Link}
+                to={url.about('approval')}
+                inherit
+                underline="always"
+              >
+                {t('about.more')}
+              </Anchor>
+            </Text>
+            {reviewTo && (
+              <Button
+                component={Link}
+                to={reviewTo}
+                state={reviewState}
+                size="xs"
+                variant="default"
+                leftSection={<IconChecklist size={14} />}
+              >
+                {t('song.review')}
+              </Button>
+            )}
+          </Group>
         </Group>
       </Alert>
     );
