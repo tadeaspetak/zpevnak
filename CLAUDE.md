@@ -142,8 +142,8 @@ Every change to behaviour ships with its tests in the same commit.
   `chordIn`, `useNotation`): H in Czech, B in English, by the app's language (D134). Every
   song says which notation it is in, `{+notes.system: german}` or `common` (D169): a save
   writes the line as the song reads (`tidySource`), the editor's „Značení akordů“ changes it
-  (`setNotation`, `chordpro/notation.ts`). Only a text without the line is guessed: german if it
-  uses H somewhere, else common. Flats are `Ab`, `Eb`: the parser
+  (`setNotation`, `chordpro/notation.ts`). Only a text without the line is guessed (D170): an H
+  means german, a `Bb` common, a bare B the reading that fits one key; otherwise german. Flats are `Ab`, `Eb`: the parser
   doesn't know the Czech names `As`, `Es`.
 
 ## Writing songs

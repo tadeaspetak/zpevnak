@@ -920,11 +920,20 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   new playlist's private option reads „Jen ty a parťáci, které pozveš“.
   (`IconButton` `labelled`, `useHeaderLabels`)
 - **D169. Every song says which chord names it uses** (the owner's call, 2026-12-18, after
-  Prachovské skály showed `B7` as H7; `.planning/ongoing/chord-notation.md`; narrows D132).
+  Prachovské skály showed `B7` as H7; `.planning/done/chord-notation.md`; narrows D132).
   A song's text states its notation: `{+notes.system: german}` (H is B natural, B is B♭) or
   `{+notes.system: common}` (B and Bb). Every save writes the line as the song reads at that
   moment (`tidySource`), so a save never changes a sheet, and a B means one thing until someone
   changes it on purpose: an H added later no longer flips every B. The editor shows it as
   „Značení akordů“, „H a B (české)“ / „B a Bb (anglické)“, beside Interpret and Štítky; the field
   and the text follow each other (`setNotation`). The tidy doesn't announce the line: the field
-  says it. Only a text without the line is guessed (D132's rule, for now).
+  says it. Only a text without the line is guessed (D170). _The guess: D170._
+- **D170. A song that doesn't say its notation yet is guessed, Czech first** (the owner's call,
+  2026-12-18; `.planning/done/chord-notation.md`; replaces D132's "german only with an H"). A
+  text without `{+notes.system}` (a new song, a paste) is read: an H anywhere means german, a
+  `Bb` means common; otherwise a bare B is read both ways, and the reading whose chords sit
+  better in one major key (a major chord on I, IV or V, a minor one on ii, iii or vi) wins; a
+  tie, or no B at all, is german. The editor's field shows the guess and the save writes it
+  (D169). Production's songs all carry the line since 2026-12-18, written as each read before;
+  those with neither B nor H say german (it reads the same), and Prachovské skály, the one song
+  whose B7 the guess reads as B♭7, was left to the owner.

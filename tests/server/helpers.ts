@@ -106,9 +106,8 @@ export function tokenFromLastEmail(): string {
 }
 
 /** A song as a save stores it: already tidy (D150), so what is sent is what is kept. */
-/** A song as a save writes it (D150), so storing it changes nothing. */
 export const SONG = (title = 'Test Song', artist = 'Someone') =>
-  `{title: ${title}}\n{artist: ${artist}}\n{+notes.system: common}\n\n{start_of_verse}\n[A]la la [D]la\n{end_of_verse}\n`;
+  `{title: ${title}}\n{artist: ${artist}}\n{+notes.system: german}\n\n{start_of_verse}\n[A]la la [D]la\n{end_of_verse}\n`;
 
 /** When a song was last changed, as a client that has just loaded it would send it (D106). */
 export async function seenAt(songId: number): Promise<string> {

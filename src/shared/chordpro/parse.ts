@@ -7,7 +7,7 @@
  * (`tidySource`, D150). Anything else not understood is kept out of the song and reported as a
  * warning, so an editor sees it rather than the text silently disappearing.
  */
-import { parseChord, type NoteSystem } from './chord.ts';
+import { parseChord, pitchOf, type NoteSystem, type ParsedChord } from './chord.ts';
 import type {
   Block,
   ChordDefinition,
@@ -516,26 +516,69 @@ export function parseSong(source: string): Song {
   return song;
 }
 
-/** Without `{+notes.system}`, a song that uses H anywhere is in german notation. */
-function detectNoteSystem(meta: SongMeta, blocks: Block[]): NoteSystem {
-  const usesH = (chord: string | null) => {
-    const parsed = chord ? parseChord(chord) : null;
-    return parsed?.root === 'H' || parsed?.bass === 'H';
-  };
-  if (usesH(meta.key)) {
-    return 'german';
+/** Steps of a major key that carry a major, a minor and a diminished chord. */
+const DEGREES = { major: [0, 5, 7], minor: [2, 4, 9], diminished: [11] } as const;
+
+function chordKind(suffix: string): keyof typeof DEGREES {
+  if (/^(?:dim|°|o|m7b5|ø)/.test(suffix)) {
+    return 'diminished';
   }
+  return /^m(?!aj)/.test(suffix) ? 'minor' : 'major';
+}
+
+/**
+ * Without `{+notes.system}`, a first guess (D169), which the editor shows and the save then
+ * writes: an H anywhere means german, a `Bb` means common; otherwise a bare B is read both ways
+ * and the reading whose chords sit better in one major key, each where its kind belongs (a
+ * major chord on I, IV or V, a minor one on ii, iii or vi), wins. A tie, or no B at all, is
+ * german: the songbook is Czech first.
+ */
+function detectNoteSystem(meta: SongMeta, blocks: Block[]): NoteSystem {
+  const chords: ParsedChord[] = [];
+  const add = (chord: string | null) => {
+    const parsed = chord ? parseChord(chord) : null;
+    if (parsed) {
+      chords.push(parsed);
+    }
+  };
+  add(meta.key);
   for (const block of blocks) {
     if (block.type !== 'section') {
       continue;
     }
     for (const line of block.lines) {
-      if (line.type === 'lyrics' && line.segments.some((s) => usesH(s.chord))) {
-        return 'german';
+      if (line.type === 'lyrics') {
+        line.segments.forEach((s) => add(s.chord));
       }
     }
   }
-  return 'common';
+  const notes = chords.flatMap((c) => (c.bass ? [c.root, c.bass] : [c.root]));
+  if (notes.some((note) => note.startsWith('H'))) {
+    return 'german';
+  }
+  if (notes.includes('Bb')) {
+    return 'common';
+  }
+  if (!notes.includes('B')) {
+    return 'german';
+  }
+  const fit = (system: NoteSystem) => {
+    const placed = chords.map((c) => ({
+      pitch: pitchOf(c.root, system),
+      kind: chordKind(c.suffix),
+    }));
+    let best = 0;
+    for (let tonic = 0; tonic < 12; tonic++) {
+      const fitting = placed.filter(
+        ({ pitch, kind }) =>
+          pitch !== null &&
+          (DEGREES[kind] as readonly number[]).includes((pitch - tonic + 12) % 12),
+      ).length;
+      best = Math.max(best, fitting);
+    }
+    return best;
+  };
+  return fit('german') >= fit('common') ? 'german' : 'common';
 }
 
 /** The song's words without chords, one line per lyrics line. For search. */

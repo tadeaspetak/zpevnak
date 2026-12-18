@@ -28,7 +28,7 @@ describe('tidySource', () => {
       '{artist: Někdo}',
       '{key: Am}',
       '{tag: Koledy}',
-      '{+notes.system: common}',
+      '{+notes.system: german}',
       '',
       '{start_of_verse}',
       'la la [Am]la',
@@ -62,7 +62,7 @@ describe('tidySource', () => {
     expect(tidied).toEqual({
       source: text(
         '{title: Lala}',
-        '{+notes.system: common}',
+        '{+notes.system: german}',
         '',
         '{start_of_verse}',
         'la [D]la',
@@ -86,8 +86,8 @@ describe('tidySource', () => {
     expect(tidySource(text('{title: Lala}', '[H7]la [B]la')).source).toBe(
       text('{title: Lala}', '{+notes.system: german}', '[H7]la [B]la'),
     );
-    expect(tidySource(text('{title: Lala}', '[B7]la')).source).toBe(
-      text('{title: Lala}', '{+notes.system: common}', '[B7]la'),
+    expect(tidySource(text('{title: Lala}', '[E]la [B7]la [C#m]la')).source).toBe(
+      text('{title: Lala}', '{+notes.system: common}', '[E]la [B7]la [C#m]la'),
     );
     // Another app's name for the same system, or one nobody knows, says what it is read as.
     expect(tidySource(text('{+notes.system: scandinavian}', '[B]la')).source).toBe(
@@ -111,7 +111,7 @@ describe('tidySource', () => {
         ),
       ),
     ).toEqual({
-      source: text('{title: Lala}', '{+notes.system: common}', 'my [G]la la'),
+      source: text('{title: Lala}', '{+notes.system: german}', 'my [G]la la'),
       changes: ['otherApp'],
     });
   });
@@ -123,7 +123,7 @@ describe('tidySource', () => {
       source: text(
         '{title: Lala}',
         '{key: G}',
-        '{+notes.system: common}',
+        '{+notes.system: german}',
         '{start_of_chorus}',
         '[G]la',
         '{end_of_chorus}',
@@ -138,7 +138,7 @@ describe('tidySource', () => {
       tidySource(text('{ci: pomalu}', '{comment_box: 2x}', '{highlight: stop}')),
     ).toEqual({
       source: text(
-        '{+notes.system: common}',
+        '{+notes.system: german}',
         '{comment: pomalu}',
         '{comment: 2x}',
         '{comment: stop}',
@@ -150,7 +150,7 @@ describe('tidySource', () => {
   it('drops a subtitle that repeats the artist, the same artists joined too', () => {
     expect(
       tidySource(text('{title: Lala}', '{subtitle: Někdo}', '{artist: Někdo}')).source,
-    ).toBe(text('{title: Lala}', '{artist: Někdo}', '{+notes.system: common}'));
+    ).toBe(text('{title: Lala}', '{artist: Někdo}', '{+notes.system: german}'));
     expect(
       tidySource(
         text('{title: Lala}', '{st: Někdo & Jiný}', '{artist: Někdo}', '{artist: Jiný}'),
@@ -160,21 +160,21 @@ describe('tidySource', () => {
         '{title: Lala}',
         '{artist: Někdo}',
         '{artist: Jiný}',
-        '{+notes.system: common}',
+        '{+notes.system: german}',
       ),
     );
   });
 
   it('makes a subtitle standing for the artist the artist, and keeps a real one', () => {
     expect(tidySource(text('{title: Lala}', '{st: Někdo}'))).toEqual({
-      source: text('{title: Lala}', '{artist: Někdo}', '{+notes.system: common}'),
+      source: text('{title: Lala}', '{artist: Někdo}', '{+notes.system: german}'),
       changes: ['shortForm', 'subtitle'],
     });
     const real = text(
       '{title: Lala}',
       '{subtitle: z filmu Lolo}',
       '{artist: Někdo}',
-      '{+notes.system: common}',
+      '{+notes.system: german}',
     );
     expect(tidySource(real).source).toBe(real);
   });
@@ -197,15 +197,15 @@ describe('tidySource', () => {
         '{tag: Folk}',
         '{duration: 3:05}',
         '{tempo: 100}',
-        '{+notes.system: common}',
+        '{+notes.system: german}',
       ),
       changes: ['meta', 'genre', 'duration', 'tempo'],
     });
     expect(tidySource(text('{tempo: 90}', '{metronome: 100}')).source).toBe(
-      text('{tempo: 90}', '{+notes.system: common}'),
+      text('{tempo: 90}', '{+notes.system: german}'),
     );
     expect(tidySource('{time: 3/4}').source).toBe(
-      text('{time: 3/4}', '{+notes.system: common}'),
+      text('{time: 3/4}', '{+notes.system: german}'),
     );
   });
 
@@ -222,7 +222,7 @@ describe('tidySource', () => {
       ),
     ).toEqual({
       source: text(
-        '{+notes.system: common}',
+        '{+notes.system: german}',
         '{start_of_verse}',
         '{start_of_verse}',
         '{start_of_verse}',
@@ -233,7 +233,7 @@ describe('tidySource', () => {
     });
     // Two choruses told apart, an English bridge the sheet wouldn't name: words, not shape.
     const kept = text(
-      '{+notes.system: common}',
+      '{+notes.system: german}',
       '{start_of_chorus: Refrén 2}',
       '{start_of_bridge: Bridge}',
       '{start_of_intro: Předehra}',
@@ -243,11 +243,11 @@ describe('tidySource', () => {
 
   it('takes markup out of the lyrics, not out of a tab', () => {
     expect(tidySource(text('la <b>la</b> [D]<span color="red">lo</span> <3'))).toEqual({
-      source: text('{+notes.system: common}', 'la la [D]lo <3'),
+      source: text('{+notes.system: german}', 'la la [D]lo <3'),
       changes: ['markup'],
     });
     const tab = text(
-      '{+notes.system: common}',
+      '{+notes.system: german}',
       '{start_of_tab}',
       'e|--<b>--|',
       '{end_of_tab}',
@@ -260,7 +260,7 @@ describe('tidySource', () => {
       source: text(
         '{tag: - Pop -}',
         '{key: G}',
-        '{+notes.system: common}',
+        '{+notes.system: german}',
         '{start_of_verse}',
       ),
       changes: ['writing'],
@@ -283,14 +283,14 @@ describe('tidySource', () => {
   it('leaves what it doesn’t know, comments in the source and line ends as they are', () => {
     const source = text(
       '{title: Lala}',
-      '{+notes.system: common}',
+      '{+notes.system: german}',
       '# pro mě',
       '{solo: Eb C}',
       '{define-ukulele: C frets 0 0 0 3}',
     );
     expect(tidySource(source).source).toBe(source);
     expect(tidySource('{t: Lala}\r\nla la').source).toBe(
-      '{title: Lala}\r\n{+notes.system: common}\r\nla la',
+      '{title: Lala}\r\n{+notes.system: german}\r\nla la',
     );
   });
 

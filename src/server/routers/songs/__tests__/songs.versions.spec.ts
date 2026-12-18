@@ -192,7 +192,7 @@ describe('song versions (D86)', () => {
 describe('a save writes the text the one way (D150)', () => {
   const UNTIDY = '{t: Kočky}\n{st: Nerez}\n{columns: 2}\n\n{sov}\n[A]la la\n{eov}\n';
   const TIDY =
-    '{title: Kočky}\n{artist: Nerez}\n{+notes.system: common}\n\n{start_of_verse}\n[A]la la\n{end_of_verse}\n';
+    '{title: Kočky}\n{artist: Nerez}\n{+notes.system: german}\n\n{start_of_verse}\n[A]la la\n{end_of_verse}\n';
 
   it('stores a new song, an edit and an approval tidied', async () => {
     const { author, editor, song } = await setup();

@@ -1,7 +1,7 @@
 # Chord notation: every song says which it uses
 
-**State:** ongoing. Agreed with Tadeáš on 2026-12-18 (option 1 of three). Phase 1 shipped
-(D169). Narrows D132's "each song's text keeps its own".
+**State:** done. Agreed with Tadeáš on 2026-12-18 (option 1 of three). Shipped as D169 and
+D170. Narrows D132's "each song's text keeps its own".
 
 ## Why
 
@@ -45,16 +45,26 @@ nothing on a sheet. The seed songs get the line.
 segmented control: it has a label and a description like the fields beside it. The server
 tests' `SONG` fixture carries the line, as a save writes it.
 
-### 2. Existing songs in production
+### 2. Existing songs in production (shipped, 2026-12-18)
 
 A one-off script as the owner: `songs.update` with `seenAt` for each song without the line
 (the save's tidy writes it). Read, dry-run, apply. It prints the songs where phase 3's guess
 would read B the other way.
 
-### 3. The better guess
+**As built:** 43 of 44 songs saved (one had the line already), each gaining only the line, every
+reading checked unchanged. Then 29 songs with neither B nor H in their chords were switched from
+`common` (the old default) to `german`: it reads the same, and the editor no longer calls Czech
+carols English. The guess disagreed with one song only, Prachovské skály, left for the owner to
+switch in its editor. The scripts were one-off and aren't kept.
+
+### 3. The better guess (shipped, D170)
 
 `detectNoteSystem` (`parse.ts`): H → german, `Bb` → common, otherwise whichever reading of B
 fits one key better, a tie (or no B at all) german. Only texts without the line see it.
+
+**As built:** counting roots in a scale tied E, B7, C#m (B major holds E, A# and C#), so a chord
+counts only where its kind belongs in the key: major on I, IV, V, minor on ii, iii, vi,
+diminished on vii.
 
 ## Tests that matter most
 
@@ -64,4 +74,4 @@ fits one key better, a tie (or no B at all) german. Only texts without the line 
 
 ## Open questions
 
-- None yet.
+- None. Prachovské skály's notation is the owner's to switch (D170).

@@ -21,6 +21,7 @@ describe('transposeSource', () => {
     const source = text(
       '{title: Píseň [A]}',
       '{key: A}',
+      '{+notes.system: common}',
       '# [A] a remark',
       '',
       '[A]la la [D]la, [E7/G#]lo [N.C.]',
@@ -30,6 +31,7 @@ describe('transposeSource', () => {
       text(
         '{title: Píseň [A]}',
         '{key: C}',
+        '{+notes.system: common}',
         '# [A] a remark',
         '',
         '[C]la la [F]la, [G7/B]lo [N.C.]',
@@ -48,7 +50,7 @@ describe('transposeSource', () => {
   it('leaves tabs and grids as written', () => {
     const source = text('{sot}', 'e|--[A]--|', '{eot}', '[A]la');
     expect(transposeSource(source, 2)).toBe(
-      text('{sot}', 'e|--[A]--|', '{eot}', '[B]la'),
+      text('{sot}', 'e|--[A]--|', '{eot}', '[H]la'),
     );
   });
 
@@ -105,7 +107,7 @@ describe('soundingKey (D162)', () => {
 
   it('keeps the song’s own notation: a German song’s B♭ is B', () => {
     expect(key('{key: G}', '{capo: 3}', '[H]la')).toBe('B');
-    expect(key('{key: G}', '{capo: 3}')).toBe('Bb');
+    expect(key('{key: G}', '{capo: 3}', '{+notes.system: common}')).toBe('Bb');
   });
 
   it('has nothing to say without a key or a capo', () => {

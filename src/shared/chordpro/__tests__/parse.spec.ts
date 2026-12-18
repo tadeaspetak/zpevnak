@@ -286,8 +286,24 @@ describe('parseSong', () => {
       expect(song('[A/H]a').noteSystem).toBe('german');
     });
 
-    it('is common otherwise', () => {
-      expect(song('[B7]a [E]b').noteSystem).toBe('common');
+    it('is common when the song writes Bb', () => {
+      expect(song('[Bb]a [B]b').noteSystem).toBe('common');
+    });
+
+    // D169: a bare B is read the way that fits one key.
+    it('reads a bare B as B flat where that fits the key, the Czech way', () => {
+      // Prachovské skály's chords: C minor, with E♭, A♭ and B♭7 written B7.
+      expect(song('[Cm]a [Fm]b [G7]c [Eb]d [B7]e [Ab]f [F7]g').noteSystem).toBe('german');
+    });
+
+    it('reads a bare B as B natural where that fits the key, the English way', () => {
+      expect(song('[E]a [A]b [B7]c [C#m]d').noteSystem).toBe('common');
+      expect(song('[A]a [E7]b [F#7]c [B7]d').noteSystem).toBe('common');
+    });
+
+    it('is german, the songbook being Czech, when nothing tells', () => {
+      expect(song('[A]a [D]b [E]c').noteSystem).toBe('german');
+      expect(song('[B7]a').noteSystem).toBe('german');
     });
 
     it('follows an explicit {+notes.system}', () => {
@@ -307,6 +323,7 @@ describe('transposeSong', () => {
   it('moves every chord and the key, and drops the diagrams', () => {
     const s = song(
       '{key: A}',
+      '{+notes.system: common}',
       '{define: A frets x 0 2 2 2 0}',
       '{soc}',
       '[A]a [E]b',
