@@ -391,6 +391,8 @@ export const cs = {
   'editor.line': 'Řádek {line}',
   'editor.noTitle': 'Doplň název: {title: …}',
   'editor.submit': 'Odeslat ke kontrole',
+  'editor.liveAtOnce': 'Písnička je schválená: změna se hned ukáže všem.',
+  'editor.staysPending': 'Po uložení dál počká na kontrolu editorem.',
   'editor.confirmFirst':
     'Potvrď svůj e-mail, pak můžeš přidávat písničky. Odkaz najdeš v e-mailu z registrace.',
   'editor.notEditable':
@@ -401,6 +403,11 @@ export const cs = {
   'editor.resubmitted': 'Odesláno znovu ke kontrole.',
   'editor.draftRestored': 'Neuložené úpravy z minula.',
   'editor.discardDraft': 'Zahodit',
+  'editor.draftDiscarded': 'Úpravy zahozeny.',
+  'editor.draftStale':
+    'Máš tu neuložené úpravy z minula, jenže písničku mezitím někdo změnil. Když svoje úpravy uložíš, jeho změny přepíšeš.',
+  'editor.keepDraft': 'Nechat moje úpravy',
+  'editor.takeCurrent': 'Vzít aktuální verzi',
   'editor.convertOffer': 'Vypadá to na akordy nad textem. Převést je do ChordPro?',
   'editor.pasteHint':
     'Máš písničku s akordy nad textem, třeba z jiného webu? Smaž vzor a vlož ji sem, převedeme ji.',
@@ -409,8 +416,8 @@ export const cs = {
   'editor.keepAsIs': 'Nechat',
   'editor.tidyOnSave': 'Při uložení se zápis uklidí: {changes}.',
   'editor.tidyNow': 'Uklidit hned',
-  'editor.arrangeOffer': 'Písnička je zapsaná po staru. Upravit: {changes}?',
-  'editor.arrange': 'Upravit',
+  'editor.arrangeOffer': 'Zápis jde sjednotit s ostatními písničkami: {changes}?',
+  'editor.arrange': 'Sjednotit',
   'arrange.sections': 'sloky, refrény a předehry jako sekce',
   'arrange.chords': 'Ami jako Am',
   'arrange.tags': 'štítky starého zpěvníku',
@@ -454,7 +461,7 @@ export const cs = {
   'editor.tagsPlaceholder': 'Třeba Vánoční',
   'editor.notation': 'Značení akordů',
   'editor.notationHint':
-    'V textu písničky jako {+notes.system: german}. Rozhoduje, co znamená B: v českém značení je to B, v anglickém H.',
+    'V textu písničky jako {+notes.system: german}. Rozhoduje, co v textu znamená B: v českém značení B (o půltón níž než H), v anglickém H.',
   'editor.notationGerman': 'H a B (české)',
   'editor.notationCommon': 'B a Bb (anglické)',
   'editor.template':
@@ -564,7 +571,7 @@ export const cs = {
   'error.REJECTION_NOTE_REQUIRED': 'U jiného důvodu napiš autorovi, co je špatně.',
   'error.PLAYLIST_FULL': 'Playlist je plný: víc než 500 písniček se do něj nevejde.',
   'error.SONG_CHANGED':
-    'Mezitím ji někdo změnil. Načti stránku znovu: tvoje úpravy zůstanou a uvidíš, co se změnilo.',
+    'Mezitím ji někdo změnil. Načti stránku znovu: tvoje úpravy zůstanou a vybereš si, jestli je necháš, nebo vezmeš novou verzi.',
   'error.SONG_PRIVATE': 'Soukromá písnička se neschvaluje.',
   'error.PRIVATE_SONG_NOT_SHARED':
     'Tuhle soukromou písničku tam ještě všichni nevidí. Přidat ji tam může jen její vlastník.',

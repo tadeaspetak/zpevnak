@@ -24,6 +24,7 @@ import { useDraft } from '../hooks/useDraft.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { ChordProEditor, type ChordProEditorHandle } from '../song/ChordProEditor.tsx';
+import { draftNotices } from '../song/draftNotices.ts';
 import { trpc } from '../trpc.ts';
 import { url } from '#shared/urls.ts';
 import { IconButton } from '../components/IconButton.tsx';
@@ -51,7 +52,7 @@ function ReviewSong({ id }: { id: number }) {
   const utils = trpc.useUtils();
   const song = trpc.songs.byId.useQuery({ id }, { enabled: isEditor });
   const pending = trpc.songs.queue.useQuery({ status: 'pending' }, { enabled: isEditor });
-  const draft = useDraft(`review:${id}`, song.data?.source);
+  const draft = useDraft(`review:${id}`, song.data?.source, song.data?.updatedAt);
   const editor = useRef<ChordProEditorHandle>(null);
   const [rejecting, { open: openReject, close: closeReject }] = useDisclosure(false);
   const [deleting, { open: openDelete, close: closeDelete }] = useDisclosure(false);
@@ -217,7 +218,7 @@ function ReviewSong({ id }: { id: number }) {
             ref={editor}
             value={current}
             onChange={draft.setSource}
-            onDiscardDraft={draft.restored ? draft.clear : undefined}
+            {...draftNotices(draft, t)}
             actions={
               <>
                 <Button
@@ -235,7 +236,11 @@ function ReviewSong({ id }: { id: number }) {
                   loading={save.isPending}
                   onClick={() => {
                     if (editor.current?.checkTitle()) {
-                      save.mutate({ id, source: current, seenAt: song.data.updatedAt });
+                      save.mutate({
+                        id,
+                        source: current,
+                        seenAt: draft.base ?? song.data.updatedAt,
+                      });
                     }
                   }}
                 >
@@ -249,7 +254,7 @@ function ReviewSong({ id }: { id: number }) {
                       verify.mutate({
                         id,
                         source: dirty ? current : undefined,
-                        seenAt: song.data.updatedAt,
+                        seenAt: draft.base ?? song.data.updatedAt,
                       });
                     }
                   }}

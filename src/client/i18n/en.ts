@@ -396,6 +396,8 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.line': 'Line {line}',
   'editor.noTitle': 'Add a title: {title: …}',
   'editor.submit': 'Submit for review',
+  'editor.liveAtOnce': 'This song is approved: the change shows to everyone at once.',
+  'editor.staysPending': 'Once saved, it still waits for an editor’s check.',
   'editor.confirmFirst':
     'Confirm your email, then you can add songs. The link is in the email from signing up.',
   'editor.notEditable': 'You can’t edit this song: approved songs are edited by editors.',
@@ -405,6 +407,11 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.resubmitted': 'Submitted for review again.',
   'editor.draftRestored': 'Unsaved changes from last time.',
   'editor.discardDraft': 'Discard',
+  'editor.draftDiscarded': 'Changes discarded.',
+  'editor.draftStale':
+    'You have unsaved changes from before, but someone has changed the song since. Saving yours will overwrite their changes.',
+  'editor.keepDraft': 'Keep my changes',
+  'editor.takeCurrent': 'Take the current version',
   'editor.convertOffer':
     'This looks like chords above the lyrics. Convert them to ChordPro?',
   'editor.pasteHint':
@@ -414,8 +421,8 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.keepAsIs': 'Keep as is',
   'editor.tidyOnSave': 'Saving tidies how it’s written: {changes}.',
   'editor.tidyNow': 'Tidy now',
-  'editor.arrangeOffer': 'This song is written the old way. Fix: {changes}?',
-  'editor.arrange': 'Fix',
+  'editor.arrangeOffer': 'It can be written like the other songs: {changes}?',
+  'editor.arrange': 'Rewrite',
   'arrange.sections': 'verses, choruses and intros as sections',
   'arrange.chords': 'Ami as Am',
   'arrange.tags': 'the old songbook’s tags',
@@ -573,7 +580,7 @@ export const en: Record<keyof typeof cs, string> = {
   'error.REJECTION_NOTE_REQUIRED': 'For another reason, tell the author what’s wrong.',
   'error.PLAYLIST_FULL': 'The playlist is full: it holds at most 500 songs.',
   'error.SONG_CHANGED':
-    'Someone changed it meanwhile. Reload the page: your edits stay, and you’ll see what changed.',
+    'Someone changed it meanwhile. Reload the page: your edits stay, and you’ll choose whether to keep them or take the new version.',
   'error.SONG_PRIVATE': 'A private song isn’t reviewed.',
   'error.PRIVATE_SONG_NOT_SHARED':
     'Not everyone there can see this private song yet. Only its owner can add it there.',

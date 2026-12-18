@@ -63,6 +63,11 @@ type Props = {
   actions: ReactNode;
   /** Set when the text is a draft left from an earlier visit: offers to throw it away. */
   onDiscardDraft?: () => void;
+  /**
+   * Set when that draft was started from an older version of the song than the one saved now
+   * (D183): taking the current version throws the draft away, keeping it saves over the newer.
+   */
+  staleDraft?: { onTakeCurrent: () => void; onKeep: () => void };
   /** A new song's example: while it's untouched, the editor says a song can just be pasted. */
   template?: string;
   ref?: Ref<ChordProEditorHandle>;
@@ -80,6 +85,7 @@ export function ChordProEditor({
   onChange,
   actions,
   onDiscardDraft,
+  staleDraft,
   template,
   ref,
 }: Props) {
@@ -119,10 +125,13 @@ export function ChordProEditor({
   // Not on the untouched template: nobody has had a chance to fill it in yet.
   // Nor on an emptied one: it was cleared to paste a song in.
   const untouched = template !== undefined && value === template;
+  // Not while the paste is still offered for converting: converting finds the title itself.
   const missingTitle =
     !song.meta.title?.trim() &&
     (titleAsked ||
-      (deferred.trim() !== '' && deferred !== t('editor.template', { songTitle: '' })));
+      (!offerConversion &&
+        deferred.trim() !== '' &&
+        deferred !== t('editor.template', { songTitle: '' })));
 
   const goToLine = (line: number) => {
     setView('source');
@@ -218,7 +227,9 @@ export function ChordProEditor({
     onChange(text);
     el?.focus();
   };
-  const convert = () => replaceAll(fromChordsOverLyrics(value));
+  // Tidied in the same step, as the old songbook's offer is (D150): one change to look over,
+  // one undo, and no English labels („Verse 1“) a save would take out again.
+  const convert = () => replaceAll(tidySource(fromChordsOverLyrics(value)).source);
 
   // As typed, so the text follows the field; the catalog's spelling once the field is left.
   const changeArtist = (next: string) => {
@@ -316,12 +327,23 @@ export function ChordProEditor({
           </Button>
         </Notice>
       )}
-      {onDiscardDraft && (
-        <Notice icon={<IconHistory size={18} />} text={t('editor.draftRestored')}>
-          <Button size="sm" variant="default" onClick={onDiscardDraft}>
-            {t('editor.discardDraft')}
+      {staleDraft ? (
+        <Notice icon={<IconHistory size={18} />} text={t('editor.draftStale')}>
+          <Button size="sm" variant="default" onClick={staleDraft.onKeep}>
+            {t('editor.keepDraft')}
+          </Button>
+          <Button size="sm" variant="default" onClick={staleDraft.onTakeCurrent}>
+            {t('editor.takeCurrent')}
           </Button>
         </Notice>
+      ) : (
+        onDiscardDraft && (
+          <Notice icon={<IconHistory size={18} />} text={t('editor.draftRestored')}>
+            <Button size="sm" variant="default" onClick={onDiscardDraft}>
+              {t('editor.discardDraft')}
+            </Button>
+          </Notice>
+        )
       )}
       {offerConversion && (
         <Notice icon={<IconWand size={18} />} text={t('editor.convertOffer')}>

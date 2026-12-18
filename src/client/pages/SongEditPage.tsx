@@ -1,6 +1,6 @@
-import { Alert, Button, Container, Stack, Switch } from '@mantine/core';
+import { Alert, Button, Container, Stack, Switch, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import {
   Navigate,
   useLocation,
@@ -11,6 +11,7 @@ import {
 import { canChangeSong } from '#shared/songs.ts';
 import { ErrorText } from '../components/ErrorText.tsx';
 import { Page } from '../components/Page.tsx';
+import { VerifyEmailAlert } from '../components/VerifyEmailAlert.tsx';
 import { PageLoader } from '../components/PageLoader.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { putPlaylist, putSong, useCatalog } from '../data/catalog.ts';
@@ -19,6 +20,7 @@ import { useDraft } from '../hooks/useDraft.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { ChordProEditor, type ChordProEditorHandle } from '../song/ChordProEditor.tsx';
+import { draftNotices } from '../song/draftNotices.ts';
 import { SongReports } from '../components/SongReports.tsx';
 import { SongStatusBanner } from '../song/SongStatusBanner.tsx';
 import { trpc } from '../trpc.ts';
@@ -81,8 +83,12 @@ export function NewSongPage() {
     );
   }
   if (!me.emailVerified) {
-    // The server would refuse the song; say why before anything is typed.
-    return <Blocked title={t('editor.newTitle')} message={t('editor.confirmFirst')} />;
+    // The server would refuse the song; say why before anything is typed, and the way out.
+    return (
+      <Blocked title={t('editor.newTitle')}>
+        <VerifyEmailAlert message={t('editor.confirmFirst')} />
+      </Blocked>
+    );
   }
   return (
     <>
@@ -109,7 +115,7 @@ export function NewSongPage() {
               ref={editor}
               value={source}
               onChange={draft.setSource}
-              onDiscardDraft={draft.restored ? draft.clear : undefined}
+              {...draftNotices(draft, t)}
               template={template}
               actions={
                 <>
@@ -145,7 +151,7 @@ export function EditSongPage() {
   const fromCatalog = songs.get(id);
   const fallback = trpc.songs.byId.useQuery({ id }, { enabled: loaded && !fromCatalog });
   const song = fromCatalog ?? fallback.data;
-  const draft = useDraft(`edit:${id}`, song?.source);
+  const draft = useDraft(`edit:${id}`, song?.source, song?.updatedAt);
   const editor = useRef<ChordProEditorHandle>(null);
   // Saving a rejected song sends it back to the queue (D81): the button says so.
   const resubmits = song?.status === 'rejected';
@@ -183,8 +189,9 @@ export function EditSongPage() {
           onSubmit={(e) => {
             e.preventDefault();
             if (editor.current?.checkTitle() !== false) {
-              // The song as this page loaded it: a save over someone else's is refused (D106).
-              update.mutate({ id, source, seenAt: song.updatedAt });
+              // The song as the draft started from it: a save over someone else's is refused
+              // (D106), a draft from before it too (D183).
+              update.mutate({ id, source, seenAt: draft.base ?? song.updatedAt });
             }
           }}
         >
@@ -201,11 +208,26 @@ export function EditSongPage() {
               ref={editor}
               value={source}
               onChange={draft.setSource}
-              onDiscardDraft={draft.restored ? draft.clear : undefined}
+              {...draftNotices(draft, t)}
               actions={
-                <Button type="submit" loading={update.isPending} disabled={!draft.dirty}>
-                  {resubmits ? t('editor.saveAndResubmit') : t('common.save')}
-                </Button>
+                <>
+                  {/* What the save does beyond saving (D184): an approved song changes for
+                      everyone at once; a pending one still waits. */}
+                  {(song.status === 'verified' || song.status === 'pending') && (
+                    <Text size="sm" c="dimmed">
+                      {song.status === 'verified'
+                        ? t('editor.liveAtOnce')
+                        : t('editor.staysPending')}
+                    </Text>
+                  )}
+                  <Button
+                    type="submit"
+                    loading={update.isPending}
+                    disabled={!draft.dirty}
+                  >
+                    {resubmits ? t('editor.saveAndResubmit') : t('common.save')}
+                  </Button>
+                </>
               }
             />
           </Stack>
@@ -220,10 +242,12 @@ function Blocked({
   title,
   message,
   error,
+  children,
 }: {
   title: string;
   message?: string;
   error?: unknown;
+  children?: ReactNode;
 }) {
   const { t } = useI18n();
   return (
@@ -231,6 +255,7 @@ function Blocked({
       <PageHeader title={title} backTo={url.home()} backLabel={t('nav.backHome')} />
       <Page>
         {message && <Alert color="yellow">{message}</Alert>}
+        {children}
         <ErrorText error={error} />
       </Page>
     </>

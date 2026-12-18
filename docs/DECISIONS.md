@@ -1020,3 +1020,22 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   back and forward, which mean to return, and for a link to a part of a page (`#schvaleni`),
   which the page scrolls to itself. A song still starts at its title when the next one opens
   (`SongPage`).
+- **D183. A draft is saved against the version it was started from** (found by the UX walk of
+  2026-12-18, where an editor's fix was lost; `.planning/ongoing/adding-a-song.md`; refines D95
+  and D106). A draft on the device keeps the song's `updatedAt` from when it was started, and its
+  save sends that as `seenAt`, so a draft from before someone else's save is refused like any
+  stale save instead of quietly writing over it. Opened on a song that has changed since, the
+  editor says „…jenže písničku mezitím někdo změnil. Když svoje úpravy uložíš, jeho změny
+  přepíšeš.“ with „Nechat moje úpravy“ (the draft is then saved against the newer song,
+  knowingly) and „Vzít aktuální verzi“. The conflict message no longer promises a view of the
+  changes. A draft thrown away („Zahodit“, or taking the current version) has „Beru zpátky“ in
+  the toast (D87). Drafts kept before this are read as plain text with no base. (`useDraft`,
+  `draftNotices`)
+- **D184. The editor, first fixes from its UX walk** (2026-12-18; `.planning/ongoing/
+adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook's offer does (D150,
+  D151): no English „Verse 1“ labels a save would strip, one undo. No „Doplň název“ while a paste
+  is still offered for converting, which finds the title itself. /new with an unconfirmed email
+  offers to send the confirmation again (`VerifyEmailAlert`), not a dead end. The old songbook's
+  offer reads „Zápis jde sjednotit s ostatními písničkami: …?“ with „Sjednotit“; the chord-names
+  hint says what B means in each. Beside „Uložit“, an approved song says „Písnička je schválená:
+  změna se hned ukáže všem.“, a pending one „Po uložení dál počká na kontrolu editorem.“

@@ -40,8 +40,24 @@ describe('ChordProEditor', () => {
   it('offers to convert chords above the lyrics, and converts them', () => {
     const source = open('{title: Píseň}\nC     G\nla la la lo\n');
     fireEvent.click(screen.getByRole('button', { name: 'Převést' }));
-    expect(source.value).toBe('{title: Píseň}\n[C]la la [G]la lo\n');
+    // Tidied in the same step (D150): the notation line a save would write anyway.
+    expect(source.value).toBe(
+      '{title: Píseň}\n{+notes.system: german}\n[C]la la [G]la lo\n',
+    );
     expect(screen.queryByRole('button', { name: 'Převést' })).toBeNull();
+  });
+
+  it('converts a paste with section labels the songbook’s way, in one step (D150)', () => {
+    const source = open('{title: Píseň}\n[Verse 1]\nC     G\nla la la lo\n');
+    fireEvent.click(screen.getByRole('button', { name: 'Převést' }));
+    expect(source.value).not.toContain('Verse');
+    expect(screen.queryByText(/Při uložení se zápis uklidí/)).toBeNull();
+  });
+
+  it('asks for a title only once the paste isn’t on offer for converting', () => {
+    open('C     G\nla la la lo\n');
+    expect(screen.getByRole('button', { name: 'Převést' })).toBeTruthy();
+    expect(screen.queryByText(/Doplň název/)).toBeNull();
   });
 
   it('leaves the text alone when told to', () => {
@@ -74,23 +90,23 @@ describe('ChordProEditor', () => {
     const source = open('{t: Píseň}\n\n[Ami]la la\n\n{c:REF}\nlo [C]lo\n');
     expect(
       screen.getByText(
-        'Písnička je zapsaná po staru. Upravit: sloky, refrény a předehry jako sekce, Ami jako Am, úklid zápisu?',
+        'Zápis jde sjednotit s ostatními písničkami: sloky, refrény a předehry jako sekce, Ami jako Am, úklid zápisu?',
       ),
     ).toBeTruthy();
     // One notice at a time: the tidy waits.
     expect(screen.queryByRole('button', { name: 'Uklidit hned' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Upravit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sjednotit' }));
     expect(source.value).toBe(
       '{title: Píseň}\n{+notes.system: german}\n\n{start_of_verse}\n[Am]la la\n{end_of_verse}\n\n{start_of_chorus}\nlo [C]lo\n{end_of_chorus}\n',
     );
-    expect(screen.queryByRole('button', { name: 'Upravit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sjednotit' })).toBeNull();
   });
 
   it('keeps the old way when told to, and offers the tidy instead', () => {
     const source = open('{t: Píseň}\n\nla la\n');
     fireEvent.click(screen.getByRole('button', { name: 'Nechat' }));
     expect(source.value).toBe('{t: Píseň}\n\nla la\n');
-    expect(screen.queryByRole('button', { name: 'Upravit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sjednotit' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Uklidit hned' })).toBeTruthy();
   });
 

@@ -13,7 +13,8 @@ test('a contributor pastes chords above lyrics, converts them, and an editor app
   await source.fill([title, 'Kapela Mech', '', 'C     G', 'la la la lo'].join('\n'));
   await author.getByRole('button', { name: 'Convert' }).click();
   await expect(source).toHaveValue(
-    `{title: ${title}}\n{artist: Kapela Mech}\n\n[C]la la [G]la lo\n`,
+    // Converted and tidied in one step (D184): the notation line a save writes anyway.
+    `{title: ${title}}\n{artist: Kapela Mech}\n{+notes.system: german}\n\n[C]la la [G]la lo\n`,
   );
   await author.getByRole('button', { name: 'Submit for review' }).click();
   await expect(author.getByRole('heading', { level: 1, name: title })).toBeVisible();
