@@ -30,6 +30,11 @@ const SONG = {
   updatedAt: '2026-11-27T10:00:00.000Z',
 } as unknown as SongRecord;
 
+/** On a phone, the song's details fold under the text (D187): unfolded to reach the fields. */
+function openDetails() {
+  fireEvent.click(screen.getByRole('button', { name: /Údaje o písničce/ }));
+}
+
 function open(initial: string, template?: string) {
   localStorage.setItem('zpevnak.locale', 'cs');
   renderApp(<Editor initial={initial} template={template} />);
@@ -188,6 +193,7 @@ describe('ChordProEditor', () => {
 describe('ChordProEditor: tags (D118)', () => {
   it('writes the artist typed into its field into the text, as typed (D152)', () => {
     const source = open('{title: Píseň}\n{key: D}\n\nla la');
+    openDetails();
     const artist = screen.getByRole('combobox', { name: 'Interpret' });
     act(() => artist.focus());
     fireEvent.change(artist, { target: { value: 'Janek ' } });
@@ -205,6 +211,7 @@ describe('ChordProEditor: tags (D118)', () => {
       putSong({ ...SONG, id: 2, artist: 'Janek Ledecký' });
     });
     const source = open('{title: Píseň}\n{artist: }\n\nla la');
+    openDetails();
     const artist = screen.getByRole('combobox', { name: 'Interpret' });
     act(() => artist.focus());
     fireEvent.change(artist, { target: { value: 'Ledecký' } });
@@ -217,6 +224,7 @@ describe('ChordProEditor: tags (D118)', () => {
   it('says how the song’s B is read, and writes the choice into the text (D169)', () => {
     // E, B7, C#m: a B natural fits the key, so the first guess is English.
     const source = open('{title: Píseň}\n{key: E}\n\n[E]la [B7]la [C#m]la');
+    openDetails();
     expect(screen.getByRole('radio', { name: 'B a Bb (anglické)' })).toHaveProperty(
       'checked',
       true,
@@ -241,6 +249,7 @@ describe('ChordProEditor: tags (D118)', () => {
 
   it('writes a tag typed into the tags field into the text, after the header', () => {
     const source = open('{title: Píseň}\n{key: D}\n\nla la [D]la');
+    openDetails();
     const tags = screen.getByRole('combobox', { name: 'Štítky' });
     // Focused first, as by a person: Mantine ignores a change to an input without focus.
     act(() => tags.focus());
@@ -251,6 +260,7 @@ describe('ChordProEditor: tags (D118)', () => {
 
   it('shows the text’s tags in the field, and takes a removed one out of the text', () => {
     const source = open('{title: Píseň}\n{tag: Vánoční}\n{tag: Lidová}\nla la');
+    openDetails();
     expect(screen.getByText('Vánoční')).toBeTruthy();
     // The pill's × is hidden from the keyboard (Backspace removes a tag there); a tap uses it.
     const remove = screen
@@ -274,12 +284,41 @@ describe('ChordProEditor: the preview’s diagrams (D132)', () => {
   it('draws them on the instrument the song view draws them for', () => {
     // On guitar the song's own shape; a ukulele has no such shape (the song defines a guitar's).
     open(source);
+    openDetails();
     expect(caption()).not.toContain('bez diagramu');
     cleanup();
     const prefs = renderHook(() => usePrefs()).result;
     act(() => prefs.current.setInstrument('ukulele'));
     open(source);
+    openDetails();
     expect(caption()).toContain('bez diagramu');
     act(() => prefs.current.setInstrument('guitar'));
+  });
+});
+
+describe('ChordProEditor: the song’s details (D187)', () => {
+  it('writes the title and the key typed into their fields into the text', () => {
+    const source = open('{artist: Nerez}\n\n[Am]la la');
+    openDetails();
+    const title = screen.getByRole('textbox', { name: /Název/ });
+    act(() => title.focus());
+    fireEvent.change(title, { target: { value: 'Kočky' } });
+    const key = screen.getByRole('textbox', { name: 'Tónina' });
+    act(() => key.focus());
+    fireEvent.change(key, { target: { value: 'Am' } });
+    expect(source.value).toBe('{title: Kočky}\n{artist: Nerez}\n{key: Am}\n\n[Am]la la');
+  });
+
+  it('says what is set while folded, and takes a save without a title to the Název field', () => {
+    open('{title: Kočky}\n{key: Am}\n\nla');
+    expect(
+      screen.getByRole('button', { name: /Údaje o písničce/ }).textContent,
+    ).toContain('Kočky · Am');
+    cleanup();
+    open('la la\n');
+    act(() => {
+      handle.current?.checkTitle();
+    });
+    expect(screen.getByRole('textbox', { name: /Název/ })).toBeTruthy();
   });
 });

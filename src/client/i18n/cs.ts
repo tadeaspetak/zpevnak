@@ -393,7 +393,7 @@ export const cs = {
   'editor.toFix_many': '{count}\u00a0věci k opravě',
   'editor.toFix_other': '{count}\u00a0věcí k opravě',
   'editor.line': 'Řádek {line}',
-  'editor.noTitle': 'Doplň název: {title: …}',
+  'editor.noTitle': 'Doplň název písničky',
   'editor.submit': 'Odeslat ke kontrole',
   'editor.liveAtOnce': 'Písnička je schválená: změna se hned ukáže všem.',
   'editor.staysPending': 'Po uložení dál počká na kontrolu editorem.',
@@ -448,6 +448,8 @@ export const cs = {
   'editor.cheat.chorus.what': 'Refrén. Sloka stejně: start_of_verse, end_of_verse',
   'editor.cheat.repeat.code': '{chorus}',
   'editor.cheat.repeat.what': 'Zopakuje poslední refrén',
+  'editor.cheat.fields':
+    'Políčka nad textem píšou rovnou do textu: {title: …}, {artist: …}, {key: …}, {tag: …}. Značení akordů jako {+notes.system: german} (H a B, české, B je o půltón níž než H) nebo common (B a Bb, anglické).',
   'editor.cheat.paste':
     'Akordy nad textem, třeba z jiného webu, stačí vložit: nabídne se převod.',
   'editor.addMissing': 'Přidat „{title}“ jako novou písničku',
@@ -456,15 +458,16 @@ export const cs = {
   'qr.label': 'QR kód: {name}',
   'qr.print': 'Vytisknout',
   'editor.artist': 'Interpret',
-  'editor.artistHint':
-    'V textu písničky jako {artist: …}. Napoví, jak ho píšou ostatní písničky.',
+  'editor.title': 'Název',
+  'editor.titlePlaceholder': 'Třeba Kočky',
+  'editor.key': 'Tónina',
+  'editor.keyPlaceholder': 'Třeba Am',
+  'editor.details': 'Údaje o písničce',
+  'editor.detailsEmpty': 'Název, interpret, tónina, štítky, značení akordů',
   'editor.artistPlaceholder': 'Třeba Nerez',
   'editor.tags': 'Štítky',
-  'editor.tagsHint': 'V textu písničky jako {tag: Vánoční}. Potvrď Enterem nebo čárkou.',
-  'editor.tagsPlaceholder': 'Třeba Vánoční',
+  'editor.tagsPlaceholder': 'Třeba Vánoční, potvrď Enterem',
   'editor.notation': 'Značení akordů',
-  'editor.notationHint':
-    'V textu písničky jako {+notes.system: german}. Rozhoduje, co v textu znamená B: v českém značení B (o půltón níž než H), v anglickém H.',
   'editor.notationGerman': 'H a B (české)',
   'editor.notationCommon': 'B a Bb (anglické)',
   'editor.template':

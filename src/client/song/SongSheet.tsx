@@ -375,6 +375,7 @@ export function SongSheet({
   });
 
   const line = byline(song.artist, song.meta.tags);
+  const diagrams = showChords && showDiagrams ? diagramsOf(song, instrument) : [];
   return (
     <SpellChord.Provider value={spell}>
       <article className={classes.sheet} style={style} lang="und">
@@ -393,9 +394,10 @@ export function SongSheet({
           {meta.length > 0 && <p className={classes.meta}>{meta.join(' · ')}</p>}
           {topNotes}
         </header>
-        {showChords && showDiagrams && (
-          <div className={classes.diagrams} aria-label={t('song.diagrams')}>
-            {diagramsOf(song, instrument).map(({ chord, shape }) =>
+        {showChords && showDiagrams && diagrams.length > 0 && (
+          // A named group: a bare div may not carry a name (an empty song's was flagged).
+          <div className={classes.diagrams} role="group" aria-label={t('song.diagrams')}>
+            {diagrams.map(({ chord, shape }) =>
               shape ? (
                 <ChordDiagram
                   key={chord}

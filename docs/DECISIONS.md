@@ -1021,7 +1021,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   which the page scrolls to itself. A song still starts at its title when the next one opens
   (`SongPage`).
 - **D183. A draft is saved against the version it was started from** (found by the UX walk of
-  2026-12-18, where an editor's fix was lost; `.planning/ongoing/adding-a-song.md`; refines D95
+  2026-12-18, where an editor's fix was lost; `.planning/done/adding-a-song.md`; refines D95
   and D106). A draft on the device keeps the song's `updatedAt` from when it was started, and its
   save sends that as `seenAt`, so a draft from before someone else's save is refused like any
   stale save instead of quietly writing over it. Opened on a song that has changed since, the
@@ -1031,8 +1031,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   changes. A draft thrown away („Zahodit“, or taking the current version) has „Beru zpátky“ in
   the toast (D87). Drafts kept before this are read as plain text with no base. (`useDraft`,
   `draftNotices`)
-- **D184. The editor, first fixes from its UX walk** (2026-12-18; `.planning/ongoing/
-adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook's offer does (D150,
+- **D184. The editor, first fixes from its UX walk** (2026-12-18; `.planning/done/adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook's offer does (D150,
   D151): no English „Verse 1“ labels a save would strip, one undo. No „Doplň název“ while a paste
   is still offered for converting, which finds the title itself. /new with an unconfirmed email
   offers to send the confirmation again (`VerifyEmailAlert`), not a dead end. The old songbook's
@@ -1040,7 +1039,7 @@ adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook
   hint says what B means in each. Beside „Uložit“, an approved song says „Písnička je schválená:
   změna se hned ukáže všem.“, a pending one „Po uložení dál počká na kontrolu editorem.“
 - **D185. The editor's next step is in the bar at the bottom** (the owner's call, 2026-12-18,
-  from the UX walk; `.planning/ongoing/adding-a-song.md`; refines D94, D98, D150, D151). After a
+  from the UX walk; `.planning/done/adding-a-song.md`; refines D94, D98, D150, D151). After a
   paste the page scrolls down to the text, so what the editor offers or warns about sits in the
   sticky bar with the page's buttons, one thing at a time, most pressing first: a draft from
   before someone else's save (D183), „Převést“, the old songbook's way, what's left to fix (a
@@ -1050,9 +1049,20 @@ adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook
   compete with the undo toasts (D147). A paste still offered for converting dims the preview,
   which says the song will show there once converted. The page's main button is `md`.
 - **D186. A new song starts empty** (the owner's call, 2026-12-18, from the UX walk;
-  `.planning/ongoing/adding-a-song.md`; replaces D98's template). /new opens on an empty box,
+  `.planning/done/adding-a-song.md`; replaces D98's template). /new opens on an empty box,
   the example („{title: }, {artist: }, {key: }, a verse and a chorus“) only its faint
   placeholder: nothing to clear before a paste, and a paste can't land inside the example. From a
   search that found nothing it starts with the title line alone. The bar says „Vlož sem písničku
   s akordy, třeba z jiného webu, a převedeme ji. Nebo ji napiš podle vzoru.“ until something is
   written; a song not yet written into isn't warned about.
+- **D187. The song's details, one row or folded under the text** (the owner's call, 2026-12-18,
+  from the UX walk; `.planning/done/adding-a-song.md`; refines D152, D118, D169). The editor has a
+  field for each line of the song's head: Název (required, marked), Interpret, Tónina, Štítky and
+  Značení akordů, each writing its line in the text (`setHeaderLine` for the title and key, as
+  `setArtist` for the artist): the text stays the only truth. Side by side they are one row
+  above the text (two rows where one won't fit); on a phone the text comes first and the details
+  fold under it, one line saying what's set („Lesní pěšina · Kapela Mech · Am“). The „V textu
+  písničky jako…“ notes under each field are gone: one line in „Jak na ChordPro“ says the fields
+  write the text, with what B means in each notation. A save without a title unfolds the details
+  and puts the caret in Název; „Doplň název písničky“ in the bar leads there too. The preview and
+  the chord diagrams are named regions, as the accessibility check asks.

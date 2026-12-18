@@ -176,7 +176,7 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
   `src/client/theme.ts` (`ActionIcon` subtle grey, `Badge` neutral, `Alert` grey, a `Modal`
   header tinted and ruled; the warm paper, `PAPER` and warmed greys, and Literata for headings
   and names, `var(--font-serif)`, D171); what a theme can't do gets one component, not a copy per page:
-  `IconButton` (an icon with its tooltip and name; `labelled`: the name beside it from 768 px up, D168), `ConfirmModal`, `showUndoToast`, `InstallButton` (D141), `HintCard` (home's one card at a time, D167), `PickCard` (the icon's pick faint behind a card or, `bare`, the page: home's card and „O Zpěvňáku“ only, D173, D176), `SongLabel`, `PageLoader`, `QrCode` (D155), `PlaylistVisibilityField` (D156),
+  `IconButton` (an icon with its tooltip and name; `labelled`: the name beside it from 768 px up, D168), `ConfirmModal`, `showUndoToast`, `InstallButton` (D141), `HintCard` (home's one card at a time, D167), `PickCard` (the icon's pick faint behind a card or, `bare`, the page: home's card and „O Zpěvňáku“ only, D173, D176), `SongLabel`, `PageLoader`, `QrCode` (D155), `PlaylistVisibilityField` (D156), `ChordProEditor` (its details as fields writing the head's lines, its next step in the sticky bar, D185, D187),
   `SettingsButton` (every setting, and "Načíst novinky", on every page). Breakpoints are the theme's: `useWide`,
   `usePhone` in code, `$mantine-breakpoint-*` in CSS.
 - **The song is played with gestures, not menus:** a tap hides the bars (D93, D109), a swipe

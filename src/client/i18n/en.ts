@@ -398,7 +398,7 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.toFix_many': '{count}\u00a0things to fix',
   'editor.toFix_other': '{count}\u00a0things to fix',
   'editor.line': 'Line {line}',
-  'editor.noTitle': 'Add a title: {title: …}',
+  'editor.noTitle': 'Add the song’s title',
   'editor.submit': 'Submit for review',
   'editor.liveAtOnce': 'This song is approved: the change shows to everyone at once.',
   'editor.staysPending': 'Once saved, it still waits for an editor’s check.',
@@ -454,6 +454,8 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.cheat.chorus.what': 'The chorus. Verses alike: start_of_verse, end_of_verse',
   'editor.cheat.repeat.code': '{chorus}',
   'editor.cheat.repeat.what': 'Repeats the last chorus',
+  'editor.cheat.fields':
+    'The fields above write straight into the text: {title: …}, {artist: …}, {key: …}, {tag: …}. Chord names as {+notes.system: german} (H and B, Czech, B a semitone below H) or common (B and Bb, English).',
   'editor.cheat.paste':
     'Chords above the lyrics, say from another site? Just paste them: you’ll be offered a conversion.',
   'editor.addMissing': 'Add “{title}” as a new song',
@@ -462,16 +464,16 @@ export const en: Record<keyof typeof cs, string> = {
   'qr.label': 'QR code: {name}',
   'qr.print': 'Print',
   'editor.artist': 'Artist',
-  'editor.artistHint':
-    'In the song’s text as {artist: …}. Suggests how other songs write it.',
+  'editor.title': 'Title',
+  'editor.titlePlaceholder': 'Cats, say',
+  'editor.key': 'Key',
+  'editor.keyPlaceholder': 'Am, say',
+  'editor.details': 'About the song',
+  'editor.detailsEmpty': 'Title, artist, key, tags, chord names',
   'editor.artistPlaceholder': 'For example Nerez',
   'editor.tags': 'Tags',
-  'editor.tagsHint':
-    'In the song’s text as {tag: Christmas}. Confirm with Enter or a comma.',
-  'editor.tagsPlaceholder': 'Christmas, say',
+  'editor.tagsPlaceholder': 'Christmas, say; confirm with Enter',
   'editor.notation': 'Chord names',
-  'editor.notationHint':
-    'In the song’s text as {+notes.system: common}. Decides what a B in the text means: B♭ in Czech notation, B natural in English.',
   'editor.notationGerman': 'H and B (Czech)',
   'editor.notationCommon': 'B and Bb (English)',
   'editor.template':

@@ -1,8 +1,8 @@
 # Adding and editing a song: safe, clear, one step at a time
 
-**State:** ongoing. Agreed with Tadeáš on 2026-12-18 ("1, 1, 1") after the UX walk of the same
-day (`.ux-walk/report-editor-2026-12-18.html`, handover beside it). Phases 1–3 built (D183–D186);
-phase 1 is live.
+**State:** done. Agreed with Tadeáš on 2026-12-18 ("1, 1, 1") after the UX walk of the same
+day (`.ux-walk/report-editor-2026-12-18.html`, handover beside it). All four phases built (D183–D187);
+phase 1 went live first.
 
 ## Why
 
@@ -57,8 +57,13 @@ mixed the song into it.
 
 3. **Starting empty** (built, D186) (C1): the empty box with the example as placeholder; a paste
    fills it.
-4. **The details, reordered** (F4/B1): Název and Tónina fields, one row at 1280, folded under the
-   text on a phone, the notes behind „?“.
+4. **The details, reordered** (built, D187) (F4/B1): Název and Tónina fields, one row at 1280,
+   folded under the text on a phone, the notes behind „?“.
+
+   **As built:** the notes went into „Jak na ChordPro“ rather than behind a „?“ per field: one
+   place, already where people look for how the text works. The phone's fold opens without an
+   animation. Between 768 and 1200 px the row becomes two. Adding `{title: }` on a save without a
+   title (from phase 1) became focusing the Název field.
 
 ## Tests that matter most
 
@@ -69,4 +74,4 @@ mixed the song into it.
 
 ## Open questions
 
-- None yet.
+- None.

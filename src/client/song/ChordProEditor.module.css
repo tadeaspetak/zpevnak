@@ -159,3 +159,62 @@
   background: var(--mantine-color-body);
   border-top: 1px solid var(--mantine-color-default-border);
 }
+
+/* The song's details (D187): stacked on a phone, under the text; side by side in one row on a
+   wide screen (two where a row won't fit), above it. */
+.details {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+}
+
+@media (min-width: $mantine-breakpoint-md) {
+  .details {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+    align-items: start;
+  }
+
+  .wideField {
+    grid-column: span 2;
+  }
+
+  .notationField {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 75em) {
+  .details {
+    grid-template-columns: 2fr 2fr 6rem 2fr auto;
+  }
+
+  .wideField,
+  .notationField {
+    grid-column: auto;
+  }
+}
+
+/* On a phone: the details under the text, folded to one line that says what's set. */
+.fold {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--card-bg);
+}
+
+.foldToggle {
+  display: block;
+  width: 100%;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+
+  & > div > div {
+    min-width: 0;
+  }
+
+  & svg[data-open] {
+    transform: rotate(180deg);
+  }
+}
+
+.foldBody {
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}

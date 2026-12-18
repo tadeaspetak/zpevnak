@@ -8,6 +8,7 @@ import {
   Stack,
   TagsInput,
   Text,
+  TextInput,
   Textarea,
   UnstyledButton,
 } from '@mantine/core';
@@ -37,6 +38,7 @@ import { parseSong } from '#shared/chordpro/parse.ts';
 import { setTags, spellAsKnown, tagKey, tagsIn } from '#shared/chordpro/tags.ts';
 import { arrangeSong } from '#shared/chordpro/arrange.ts';
 import { artistIn, setArtist } from '#shared/chordpro/artist.ts';
+import { headerLineIn, setHeaderLine } from '#shared/chordpro/headerLine.ts';
 import type { NoteSystem } from '#shared/chordpro/chord.ts';
 import { setNotation } from '#shared/chordpro/notation.ts';
 import { tidySource } from '#shared/chordpro/tidy.ts';
@@ -81,7 +83,6 @@ type Props = {
 };
 
 const CHEAT_SHEET = ['header', 'chord', 'chorus', 'repeat'] as const;
-const TITLE_LINE = /^\s*\{(?:title|t)\s*:/;
 
 /**
  * ChordPro source beside its live preview: side by side on a wide screen, one at a time on
@@ -111,6 +112,12 @@ export function ChordProEditor({
   const artist = useMemo(() => artistIn(value), [value]);
   // What's typed, while it is: the text keeps no space at a name's end, the field must.
   const [typedArtist, setTypedArtist] = useState<string | null>(null);
+  // The title and key fields (D187), the same way: what's typed while it is, else the text's.
+  const [typedTitle, setTypedTitle] = useState<string | null>(null);
+  const [typedKey, setTypedKey] = useState<string | null>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
+  // On a phone the song's details fold under the text (D187): the text comes first.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   // From the text as typed, not the deferred copy: the input must show a tag the moment it's
   // added.
   const tags = useMemo(() => tagsIn(value), [value]);
@@ -200,6 +207,12 @@ export function ChordProEditor({
     }
   };
 
+  /** The Název field, unfolded on a phone: where a missing title is written (D187). */
+  const focusTitle = () => {
+    setDetailsOpen(true);
+    requestAnimationFrame(() => titleInput.current?.focus());
+  };
+
   useImperativeHandle(ref, () => ({
     goToLine,
     checkTitle: () => {
@@ -207,7 +220,7 @@ export function ChordProEditor({
         return true;
       }
       setTitleAsked(true);
-      goToLine(value.split('\n').findIndex((l) => TITLE_LINE.test(l)) + 1 || 1);
+      focusTitle();
       return false;
     },
   }));
@@ -287,6 +300,8 @@ export function ChordProEditor({
     <div
       ref={previewPane}
       className={wide ? classes.previewPane : classes.preview}
+      // A named region: a bare div may not carry a name.
+      role="region"
       aria-label={t('editor.preview')}
       // Its own scrolling pane, side by side: reachable from the keyboard to scroll it.
       tabIndex={wide ? 0 : undefined}
@@ -385,7 +400,11 @@ export function ChordProEditor({
             <ul className={classes.warnings}>
               {missingTitle && (
                 <li>
-                  <Text size="sm">{t('editor.noTitle')}</Text>
+                  <UnstyledButton onClick={focusTitle} className={classes.warning}>
+                    <Text size="sm" span>
+                      {t('editor.noTitle')}
+                    </Text>
+                  </UnstyledButton>
                 </li>
               )}
               {song.warnings.map((w, i) => (
@@ -440,6 +459,67 @@ export function ChordProEditor({
     }
   })();
 
+  const titleText = headerLineIn(value, 'title');
+  const keyText = headerLineIn(value, 'key');
+  const details = (
+    <div className={classes.details}>
+      <TextInput
+        ref={titleInput}
+        label={t('editor.title')}
+        withAsterisk
+        placeholder={t('editor.titlePlaceholder')}
+        value={typedTitle ?? titleText}
+        onChange={(e) => {
+          setTypedTitle(e.currentTarget.value);
+          onChange(setHeaderLine(value, 'title', e.currentTarget.value));
+        }}
+        onBlur={() => setTypedTitle(null)}
+        className={classes.wideField}
+      />
+      <Autocomplete
+        label={t('editor.artist')}
+        placeholder={t('editor.artistPlaceholder')}
+        value={typedArtist ?? artist}
+        onChange={changeArtist}
+        onBlur={spellArtistAsKnown}
+        data={knownArtists.map((a) => a.name).filter((name) => name !== artist)}
+        className={classes.wideField}
+      />
+      <TextInput
+        label={t('editor.key')}
+        placeholder={t('editor.keyPlaceholder')}
+        value={typedKey ?? keyText}
+        onChange={(e) => {
+          setTypedKey(e.currentTarget.value);
+          onChange(setHeaderLine(value, 'key', e.currentTarget.value));
+        }}
+        onBlur={() => setTypedKey(null)}
+      />
+      <TagsInput
+        label={t('editor.tags')}
+        placeholder={tags.length === 0 ? t('editor.tagsPlaceholder') : undefined}
+        value={tags}
+        onChange={changeTags}
+        data={knownTags
+          .map((tag) => tag.name)
+          .filter((name) => !tags.some((x) => tagKey(x) === tagKey(name)))}
+        clearable={false}
+        className={classes.wideField}
+      />
+      <Radio.Group
+        label={t('editor.notation')}
+        value={notation}
+        onChange={(next) => onChange(setNotation(value, next as NoteSystem))}
+        className={classes.notationField}
+      >
+        <Group gap="md" mt={8} wrap="nowrap">
+          <Radio value="german" label={t('editor.notationGerman')} />
+          <Radio value="common" label={t('editor.notationCommon')} />
+        </Group>
+      </Radio.Group>
+    </div>
+  );
+
   return (
     <Stack gap="sm">
       <div>
@@ -467,39 +547,14 @@ export function ChordProEditor({
           <Text size="sm" c="dimmed">
             {t('editor.cheat.paste')}
           </Text>
+          <Text size="sm" c="dimmed" mt={4}>
+            {t('editor.cheat.fields')}
+          </Text>
         </Collapse>
       </div>
-      <Autocomplete
-        label={t('editor.artist')}
-        description={t('editor.artistHint')}
-        placeholder={t('editor.artistPlaceholder')}
-        value={typedArtist ?? artist}
-        onChange={changeArtist}
-        onBlur={spellArtistAsKnown}
-        data={knownArtists.map((a) => a.name).filter((name) => name !== artist)}
-      />
-      <TagsInput
-        label={t('editor.tags')}
-        description={t('editor.tagsHint')}
-        placeholder={tags.length === 0 ? t('editor.tagsPlaceholder') : undefined}
-        value={tags}
-        onChange={changeTags}
-        data={knownTags
-          .map((tag) => tag.name)
-          .filter((name) => !tags.some((x) => tagKey(x) === tagKey(name)))}
-        clearable={false}
-      />
-      <Radio.Group
-        label={t('editor.notation')}
-        description={t('editor.notationHint')}
-        value={notation}
-        onChange={(next) => onChange(setNotation(value, next as NoteSystem))}
-      >
-        <Group gap="lg" mt={6}>
-          <Radio value="german" label={t('editor.notationGerman')} />
-          <Radio value="common" label={t('editor.notationCommon')} />
-        </Group>
-      </Radio.Group>
+      {/* Side by side, the details in a row above the text; on a phone the text first and the
+          details folded under it, their summary saying what's set (D187). */}
+      {wide && details}
       {wide ? (
         <div className={classes.split}>
           {source}
@@ -517,6 +572,27 @@ export function ChordProEditor({
             ]}
           />
           {view === 'source' ? source : preview}
+          <div className={classes.fold}>
+            <UnstyledButton
+              onClick={() => setDetailsOpen((open) => !open)}
+              aria-expanded={detailsOpen}
+              className={classes.foldToggle}
+            >
+              <Group gap="xs" wrap="nowrap" justify="space-between">
+                <div>
+                  <Text size="sm" fw={600}>
+                    {t('editor.details')}
+                  </Text>
+                  <Text size="sm" c="dimmed" truncate>
+                    {[titleText, artist, keyText].filter(Boolean).join(' · ') ||
+                      t('editor.detailsEmpty')}
+                  </Text>
+                </div>
+                <IconChevronDown size={18} data-open={detailsOpen || undefined} />
+              </Group>
+            </UnstyledButton>
+            {detailsOpen && <div className={classes.foldBody}>{details}</div>}
+          </div>
         </>
       )}
       {/* The bar stays on screen, so a long song never hides the buttons. */}

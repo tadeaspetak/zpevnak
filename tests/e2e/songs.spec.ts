@@ -38,6 +38,8 @@ test('an editor tags a song, and a player finds it among the tag’s songs (D118
   await editor
     .getByRole('textbox', { name: 'ChordPro' })
     .fill(`{title: ${title}}\n\nla la [D]la`);
+  // On a phone the song's details fold under the text (D187).
+  await editor.getByRole('button', { name: /About the song/ }).click();
   const tags = editor.getByRole('combobox', { name: 'Tags' });
   await tags.fill(tag);
   await tags.press('Enter');
