@@ -990,3 +990,14 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   „O Zpěvňáku“ page, which read as the wrong answer. It says „Více o Zpěvňáku“ and still lands on
   the part about approval; home's card and the login and sign-up pages say the same (it was
   „Víc o Zpěvňáku“ there). (`about.more`)
+- **D179. A search waits for the typing to pause, and says when the songs are still coming**
+  (the owner's call, 2026-12-18: typing had started to feel sluggish). Every search box (home's,
+  the overlay from every page's search icon, adding songs to a playlist) shows each key at once
+  and searches 150 ms after the last one (`useSettledQuery`), so a fast typist's keys don't each
+  search, redraw the list and, on home, rewrite the address. Emptying a box doesn't wait, and
+  Enter pressed before the results catch up opens (or, in the picker, adds) the first result for
+  what's typed, not the last list. No spinner for the search itself: it runs on the device and
+  answers in milliseconds, so one would only flicker. The one real wait is a first visit, before
+  the songs have arrived: then a search that finds nothing says „Stahuju písničky…“ with a
+  spinner, in the box and in place of „Nic jsme nenašli“ (`useCatalogArriving`, home's own
+  rule for its loading state).

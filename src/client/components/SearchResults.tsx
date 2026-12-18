@@ -1,12 +1,14 @@
-import { Anchor, Stack, Text, Title } from '@mantine/core';
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { Anchor, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useCatalog } from '../data/catalog.ts';
 import { searchPlaylists, searchTags, useSongSearch } from '../data/search.ts';
 import type { PlaylistRecord } from '../data/store.ts';
 import type { SearchHit } from '../data/search.ts';
 import { useTags, type Tag } from '../data/tags.ts';
+import { useCatalogArriving } from '../hooks/useCatalogArriving.ts';
 import { useMe } from '../hooks/useMe.ts';
+import { useSettledQuery } from '../hooks/useSettledQuery.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { url } from '#shared/urls.ts';
 import { PlaylistRow } from './PlaylistRow.tsx';
@@ -22,16 +24,19 @@ type Item =
   | { kind: 'song'; hit: SearchHit; to: string };
 
 /**
- * Songs and playlists matching a query, with keyboard selection (↑ ↓ Enter). Used by the
- * overview's search and by the search overlay, so both find the same things the same way.
+ * Songs and playlists matching what's typed, once the typing pauses (D179), with keyboard
+ * selection (↑ ↓ Enter). Used by the overview's search and by the search overlay, so both find
+ * the same things the same way. `query` is what the results are for.
  */
-export function useSearchResults(query: string) {
+export function useSearchResults(typed: string) {
   const { songs, playlists } = useCatalog();
   const searchSongs = useSongSearch(songs);
   const tags = useTags();
   const navigate = useNavigate();
-  const items = useMemo<Item[]>(
-    () => [
+  const query = useSettledQuery(typed);
+  const arriving = useCatalogArriving();
+  const itemsFor = useCallback(
+    (query: string): Item[] => [
       ...searchPlaylists(playlists.values(), query)
         .slice(0, MAX_PLAYLISTS)
         .map((playlist) => ({
@@ -48,8 +53,9 @@ export function useSearchResults(query: string) {
         to: url.song(hit.song),
       })),
     ],
-    [playlists, tags, searchSongs, query],
+    [playlists, tags, searchSongs],
   );
+  const items = useMemo(() => itemsFor(query), [itemsFor, query]);
   const [selected, setSelected] = useState(0);
   const [lastQuery, setLastQuery] = useState(query);
   if (query !== lastQuery) {
@@ -64,13 +70,17 @@ export function useSearchResults(query: string) {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelected((i) => Math.max(i - 1, 0));
-    } else if (e.key === 'Enter' && items[selected]) {
-      e.preventDefault();
-      navigate(items[selected].to, { state: songLinkState(window.location) });
+    } else if (e.key === 'Enter') {
+      // Typed and entered before the results caught up: the first result for what's typed.
+      const target = typed === query ? items[selected] : itemsFor(typed)[0];
+      if (target) {
+        e.preventDefault();
+        navigate(target.to, { state: songLinkState(window.location) });
+      }
     }
   };
 
-  return { items, selected, onKeyDown };
+  return { query, items, selected, onKeyDown, arriving };
 }
 
 type Props = {
@@ -156,6 +166,16 @@ export function NothingFound({
 }) {
   const { t } = useI18n();
   const { me } = useMe();
+  const arriving = useCatalogArriving();
+  // Nothing found yet because the songs haven't arrived: say so, not that there's none (D179).
+  if (arriving) {
+    return (
+      <Group justify="center" py="xl" gap="sm" role="status">
+        <Loader size="sm" />
+        <Text c="dimmed">{t('home.loadingCatalog')}</Text>
+      </Group>
+    );
+  }
   return (
     <Stack align="center" gap="xs" py="xl">
       <Text c="dimmed" ta="center">

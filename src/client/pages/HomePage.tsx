@@ -23,7 +23,7 @@ import {
   IconWifiOff,
   IconX,
 } from '@tabler/icons-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Footer } from '../components/Footer.tsx';
 import { PlaylistPill } from '../components/PlaylistPill.tsx';
@@ -61,16 +61,25 @@ export function HomePage() {
   const { t, tn, compare } = useI18n();
   const { me, isEditor } = useMe();
   const online = useOnline();
-  const { songs, playlists, notes, loaded, synced } = useCatalog();
+  const { songs, playlists, notes } = useCatalog();
   const { recentPlaylists, recentSongs, session } = usePlayer();
   const tags = useTags();
   const inputRef = useRef<HTMLInputElement>(null);
 
   // The query lives in the address, so coming back from a song finds the same results.
   const [params, setParams] = useSearchParams();
-  const query = params.get('q') ?? '';
-  const setQuery = (q: string) => setParams(q ? { q } : {}, { replace: true });
-  const { items, selected, onKeyDown } = useSearchResults(query);
+  // What's typed shows at once; the address and the results follow once typing pauses (D179).
+  const [typed, setTyped] = useState(() => params.get('q') ?? '');
+  const { query, items, selected, onKeyDown, arriving } = useSearchResults(typed);
+  // Written only when the results change, so coming back finds them; nothing else here
+  // writes `q`.
+  const written = useRef(query);
+  useEffect(() => {
+    if (written.current !== query) {
+      written.current = query;
+      setParams(query ? { q: query } : {}, { replace: true });
+    }
+  }, [query, setParams]);
 
   useKeys(useMemo(() => ({ '/': () => inputRef.current?.focus() }), []));
 
@@ -194,10 +203,12 @@ export function HomePage() {
             placeholder={t('home.searchPlaceholder')}
             leftSection={<IconSearch size={20} />}
             rightSection={
-              query ? (
+              arriving && typed.trim() ? (
+                <Loader size="xs" />
+              ) : typed ? (
                 <ActionIcon
                   onClick={() => {
-                    setQuery('');
+                    setTyped('');
                     inputRef.current?.focus();
                   }}
                   aria-label={t('common.close')}
@@ -206,11 +217,11 @@ export function HomePage() {
                 </ActionIcon>
               ) : null
             }
-            value={query}
-            onChange={(e) => setQuery(e.currentTarget.value)}
+            value={typed}
+            onChange={(e) => setTyped(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
-                setQuery('');
+                setTyped('');
               } else {
                 onKeyDown(e);
               }
@@ -230,7 +241,7 @@ export function HomePage() {
             items={items}
             selected={focusOnOpen ? selected : null}
           />
-        ) : !loaded || (!synced && songs.size === 0 && online) ? (
+        ) : arriving ? (
           <Group justify="center" py="xl" gap="sm">
             <Loader size="sm" />
             <Text c="dimmed">{t('home.loadingCatalog')}</Text>

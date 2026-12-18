@@ -188,6 +188,9 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
 - **The back arrow goes one level up** to a fixed parent, and says where ("Back to Vršek
   2026"); history is the browser's back (D60). **Search is
   the last icon at top right on every page**, song view included, so it is always in one place.
+- **A search box searches once typing pauses** (`useSettledQuery`, 150 ms, D179): the box shows
+  every key, Enter doesn't wait. While the songs are still arriving (`useCatalogArriving`), finding
+  nothing says it is loading, not „Nic jsme nenašli“.
 - **Undo, not a question, for small frequent changes (D87, D139):** taking a song out of a
   playlist, a listmate out, deleting a note happen at once, "Beru zpátky" in the toast
   (`showUndoToast`; `onKept` sends a delete only when the toast goes, so nothing has to be

@@ -1,8 +1,10 @@
-import { Group, Modal, Stack, TextInput } from '@mantine/core';
+import { Group, Loader, Modal, Stack, TextInput } from '@mantine/core';
 import { IconCheck, IconPlus } from '@tabler/icons-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useCatalog } from '../data/catalog.ts';
 import { useSongSearch } from '../data/search.ts';
+import { useCatalogArriving } from '../hooks/useCatalogArriving.ts';
+import { useSettledQuery } from '../hooks/useSettledQuery.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { NothingFound } from './SearchResults.tsx';
 import { PrivateSongReach } from './PrivateSongReach.tsx';
@@ -42,11 +44,19 @@ export function SongPicker({
   const { t } = useI18n();
   const { songs } = useCatalog();
   const search = useSongSearch(songs);
-  const [query, setQuery] = useState('');
+  // What's typed shows at once; the list follows once typing pauses (D179).
+  const [typed, setTyped] = useState('');
+  const query = useSettledQuery(typed);
+  const arriving = useCatalogArriving();
   const [highlight, setHighlight] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const hits = useMemo(() => search(query).slice(0, MAX_RESULTS), [search, query]);
+  const [lastQuery, setLastQuery] = useState(query);
+  if (query !== lastQuery) {
+    setLastQuery(query);
+    setHighlight(0);
+  }
   const inPlaylist = useMemo(() => new Set(songIds), [songIds]);
   const current = hits[Math.min(highlight, hits.length - 1)];
 
@@ -70,9 +80,13 @@ export function SongPicker({
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       move(-1);
-    } else if ((e.key === 'Enter' || (spaceToggles && e.key === ' ')) && current) {
-      e.preventDefault();
-      toggle(current.song.id);
+    } else if (e.key === 'Enter' || (spaceToggles && e.key === ' ')) {
+      // Typed and entered before the list caught up: the first song for what's typed.
+      const target = typed === query ? current : search(typed)[0];
+      if (target) {
+        e.preventDefault();
+        toggle(target.song.id);
+      }
     }
   };
 
@@ -80,7 +94,7 @@ export function SongPicker({
     <Modal
       opened={opened}
       onClose={onClose}
-      onExitTransitionEnd={() => setQuery('')}
+      onExitTransitionEnd={() => setTyped('')}
       title={t('playlists.addSongs')}
       size="lg"
     >
@@ -97,11 +111,9 @@ export function SongPicker({
           }
           aria-label={t('playlists.addSongs')}
           placeholder={t('playlists.pickerPlaceholder')}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.currentTarget.value);
-            setHighlight(0);
-          }}
+          rightSection={arriving && typed.trim() ? <Loader size="xs" /> : null}
+          value={typed}
+          onChange={(e) => setTyped(e.currentTarget.value)}
           onKeyDown={(e) => onKeyDown(e, false)}
           autoComplete="off"
           spellCheck={false}

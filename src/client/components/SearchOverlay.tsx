@@ -1,4 +1,4 @@
-import { CloseButton, Modal, TextInput } from '@mantine/core';
+import { CloseButton, Loader, Modal, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -18,7 +18,13 @@ export function SearchOverlay() {
   const phone = usePhone();
   const location = useLocation();
   const [query, setQuery] = useState('');
-  const { items, selected, onKeyDown } = useSearchResults(query);
+  const {
+    query: settled,
+    items,
+    selected,
+    onKeyDown,
+    arriving,
+  } = useSearchResults(query);
 
   // Picking a result navigates; the overlay closes behind it.
   useEffect(() => {
@@ -47,6 +53,7 @@ export function SearchOverlay() {
           aria-label={t('home.searchLabel')}
           placeholder={t('home.searchPlaceholder')}
           leftSection={<IconSearch size={20} />}
+          rightSection={arriving && query.trim() ? <Loader size="xs" /> : null}
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
           onKeyDown={onKeyDown}
@@ -57,9 +64,13 @@ export function SearchOverlay() {
         />
         <CloseButton size="lg" onClick={closeSearch} aria-label={t('common.close')} />
       </div>
-      {query.trim() && (
+      {settled.trim() && (
         <div className={classes.results}>
-          <SearchResults query={query} items={items} selected={phone ? null : selected} />
+          <SearchResults
+            query={settled}
+            items={items}
+            selected={phone ? null : selected}
+          />
         </div>
       )}
     </Modal>
