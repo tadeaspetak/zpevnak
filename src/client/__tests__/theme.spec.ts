@@ -1,6 +1,6 @@
 import { DEFAULT_THEME, type MantineTheme, mergeMantineTheme } from '@mantine/core';
 import { describe, expect, it } from 'vitest';
-import { DARK_DIMMED, PAPER, RED_TEXT, theme } from '../theme.ts';
+import { CHORUS_BG, DARK_DIMMED, PAPER, RED_TEXT, theme } from '../theme.ts';
 
 const full = mergeMantineTheme(DEFAULT_THEME, theme) as MantineTheme;
 const brand = full.colors.orange;
@@ -51,6 +51,18 @@ describe('red as text passes WCAG AA on the paper (D171)', () => {
   it('a rejected song’s badge, a delete, in light mode', () => {
     expect(contrast(RED_TEXT, PAPER.page)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(RED_TEXT, PAPER.card)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('the chorus’s tint keeps the song readable (D173)', () => {
+  it('chords, words and its label on it, in both schemes', () => {
+    const { gray, dark, orange } = full.colors;
+    expect(contrast(orange[7] as string, CHORUS_BG.light)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(gray[7] as string, CHORUS_BG.light)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(full.black, CHORUS_BG.light)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(orange[4] as string, CHORUS_BG.dark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(DARK_DIMMED, CHORUS_BG.dark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark[0] as string, CHORUS_BG.dark)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

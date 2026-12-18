@@ -938,7 +938,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   those with neither B nor H say german (it reads the same), and Prachovské skály, the one song
   whose B7 the guess reads as B♭7, was left to the owner.
 - **D171. A songbook's paper and type** (the owner's call on mockup A, 2026-12-18;
-  `.planning/ongoing/a-songbook-look.md`; keeps D61 and D103). The page is a warm off-white
+  `.planning/done/a-songbook-look.md`; keeps D61 and D103). The page is a warm off-white
   (`PAPER.page`), cards and inputs a lighter warm white (`PAPER.card`, `--card-bg`), and
   Mantine's greys are replaced by warm ones, so every rule, border and dimmed line belongs to
   the same paper; dark mode is a warm brown-black. Literata, self-hosted (upright, Latin sets
@@ -947,7 +947,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   lines and lyrics stay in the system's sans. The pick from the icon stands beside „Zpěvňák“ on
   home. Orange stays the one colour (D61), and the contrast spec checks the new paper.
 - **D172. A song's key in a pick** (the owner's call, 2026-12-18, taken from mockup B into A;
-  `.planning/ongoing/a-songbook-look.md`). Every row a song is opened from (home, a tag, search,
+  `.planning/done/a-songbook-look.md`). Every row a song is opened from (home, a tag, search,
   one's notes and songs, a playlist) ends with the song's key inside the pick from the app's
   icon, in the reader's notation (D132, D169), and in a playlist the key the playlist plays it
   in (D131). Drawn in outline, the brand colour as text: a filled orange stays the one call to
@@ -955,3 +955,10 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   title's, and none for a song without `{key}`, never a placeholder. Named in full to a screen
   reader („Tónina Dm“). Red as text in light mode is a shade darker (`RED_TEXT`), so a rejected
   song's badge passes AA on the paper. (`KeyPick`, `keyIn`)
+- **D173. The chorus on a tint, a set list on a card, the pick on home's card** (the owner's
+  call on mockup A, 2026-12-18; `.planning/done/a-songbook-look.md`; refines D122). On the song,
+  a chorus sits on a warm tint (`--chorus-bg`), indented as before, instead of an orange rule; a
+  note keeps its neutral tint (D139), so the two never read alike, and the chords, words and
+  „Refrén“ on it pass AA in both schemes (the theme's spec). A playlist's songs sit on one card
+  (`Paper`), like a set list. Home's card (`HintCard`) carries the icon's pick, faint and tilted
+  behind its text.

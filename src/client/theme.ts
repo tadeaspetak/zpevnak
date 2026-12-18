@@ -60,6 +60,9 @@ export const PAPER = { page: '#fbf6ee', card: '#fffdf9' };
 /** Red as text on the paper, light mode: Mantine's red.9, which passes AA on it. */
 export const RED_TEXT = '#c92a2a';
 
+/** The chorus's tint on the song (D173): warm, apart from a note's neutral one (D139). */
+export const CHORUS_BG = { light: '#fdeee0', dark: '#2e241c' };
+
 const WARM_GRAY: MantineColorsTuple = [
   '#f8f3ec',
   '#f1e9de',
@@ -157,6 +160,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (t) => ({
     '--mantine-color-default': PAPER.card,
     // Red as text (a rejected song's badge, a delete): Mantine's shade 7 fails on the paper.
     '--mantine-color-red-text': RED_TEXT,
+    '--chorus-bg': CHORUS_BG.light,
     '--brand-text': t.colors.orange[7],
     '--mantine-color-dimmed': t.colors.gray[7],
     '--modal-header-bg': t.colors.gray[0],
@@ -166,6 +170,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (t) => ({
   },
   dark: {
     '--card-bg': t.colors.dark[6],
+    '--chorus-bg': CHORUS_BG.dark,
     '--brand-text': t.colors.orange[4],
     // Mantine's dark.2 is 4.0:1 on the dark body; this passes on cards and modals too.
     '--mantine-color-dimmed': DARK_DIMMED,

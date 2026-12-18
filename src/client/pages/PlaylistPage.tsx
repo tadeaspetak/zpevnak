@@ -4,6 +4,7 @@ import {
   Center,
   Group,
   Modal,
+  Paper,
   Stack,
   Text,
   TextInput,
@@ -243,31 +244,34 @@ export function PlaylistPage() {
               onEdit={editWithUndo}
             />
           ) : (
-            <Stack gap={0} mx="-md" ref={songList}>
-              {playlist.songIds.map((songId, index) => {
-                const song = songs.get(songId);
-                const position = index + 1;
-                return song ? (
-                  <SongRow
-                    key={`${songId}-${index}`}
-                    song={song}
-                    to={url.playlistSong(playlist, position)}
-                    active={currentPosition === position}
-                    shift={playlist.songKeys[songId]}
-                    detail={
-                      <SongInPlaylist
-                        song={song}
-                        shift={playlist.songKeys[songId]}
-                        forVisitors={opensToAnyone(playlist.visibility)}
-                      />
-                    }
-                    leading={
-                      <Position n={position} active={currentPosition === position} />
-                    }
-                  />
-                ) : null;
-              })}
-            </Stack>
+            // One card, like a set list on paper (D173).
+            <Paper withBorder radius="lg" py={4}>
+              <Stack gap={0} ref={songList}>
+                {playlist.songIds.map((songId, index) => {
+                  const song = songs.get(songId);
+                  const position = index + 1;
+                  return song ? (
+                    <SongRow
+                      key={`${songId}-${index}`}
+                      song={song}
+                      to={url.playlistSong(playlist, position)}
+                      active={currentPosition === position}
+                      shift={playlist.songKeys[songId]}
+                      detail={
+                        <SongInPlaylist
+                          song={song}
+                          shift={playlist.songKeys[songId]}
+                          forVisitors={opensToAnyone(playlist.visibility)}
+                        />
+                      }
+                      leading={
+                        <Position n={position} active={currentPosition === position} />
+                      }
+                    />
+                  ) : null;
+                })}
+              </Stack>
+            </Paper>
           )}
 
           {/* In reach whenever they may add, not only in the editor (with the empty list's

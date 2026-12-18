@@ -1,6 +1,6 @@
 # A songbook's look
 
-**State:** ongoing. Phases 1 and 2 shipped (D171, D172). Direction A chosen by Tadeáš on 2026-12-18, with B's key in a pick and Literata (mockups in
+**State:** done. Shipped as D171, D172 and D173. Direction A chosen by Tadeáš on 2026-12-18, with B's key in a pick and Literata (mockups in
 `.ux-walk/mocks/design.html`, not kept in git).
 
 ## Why
@@ -52,7 +52,12 @@ built around playing.
    the editing list and the song picker need the room for the title. Coming from the paper,
    red text (`RED_TEXT`) went a shade darker for AA.
 
-3. **Cards and the chorus:** home's card watermark, the playlist's card, the chorus panel.
+3. **Cards and the chorus** (shipped, D173): home's card watermark, the playlist's card, the
+   chorus panel.
+
+   **As built:** the chorus's tint is a pale peach (`#fdeee0`), the most colour it can carry
+   with the chords still at AA on it. The watermark is on every `HintCard`, the install card's
+   too: both are home's.
 
 Each phase: `yarn ux:probe` at 390 and 1280, light and dark, Czech and English.
 

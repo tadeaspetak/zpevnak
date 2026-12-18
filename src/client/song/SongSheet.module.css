@@ -116,10 +116,12 @@
   margin-bottom: 1em;
 }
 
-/* The chorus is set apart the way paper songbooks do it: a rule and an indent. */
+/* The chorus is set apart on a warm tint, indented as before (D173); a note keeps its own
+   neutral tint (D139), so the two never read alike. */
 .section_chorus {
-  border-left: 3px solid var(--chord-color);
-  padding-left: 0.75em;
+  background: var(--chorus-bg);
+  border-radius: var(--mantine-radius-md);
+  padding: 0.45em 0.75em;
 }
 
 .section_bridge {

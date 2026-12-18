@@ -1,0 +1,21 @@
+.card {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Behind the text, top right, tilted; too faint to compete with the ✕ over it. */
+.pick {
+  position: absolute;
+  top: -1.25rem;
+  right: -0.75rem;
+  width: 6.5rem;
+  height: 7.5rem;
+  transform: rotate(14deg);
+  fill: var(--mantine-primary-color-filled);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.card > :not(.pick) {
+  position: relative;
+}
