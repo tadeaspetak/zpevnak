@@ -1001,3 +1001,11 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   the songs have arrived: then a search that finds nothing says „Stahuju písničky…“ with a
   spinner, in the box and in place of „Nic jsme nenašli“ (`useCatalogArriving`, home's own
   rule for its loading state).
+- **D180. In columns, a part may go on in the next one** (the owner's call, 2026-12-18; refines
+  D129). A verse, chorus or bridge flows on into the next column as words do on a page, rather
+  than move whole and leave the bottom of a column empty: a chorus may start at the foot of the
+  left column and end in the right, its rule going on with it. Never mid-line (a chord and its
+  words stay together), never a label alone at the foot of a column, and never one line alone
+  on either side: the first two lines of a part go together, and so do the last two. A tab or a
+  grid stays whole. More songs fit on screen in columns because of it (D129 measures the same
+  layout).

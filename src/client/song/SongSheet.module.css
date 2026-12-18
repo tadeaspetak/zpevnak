@@ -112,8 +112,28 @@
 .section_other,
 .section_tab,
 .section_grid {
-  break-inside: avoid;
   margin-bottom: 1em;
+}
+
+/* In columns a part may go on in the next one, as words flow on a page (D180), rather than
+   leave the bottom of a column empty. Never mid-line, never its label alone, and never one
+   line on its own on either side: the first two lines go together, and so do the last two. A
+   tab or a grid stays whole: its lines are columns of their own. */
+.section_tab,
+.section_grid,
+.line,
+.chordLine {
+  break-inside: avoid;
+}
+
+.label,
+:is(.section_verse, .section_chorus, .section_bridge, .section_other)
+  > :is(:first-child:not(.label), .label + *) {
+  break-after: avoid;
+}
+
+:is(.section_verse, .section_chorus, .section_bridge, .section_other) > :last-child {
+  break-before: avoid;
 }
 
 /* The chorus is set apart the way paper songbooks do it: a rule and an indent (D177: a tint
