@@ -23,6 +23,12 @@ type Props = ActionIconProps &
     children: ReactNode;
   };
 
+/**
+ * A count on the icon (the queue's) may stand out past the button's edge: Mantine clips buttons
+ * for a loading overlay, which these never show.
+ */
+const UNCLIPPED = { root: { overflow: 'visible' } } as const;
+
 /** A header's icon with its name beside it (D168): as quiet, and as tall, as the bare icon. */
 export const NAMED_ICON = {
   variant: 'subtle',
@@ -30,6 +36,11 @@ export const NAMED_ICON = {
   size: 'sm',
   h: 34,
   px: 10,
+  styles: {
+    ...UNCLIPPED,
+    // The icon close to its name, so each pair reads as one; the room goes between the pairs.
+    section: { marginInlineEnd: 4 },
+  },
 } as const;
 
 /**
@@ -54,7 +65,8 @@ export function IconButton({
       ...NAMED_ICON,
       variant: variant ?? NAMED_ICON.variant,
       color: color ?? NAMED_ICON.color,
-      leftSection: children,
+      // Decoration beside the name, a count on it included: the name says it (`label`).
+      leftSection: <span aria-hidden>{children}</span>,
       disabled,
       'aria-label': text === label ? undefined : label,
       'aria-pressed': props['aria-pressed'],
@@ -80,7 +92,7 @@ export function IconButton({
   return (
     <Tooltip label={tooltip ?? label}>
       {to === undefined ? (
-        <ActionIcon size={size} aria-label={label} {...props}>
+        <ActionIcon size={size} aria-label={label} styles={UNCLIPPED} {...props}>
           {children}
         </ActionIcon>
       ) : (
@@ -90,6 +102,7 @@ export function IconButton({
           state={state}
           size={size}
           aria-label={label}
+          styles={UNCLIPPED}
           {...props}
         >
           {children}

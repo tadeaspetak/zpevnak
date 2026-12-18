@@ -971,3 +971,13 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   footer's link to what the app is carries the icon's pick with an „i“ in it, drawn like the
   Tabler icons beside it: the one place inside the app where something sits in a pick, so the
   pick keeps meaning „this is Zpěvňák“. Not on rows, not for keys (D174). (`PickInfoIcon`)
+- **D176. „O Zpěvňáku“ opens with what it is, and the header's names sit close** (the owner's
+  calls, 2026-12-18, on the dev server; refines D167 and D168). The About page opens with its
+  first sentence as a headline in Literata, no heading above it, the icon's pick faint behind it
+  on the page itself (`PickCard bare`, home's card's pick without the card). Each part after it
+  has an orange icon beside its heading (the approval tick, +, the playlist, offline), and
+  „Chceš být editor?“ is a card at the end with the owl; the page is as wide as its header. In
+  the headers, a named button's icon is 4 px from its name, so each pair reads as one; the
+  queue's count sits on its icon's corner rather than the button's, where it fell between two
+  buttons, and is read as it shows, „6 ke kontrole“. Header buttons don't clip what stands out
+  of them.

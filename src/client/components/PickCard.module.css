@@ -16,6 +16,17 @@
   pointer-events: none;
 }
 
+.card[data-bare] {
+  overflow: visible;
+
+  & .pick {
+    top: -0.25rem;
+    right: 0.25rem;
+    width: 8rem;
+    height: 9.25rem;
+  }
+}
+
 .card > :not(.pick) {
   position: relative;
 }

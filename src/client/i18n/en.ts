@@ -33,7 +33,7 @@ export const en: Record<keyof typeof cs, string> = {
   'nav.playlists': 'Playlists',
   'nav.newSong': 'Add a song',
   'nav.queue': 'To review',
-  'nav.queueWaiting': 'To review: {count}',
+  'nav.queueWaiting': '{count} to review',
   'nav.users': 'Users',
 
   'home.searchPlaceholder': 'Search songs, lyrics and playlists…',
@@ -52,7 +52,6 @@ export const en: Record<keyof typeof cs, string> = {
   'about.link': 'About Zpěvňák',
   'about.more': 'More about Zpěvňák',
   'about.title': 'About Zpěvňák',
-  'about.introTitle': 'What Zpěvňák is',
   'about.intro':
     'Zpěvňák is a songbook for playing together: songs with chords to open on a phone or a tablet.',
   'about.onceTitle': 'Every song once',

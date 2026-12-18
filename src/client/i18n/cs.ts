@@ -37,7 +37,7 @@ export const cs = {
   'nav.playlists': 'Playlisty',
   'nav.newSong': 'Přidat písničku',
   'nav.queue': 'Ke kontrole',
-  'nav.queueWaiting': 'Ke kontrole: {count}',
+  'nav.queueWaiting': '{count} ke kontrole',
   'nav.users': 'Uživatelé',
 
   'home.searchPlaceholder': 'Hledej písničky, texty a playlisty…',
@@ -56,7 +56,6 @@ export const cs = {
   'about.link': 'O Zpěvňáku',
   'about.more': 'Víc o Zpěvňáku',
   'about.title': 'O Zpěvňáku',
-  'about.introTitle': 'Co je Zpěvňák',
   'about.intro':
     'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš na mobilu nebo tabletu.',
   'about.onceTitle': 'Každá písnička jednou',

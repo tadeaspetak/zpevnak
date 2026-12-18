@@ -45,7 +45,6 @@ import { useTags } from '../data/tags.ts';
 import { useKeys } from '../hooks/useKeys.ts';
 import { useMe } from '../hooks/useMe.ts';
 import { useOnline } from '../hooks/useOnline.ts';
-import { useHeaderLabels } from '../hooks/useBreakpoints.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { url } from '#shared/urls.ts';
 import classes from './HomePage.module.css';
@@ -62,7 +61,6 @@ export function HomePage() {
   const { t, tn, compare } = useI18n();
   const { me, isEditor } = useMe();
   const online = useOnline();
-  const labelled = useHeaderLabels();
   const { songs, playlists, notes, loaded, synced } = useCatalog();
   const { recentPlaylists, recentSongs, session } = usePlayer();
   const tags = useTags();
@@ -149,25 +147,30 @@ export function HomePage() {
                 </IconButton>
               )}
               {isEditor && (
-                <Indicator
-                  label={waiting}
-                  size={18}
-                  // On the named button, at its corner, clear of its last letter.
-                  offset={labelled ? 0 : 6}
-                  disabled={waiting === 0}
+                <IconButton
+                  to={url.queue()}
+                  labelled={t('nav.queue')}
+                  label={
+                    waiting > 0
+                      ? t('nav.queueWaiting', { count: waiting })
+                      : t('nav.queue')
+                  }
                 >
-                  <IconButton
-                    to={url.queue()}
-                    labelled={t('nav.queue')}
-                    label={
-                      waiting > 0
-                        ? t('nav.queueWaiting', { count: waiting })
-                        : t('nav.queue')
-                    }
+                  {/* On the icon, named or not: on the button's corner it sat between this
+                      button and the next. The count is in the button's name too, read as it
+                      shows, "6 ke kontrole": the space after it (gone at a line's end) keeps
+                      the two words apart in the text a screen reader is checked against. */}
+                  <Indicator
+                    label={`${waiting} `}
+                    size={18}
+                    offset={3}
+                    // Its left corner: on the right it would touch the name, 4 px away.
+                    position="top-start"
+                    disabled={waiting === 0}
                   >
                     <IconChecklist />
-                  </IconButton>
-                </Indicator>
+                  </Indicator>
+                </IconButton>
               )}
               <SettingsButton labelled />
               {me ? (

@@ -6,12 +6,15 @@ import { AboutPage } from '../AboutPage.tsx';
 describe('AboutPage', () => {
   afterEach(() => localStorage.clear());
 
-  it('opens with a heading, like every part after it', () => {
+  it('opens with what it is, before the first part', () => {
     localStorage.setItem('zpevnak.locale', 'cs');
     renderApp(<AboutPage />, { path: '/about' });
-    expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe(
-      'Co je Zpěvňák',
-    );
+    const opening = screen.getByText(/^Zpěvňák je zpěvník pro společné hraní/);
+    const firstPart = screen.getAllByRole('heading', { level: 2 })[0] as HTMLElement;
+    expect(firstPart.textContent).toBe('Každá písnička jednou');
+    expect(
+      opening.compareDocumentPosition(firstPart) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('explains the badge and reporting in the words the app uses for them', () => {

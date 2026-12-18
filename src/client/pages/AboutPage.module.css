@@ -1,0 +1,33 @@
+/* The page's opening: what it is, said as a headline, with room around it and the pick
+   behind it. */
+.opening {
+  padding-block: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+
+.lead {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  padding-right: 4rem;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    font-size: 1.875rem;
+    padding-right: 8rem;
+  }
+}
+
+/* Each part's icon in the brand colour, as a playlist's in a list; its words line up under
+   the heading beside it. */
+.icon {
+  flex: none;
+  width: 2.25rem;
+  padding-top: 0.15rem;
+  color: var(--brand-text);
+}
+
+.icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
