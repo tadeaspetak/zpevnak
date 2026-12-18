@@ -1,6 +1,6 @@
 # A songbook's look
 
-**State:** ongoing. Phase 1 shipped (D171). Direction A chosen by Tadeáš on 2026-12-18, with B's key in a pick and Literata (mockups in
+**State:** ongoing. Phases 1 and 2 shipped (D171, D172). Direction A chosen by Tadeáš on 2026-12-18, with B's key in a pick and Literata (mockups in
 `.ux-walk/mocks/design.html`, not kept in git).
 
 ## Why
@@ -44,7 +44,14 @@ built around playing.
    the serif too (`.name` in `SongRow.module.css`), as the mockup had them. `yarn ux:probe`
    gained `--scheme dark`.
 
-2. **Key in a pick** (`SongRow` or wherever rows are drawn; the key from `songText`).
+2. **Key in a pick** (shipped, D172) (`SongRow` or wherever rows are drawn; the key from
+   `songText`).
+
+   **As built:** an outline pick, not a filled one: a column of filled orange read as a row of
+   buttons and outshouted the playlist's „Hrát“ (D61). On `SongRow` only, not in `SongLabel`:
+   the editing list and the song picker need the room for the title. Coming from the paper,
+   red text (`RED_TEXT`) went a shade darker for AA.
+
 3. **Cards and the chorus:** home's card watermark, the playlist's card, the chorus panel.
 
 Each phase: `yarn ux:probe` at 390 and 1280, light and dark, Czech and English.

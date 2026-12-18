@@ -1,8 +1,11 @@
 import { Box, Group, Text, UnstyledButton } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { byline, songText } from '../data/songText.ts';
+import type { KeyShift } from '#shared/chordpro/transpose.ts';
+import { byline, keyIn, songText } from '../data/songText.ts';
 import type { SongRecord } from '../data/store.ts';
+import { useNotation } from '../hooks/useNotation.ts';
+import { KeyPick } from './KeyPick.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import classes from './SongRow.module.css';
 
@@ -38,10 +41,14 @@ type Props = {
   active?: boolean;
   /** Where the song's back arrow leads instead of its parent; search results by default. */
   linkState?: SongLinkState;
+  /** The key a playlist plays it in (D131), for its pick. */
+  shift?: KeyShift;
 };
 
-export function SongRow({ song, to, detail, leading, active, linkState }: Props) {
+export function SongRow({ song, to, detail, leading, active, linkState, shift }: Props) {
   const location = useLocation();
+  const notation = useNotation();
+  const key = keyIn(song, shift, notation);
   return (
     <UnstyledButton
       component={Link}
@@ -54,6 +61,9 @@ export function SongRow({ song, to, detail, leading, active, linkState }: Props)
       <Group gap="sm" wrap="nowrap" align="flex-start">
         {leading}
         <SongLabel song={song}>{detail}</SongLabel>
+        {/* The key in a pick (D172), where a song is opened from: not while a list is
+            reordered or picked from, where the room is the title's. */}
+        {key && <KeyPick songKey={key} />}
       </Group>
     </UnstyledButton>
   );

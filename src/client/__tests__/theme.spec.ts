@@ -1,6 +1,6 @@
 import { DEFAULT_THEME, type MantineTheme, mergeMantineTheme } from '@mantine/core';
 import { describe, expect, it } from 'vitest';
-import { DARK_DIMMED, PAPER, theme } from '../theme.ts';
+import { DARK_DIMMED, PAPER, RED_TEXT, theme } from '../theme.ts';
 
 const full = mergeMantineTheme(DEFAULT_THEME, theme) as MantineTheme;
 const brand = full.colors.orange;
@@ -44,6 +44,13 @@ describe('secondary text (dimmed) passes WCAG AA', () => {
     expect(contrast(gray[7] as string, gray[0] as string)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(DARK_DIMMED, dark[7] as string)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(DARK_DIMMED, dark[6] as string)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('red as text passes WCAG AA on the paper (D171)', () => {
+  it('a rejected song’s badge, a delete, in light mode', () => {
+    expect(contrast(RED_TEXT, PAPER.page)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(RED_TEXT, PAPER.card)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

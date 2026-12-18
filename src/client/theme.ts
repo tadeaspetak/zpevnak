@@ -57,6 +57,9 @@ const BRAND: MantineColorsTuple = [
  */
 export const PAPER = { page: '#fbf6ee', card: '#fffdf9' };
 
+/** Red as text on the paper, light mode: Mantine's red.9, which passes AA on it. */
+export const RED_TEXT = '#c92a2a';
+
 const WARM_GRAY: MantineColorsTuple = [
   '#f8f3ec',
   '#f1e9de',
@@ -152,6 +155,8 @@ export const cssVariablesResolver: CSSVariablesResolver = (t) => ({
     '--card-bg': PAPER.card,
     // Inputs and default buttons: the card's paper, not a white that glares on the page.
     '--mantine-color-default': PAPER.card,
+    // Red as text (a rejected song's badge, a delete): Mantine's shade 7 fails on the paper.
+    '--mantine-color-red-text': RED_TEXT,
     '--brand-text': t.colors.orange[7],
     '--mantine-color-dimmed': t.colors.gray[7],
     '--modal-header-bg': t.colors.gray[0],

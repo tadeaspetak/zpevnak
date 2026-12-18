@@ -946,3 +946,12 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   song's title on its sheet and the names in lists (songs, playlists, tags); body text, second
   lines and lyrics stay in the system's sans. The pick from the icon stands beside „Zpěvňák“ on
   home. Orange stays the one colour (D61), and the contrast spec checks the new paper.
+- **D172. A song's key in a pick** (the owner's call, 2026-12-18, taken from mockup B into A;
+  `.planning/ongoing/a-songbook-look.md`). Every row a song is opened from (home, a tag, search,
+  one's notes and songs, a playlist) ends with the song's key inside the pick from the app's
+  icon, in the reader's notation (D132, D169), and in a playlist the key the playlist plays it
+  in (D131). Drawn in outline, the brand colour as text: a filled orange stays the one call to
+  action on a screen (D61). Not in a list being reordered or picked from, where the room is the
+  title's, and none for a song without `{key}`, never a placeholder. Named in full to a screen
+  reader („Tónina Dm“). Red as text in light mode is a shade darker (`RED_TEXT`), so a rejected
+  song's badge passes AA on the paper. (`KeyPick`, `keyIn`)
