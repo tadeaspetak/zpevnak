@@ -60,6 +60,32 @@ describe('ChordProEditor', () => {
     expect(screen.queryByText(/Doplň název/)).toBeNull();
   });
 
+  it('offers the next step in the bar with the page’s buttons, which step back meanwhile (D185)', () => {
+    localStorage.setItem('zpevnak.locale', 'cs');
+    function WithButton() {
+      const [value, setValue] = useState('{title: Píseň}\nC     G\nla la la lo\n');
+      return (
+        <ChordProEditor
+          value={value}
+          onChange={setValue}
+          actions={({ offerOpen }) => (
+            <button type="button" data-offer={offerOpen}>
+              Odeslat
+            </button>
+          )}
+        />
+      );
+    }
+    renderApp(<WithButton />);
+    const bar = screen
+      .getByRole('button', { name: 'Odeslat' })
+      .closest('div[class*="actions"]');
+    expect(bar?.contains(screen.getByRole('button', { name: 'Převést' }))).toBe(true);
+    expect(screen.getByRole('button', { name: 'Odeslat' }).dataset.offer).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Převést' }));
+    expect(screen.getByRole('button', { name: 'Odeslat' }).dataset.offer).toBe('false');
+  });
+
   it('leaves the text alone when told to', () => {
     const source = open('{title: Píseň}\nC     G\nla la la lo\n');
     fireEvent.click(screen.getByRole('button', { name: 'Nechat' }));

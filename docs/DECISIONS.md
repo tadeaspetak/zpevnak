@@ -1039,3 +1039,13 @@ adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook
   offer reads „Zápis jde sjednotit s ostatními písničkami: …?“ with „Sjednotit“; the chord-names
   hint says what B means in each. Beside „Uložit“, an approved song says „Písnička je schválená:
   změna se hned ukáže všem.“, a pending one „Po uložení dál počká na kontrolu editorem.“
+- **D185. The editor's next step is in the bar at the bottom** (the owner's call, 2026-12-18,
+  from the UX walk; `.planning/ongoing/adding-a-song.md`; refines D94, D98, D150, D151). After a
+  paste the page scrolls down to the text, so what the editor offers or warns about sits in the
+  sticky bar with the page's buttons, one thing at a time, most pressing first: a draft from
+  before someone else's save (D183), „Převést“, the old songbook's way, what's left to fix (a
+  count, „2 věci k opravě“, over the list, each leading to its line), a draft from before, the
+  tidy, the paste hint. While it offers something to do, its button is the one orange one and
+  the page's own buttons step back to the default look. Not a toast: a toast times out and would
+  compete with the undo toasts (D147). A paste still offered for converting dims the preview,
+  which says the song will show there once converted. The page's main button is `md`.

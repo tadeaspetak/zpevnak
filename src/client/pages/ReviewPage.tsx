@@ -219,7 +219,7 @@ function ReviewSong({ id }: { id: number }) {
             value={current}
             onChange={draft.setSource}
             {...draftNotices(draft, t)}
-            actions={
+            actions={({ offerOpen }) => (
               <>
                 <Button
                   variant="outline"
@@ -247,6 +247,7 @@ function ReviewSong({ id }: { id: number }) {
                   {t('common.save')}
                 </Button>
                 <Button
+                  variant={offerOpen ? 'default' : 'filled'}
                   leftSection={<IconCheck size={16} />}
                   loading={verify.isPending}
                   onClick={() => {
@@ -262,7 +263,7 @@ function ReviewSong({ id }: { id: number }) {
                   {dirty ? t('queue.saveAndVerify') : t('queue.verify')}
                 </Button>
               </>
-            }
+            )}
           />
         </Stack>
       </Container>

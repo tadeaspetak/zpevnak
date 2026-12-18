@@ -117,7 +117,7 @@ export function NewSongPage() {
               onChange={draft.setSource}
               {...draftNotices(draft, t)}
               template={template}
-              actions={
+              actions={({ offerOpen }) => (
                 <>
                   {/* Beside the button it changes: private, nothing goes for review. */}
                   <Switch
@@ -127,12 +127,14 @@ export function NewSongPage() {
                   />
                   <Button
                     type="submit"
+                    size="md"
+                    variant={offerOpen ? 'default' : 'filled'}
                     loading={create.isPending || addToPlaylist.isPending}
                   >
                     {isPrivate ? t('common.save') : t('editor.submit')}
                   </Button>
                 </>
-              }
+              )}
             />
           </Stack>
         </form>
@@ -209,7 +211,7 @@ export function EditSongPage() {
               value={source}
               onChange={draft.setSource}
               {...draftNotices(draft, t)}
-              actions={
+              actions={({ offerOpen }) => (
                 <>
                   {/* What the save does beyond saving (D184): an approved song changes for
                       everyone at once; a pending one still waits. */}
@@ -222,13 +224,15 @@ export function EditSongPage() {
                   )}
                   <Button
                     type="submit"
+                    size="md"
+                    variant={offerOpen ? 'default' : 'filled'}
                     loading={update.isPending}
                     disabled={!draft.dirty}
                   >
                     {resubmits ? t('editor.saveAndResubmit') : t('common.save')}
                   </Button>
                 </>
-              }
+              )}
             />
           </Stack>
         </form>

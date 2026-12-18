@@ -1,8 +1,8 @@
 # Adding and editing a song: safe, clear, one step at a time
 
 **State:** ongoing. Agreed with Tadeáš on 2026-12-18 ("1, 1, 1") after the UX walk of the same
-day (`.ux-walk/report-editor-2026-12-18.html`, handover beside it). Phase 1 shipped (D183,
-D184).
+day (`.ux-walk/report-editor-2026-12-18.html`, handover beside it). Phases 1 and 2 built (D183,
+D184, D185); phase 1 is live.
 
 ## Why
 
@@ -49,7 +49,12 @@ mixed the song into it.
    **As built:** adding `{title: }` when a save finds no title line moves to phase 4, where the
    Název field takes the caret instead. The textarea's placeholder comes with phase 3.
 
-2. **The next step in the bar** (F1): the strip, one notice at a time.
+2. **The next step in the bar** (built, D185) (F1): the strip, one notice at a time.
+
+   **As built:** the draft notices (from before, and from before someone else's save) moved into
+   the strip too, so nothing waits at the top. `actions` may be a function that hears
+   `offerOpen`. The preview dims while a paste waits to be converted.
+
 3. **Starting empty** (C1): the empty box with the example as placeholder; a paste fills it.
 4. **The details, reordered** (F4/B1): Název and Tónina fields, one row at 1280, folded under the
    text on a phone, the notes behind „?“.

@@ -1,5 +1,4 @@
 import {
-  Alert,
   Autocomplete,
   Button,
   Collapse,
@@ -59,8 +58,12 @@ export type ChordProEditorHandle = {
 type Props = {
   value: string;
   onChange: (value: string) => void;
-  /** The page's buttons, in a bar that stays on screen however long the song is. */
-  actions: ReactNode;
+  /**
+   * The page's buttons, in a bar that stays on screen however long the song is. As a function
+   * it hears whether the bar's next step is offering something (D185): its button is then the
+   * one filled, so the page's own step back.
+   */
+  actions: ReactNode | ((state: { offerOpen: boolean }) => ReactNode);
   /** Set when the text is a draft left from an earlier visit: offers to throw it away. */
   onDiscardDraft?: () => void;
   /**
@@ -89,7 +92,7 @@ export function ChordProEditor({
   template,
   ref,
 }: Props) {
-  const { t } = useI18n();
+  const { t, tn } = useI18n();
   const prefs = usePrefs();
   const wide = useWide();
   const [view, setView] = useState<'source' | 'preview'>('source');
@@ -284,11 +287,158 @@ export function ChordProEditor({
       // Its own scrolling pane, side by side: reachable from the keyboard to scroll it.
       tabIndex={wide ? 0 : undefined}
     >
-      {/* Diagrams always, to check the song's own shapes; on the instrument the song view
-          would draw them for (D132). */}
-      <SongSheet song={song} fontScale={0.9} showDiagrams instrument={prefs.instrument} />
+      {/* Not yet a song while it waits to be converted: its labels would read as chords. */}
+      {offerConversion && (
+        <p className={classes.previewWaits}>{t('editor.previewWaits')}</p>
+      )}
+      <div className={offerConversion ? classes.previewDimmed : undefined}>
+        {/* Diagrams always, to check the song's own shapes; on the instrument the song view
+            would draw them for (D132). */}
+        <SongSheet
+          song={song}
+          fontScale={0.9}
+          showDiagrams
+          instrument={prefs.instrument}
+        />
+      </div>
     </div>
   );
+
+  // The next step, in the bar at the bottom (D185): where the person is after a paste, one
+  // thing at a time, most pressing first. While it offers something to do, its button is the
+  // one filled; the page's own buttons step back (`actions` is told).
+  const warningCount = (missingTitle ? 1 : 0) + song.warnings.length;
+  const step: Step | null = staleDraft
+    ? 'stale'
+    : offerConversion
+      ? 'convert'
+      : arrangeChanges.length > 0
+        ? 'arrange'
+        : warningCount > 0
+          ? 'warnings'
+          : onDiscardDraft
+            ? 'restored'
+            : tidyChanges.length > 0
+              ? 'tidy'
+              : untouched
+                ? 'paste'
+                : null;
+  const offerOpen = step === 'stale' || step === 'convert' || step === 'arrange';
+  const nextStep = (() => {
+    switch (step) {
+      case 'stale':
+        return (
+          <NextStep icon={<IconHistory size={18} />} text={t('editor.draftStale')}>
+            <Button size="sm" variant="default" onClick={staleDraft?.onKeep}>
+              {t('editor.keepDraft')}
+            </Button>
+            <Button size="sm" onClick={staleDraft?.onTakeCurrent}>
+              {t('editor.takeCurrent')}
+            </Button>
+          </NextStep>
+        );
+      case 'convert':
+        return (
+          <NextStep icon={<IconWand size={18} />} text={t('editor.convertOffer')}>
+            <Button size="sm" variant="default" onClick={() => setKeepAsIs(true)}>
+              {t('editor.keepAsIs')}
+            </Button>
+            <Button size="sm" onClick={convert}>
+              {t('editor.convert')}
+            </Button>
+          </NextStep>
+        );
+      case 'arrange':
+        return (
+          <NextStep
+            icon={<IconWand size={18} />}
+            text={t('editor.arrangeOffer', {
+              changes: [
+                ...arrangeChanges.map((kind) => t(`arrange.${kind}`)),
+                ...(tidyChanges.length > 0 ? [t('arrange.tidy')] : []),
+              ].join(', '),
+            })}
+          >
+            <Button size="sm" variant="default" onClick={() => setKeepArrangement(true)}>
+              {t('editor.keepAsIs')}
+            </Button>
+            <Button
+              size="sm"
+              // Tidied in the same step: one change to look over, and one undo.
+              onClick={() => replaceAll(tidySource(arrangeSong(value).source).source)}
+            >
+              {t('editor.arrange')}
+            </Button>
+          </NextStep>
+        );
+      case 'warnings':
+        return (
+          <NextStep
+            tone="warning"
+            icon={<IconAlertTriangle size={18} className={classes.warningIcon} />}
+            text={tn('editor.toFix', warningCount)}
+          >
+            <ul className={classes.warnings}>
+              {missingTitle && (
+                <li>
+                  <Text size="sm">{t('editor.noTitle')}</Text>
+                </li>
+              )}
+              {song.warnings.map((w, i) => (
+                <li key={i}>
+                  <UnstyledButton
+                    onClick={() => goToLine(w.line)}
+                    className={classes.warning}
+                  >
+                    <Text size="sm" span fw={500}>
+                      {t('editor.line', { line: w.line })}:
+                    </Text>{' '}
+                    <Text size="sm" span>
+                      {t(`parse.${w.code}`, w)}
+                    </Text>
+                  </UnstyledButton>
+                </li>
+              ))}
+            </ul>
+          </NextStep>
+        );
+      case 'restored':
+        return (
+          <NextStep icon={<IconHistory size={18} />} text={t('editor.draftRestored')}>
+            <Button size="sm" variant="default" onClick={onDiscardDraft}>
+              {t('editor.discardDraft')}
+            </Button>
+          </NextStep>
+        );
+      case 'tidy':
+        return (
+          <NextStep
+            icon={<IconSparkles size={18} />}
+            text={t('editor.tidyOnSave', {
+              changes: tidyChanges.map((kind) => t(`tidy.${kind}`)).join(', '),
+            })}
+          >
+            <Button
+              size="sm"
+              variant="default"
+              onClick={() => replaceAll(tidySource(value).source)}
+            >
+              {t('editor.tidyNow')}
+            </Button>
+          </NextStep>
+        );
+      case 'paste':
+        return (
+          <NextStep icon={<IconClipboardText size={18} />} text={t('editor.pasteHint')}>
+            <Button size="sm" variant="default" onClick={() => replaceAll('')}>
+              {t('editor.clearTemplate')}
+            </Button>
+          </NextStep>
+        );
+      default:
+        return null;
+    }
+  })();
 
   return (
     <Stack gap="sm">
@@ -319,112 +469,6 @@ export function ChordProEditor({
           </Text>
         </Collapse>
       </div>
-      {/* Most songs come from somewhere: a paste does, and gets converted (offered below). */}
-      {untouched && (
-        <Notice icon={<IconClipboardText size={18} />} text={t('editor.pasteHint')}>
-          <Button size="sm" variant="default" onClick={() => replaceAll('')}>
-            {t('editor.clearTemplate')}
-          </Button>
-        </Notice>
-      )}
-      {staleDraft ? (
-        <Notice icon={<IconHistory size={18} />} text={t('editor.draftStale')}>
-          <Button size="sm" variant="default" onClick={staleDraft.onKeep}>
-            {t('editor.keepDraft')}
-          </Button>
-          <Button size="sm" variant="default" onClick={staleDraft.onTakeCurrent}>
-            {t('editor.takeCurrent')}
-          </Button>
-        </Notice>
-      ) : (
-        onDiscardDraft && (
-          <Notice icon={<IconHistory size={18} />} text={t('editor.draftRestored')}>
-            <Button size="sm" variant="default" onClick={onDiscardDraft}>
-              {t('editor.discardDraft')}
-            </Button>
-          </Notice>
-        )
-      )}
-      {offerConversion && (
-        <Notice icon={<IconWand size={18} />} text={t('editor.convertOffer')}>
-          <Button size="sm" variant="default" onClick={() => setKeepAsIs(true)}>
-            {t('editor.keepAsIs')}
-          </Button>
-          <Button size="sm" onClick={convert}>
-            {t('editor.convert')}
-          </Button>
-        </Notice>
-      )}
-      {/* One notice at a time: converting comes first, and changes what there is to tidy. */}
-      {!offerConversion && arrangeChanges.length > 0 && (
-        <Notice
-          icon={<IconWand size={18} />}
-          text={t('editor.arrangeOffer', {
-            changes: [
-              ...arrangeChanges.map((kind) => t(`arrange.${kind}`)),
-              ...(tidyChanges.length > 0 ? [t('arrange.tidy')] : []),
-            ].join(', '),
-          })}
-        >
-          <Button size="sm" variant="default" onClick={() => setKeepArrangement(true)}>
-            {t('editor.keepAsIs')}
-          </Button>
-          <Button
-            size="sm"
-            // Tidied in the same step: one change to look over, and one undo.
-            onClick={() => replaceAll(tidySource(arrangeSong(value).source).source)}
-          >
-            {t('editor.arrange')}
-          </Button>
-        </Notice>
-      )}
-      {!offerConversion && arrangeChanges.length === 0 && tidyChanges.length > 0 && (
-        <Notice
-          icon={<IconSparkles size={18} />}
-          text={t('editor.tidyOnSave', {
-            changes: tidyChanges.map((kind) => t(`tidy.${kind}`)).join(', '),
-          })}
-        >
-          <Button
-            size="sm"
-            variant="default"
-            onClick={() => replaceAll(tidySource(value).source)}
-          >
-            {t('editor.tidyNow')}
-          </Button>
-        </Notice>
-      )}
-      {(missingTitle || song.warnings.length > 0) && (
-        <Alert
-          variant="default"
-          icon={<IconAlertTriangle size={18} className={classes.warningIcon} />}
-          title={t('editor.warnings')}
-          className={classes.notice}
-        >
-          <ul className={classes.warnings}>
-            {missingTitle && (
-              <li>
-                <Text size="sm">{t('editor.noTitle')}</Text>
-              </li>
-            )}
-            {song.warnings.map((w, i) => (
-              <li key={i}>
-                <UnstyledButton
-                  onClick={() => goToLine(w.line)}
-                  className={classes.warning}
-                >
-                  <Text size="sm" span fw={500}>
-                    {t('editor.line', { line: w.line })}:
-                  </Text>{' '}
-                  <Text size="sm" span>
-                    {t(`parse.${w.code}`, w)}
-                  </Text>
-                </UnstyledButton>
-              </li>
-            ))}
-          </ul>
-        </Alert>
-      )}
       <Autocomplete
         label={t('editor.artist')}
         description={t('editor.artistHint')}
@@ -476,39 +520,47 @@ export function ChordProEditor({
         </>
       )}
       {/* The bar stays on screen, so a long song never hides the buttons. */}
-      <Group justify="flex-end" gap="xs" className={classes.actions}>
-        {actions}
-      </Group>
+      <div className={classes.actions}>
+        {nextStep}
+        <Group justify="flex-end" gap="xs">
+          {typeof actions === 'function' ? actions({ offerOpen }) : actions}
+        </Group>
+      </div>
     </Stack>
   );
 }
 
+type Step = 'stale' | 'convert' | 'arrange' | 'warnings' | 'restored' | 'tidy' | 'paste';
+
 /**
- * A line of advice with its buttons beside it, or under it when it wraps. The icon and the
- * first line of text sit level with the buttons' middle, either way.
+ * The editor's next step, in the bar at the bottom (D185): what it says and its buttons, beside
+ * it or under it when it wraps; a warning's list under its count.
  */
-function Notice({
+function NextStep({
   icon,
   text,
+  tone,
   children,
 }: {
   icon: ReactNode;
   text: string;
+  tone?: 'warning';
   children: ReactNode;
 }) {
   return (
-    <Alert
-      variant="default"
-      icon={icon}
-      className={classes.notice}
-      classNames={{ icon: classes.noticeIcon }}
-    >
-      <Group justify="space-between" align="flex-start" gap="xs">
-        <Text size="sm" className={classes.noticeText}>
-          {text}
-        </Text>
-        <Group gap="xs">{children}</Group>
+    <div className={classes.step} data-tone={tone} role="status">
+      <Group gap="xs" wrap="nowrap" align="flex-start">
+        <span className={classes.stepIcon} aria-hidden>
+          {icon}
+        </span>
+        <Group gap="xs" justify="space-between" flex={1} align="flex-start">
+          <Text size="sm" className={classes.stepText}>
+            {text}
+          </Text>
+          {tone === 'warning' ? null : <Group gap="xs">{children}</Group>}
+        </Group>
       </Group>
-    </Alert>
+      {tone === 'warning' && <div className={classes.stepList}>{children}</div>}
+    </div>
   );
 }
