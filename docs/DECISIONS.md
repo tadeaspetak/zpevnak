@@ -961,7 +961,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   note keeps its neutral tint (D139), so the two never read alike, and the chords, words and
   „Refrén“ on it pass AA in both schemes (the theme's spec). A playlist's songs sit on one card
   (`Paper`), like a set list. Home's card (`HintCard`) carries the icon's pick, faint and tilted
-  behind its text.
+  behind its text. _The chorus is back on its rule: D177._
 - **D174. No key in the lists** (the owner's call, 2026-12-18, on seeing D172 built; replaces
   D172's pick, keeps its darker red). A list shows what a song is, not how to play it: the key
   only matters once someone plays, and the song view says it there (and a playlist's own key,
@@ -981,3 +981,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   queue's count sits on its icon's corner rather than the button's, where it fell between two
   buttons, and is read as it shows, „6 ke kontrole“. Header buttons don't clip what stands out
   of them.
+- **D177. The chorus keeps its rule** (the owner's call, 2026-12-18, on the live song; replaces
+  D173's tint, keeps D122). A chorus is set apart by the orange rule down its side and an
+  indent, as before: a tint behind it was too much on the song, and notes on it sat on two
+  tints. A playlist's card and the pick behind home's card stay (D173).
