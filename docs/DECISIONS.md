@@ -1014,3 +1014,9 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   pick with the „i“ in place of the round info icon: it says something about how Zpěvňák works,
   and leads to „O Zpěvňáku“. The icon sits level with the first line of the words, the notice on
   one line or wrapped, and an editor's „Zkontrolovat“ wraps under the words, not under the icon.
+- **D182. A page reached by a link starts at its top** (the owner's call, 2026-12-18: „O
+  Zpěvňáku“ opened from far down a page opened as far down). The router keeps the window's
+  scroll, so the app resets it on every new page (`useNewPageAtTop`), except on the browser's
+  back and forward, which mean to return, and for a link to a part of a page (`#schvaleni`),
+  which the page scrolls to itself. A song still starts at its title when the next one opens
+  (`SongPage`).

@@ -6,6 +6,7 @@ import { syncCatalog } from './data/catalog.ts';
 import { openSearch } from './data/omnibox.ts';
 import { useKeys } from './hooks/useKeys.ts';
 import { useMe } from './hooks/useMe.ts';
+import { useNewPageAtTop } from './hooks/useNewPageAtTop.ts';
 import { AboutPage } from './pages/AboutPage.tsx';
 import { AccountPage, NotesRedirect } from './pages/AccountPage.tsx';
 import {
@@ -45,6 +46,7 @@ function useCatalogSync() {
 
 export function App() {
   useCatalogSync();
+  useNewPageAtTop();
   const { pathname } = useLocation();
   // "/" searches from anywhere; on the overview, its own search box takes it instead.
   useKeys(
