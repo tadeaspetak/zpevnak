@@ -39,7 +39,9 @@ export function NewSongPage() {
   const [params] = useSearchParams();
   const { playlists } = useCatalog();
   const playlist = playlists.get(Number(params.get('playlist')));
-  const template = t('editor.template', { songTitle: params.get('title') ?? '' });
+  // Empty, the example only the box's placeholder (D186); from a search, its title.
+  const searched = params.get('title')?.trim();
+  const template = searched ? `{title: ${searched}}\n\n` : '';
   const draft = useDraft('new', template);
   const source = draft.source ?? template;
   const editor = useRef<ChordProEditorHandle>(null);

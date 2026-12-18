@@ -71,7 +71,11 @@ type Props = {
    * (D183): taking the current version throws the draft away, keeping it saves over the newer.
    */
   staleDraft?: { onTakeCurrent: () => void; onKeep: () => void };
-  /** A new song's example: while it's untouched, the editor says a song can just be pasted. */
+  /**
+   * A new song: the text it starts with (empty, or a search's title line, D186). While it's
+   * untouched, the box shows the example as its placeholder and the bar says a song can just be
+   * pasted.
+   */
   template?: string;
   ref?: Ref<ChordProEditorHandle>;
 };
@@ -125,16 +129,12 @@ export function ChordProEditor({
     () => (keepArrangement ? [] : arrangeSong(deferred).changes),
     [keepArrangement, deferred],
   );
-  // Not on the untouched template: nobody has had a chance to fill it in yet.
-  // Nor on an emptied one: it was cleared to paste a song in.
+  // A new song nobody has written into yet: nothing to warn about, an example to show.
   const untouched = template !== undefined && value === template;
   // Not while the paste is still offered for converting: converting finds the title itself.
   const missingTitle =
     !song.meta.title?.trim() &&
-    (titleAsked ||
-      (!offerConversion &&
-        deferred.trim() !== '' &&
-        deferred !== t('editor.template', { songTitle: '' })));
+    (titleAsked || (!offerConversion && !untouched && deferred.trim() !== ''));
 
   const goToLine = (line: number) => {
     setView('source');
@@ -253,6 +253,10 @@ export function ChordProEditor({
   const source = (
     <Textarea
       ref={textarea}
+      // The example, faint, until something is written: nothing to clear before a paste (D186).
+      placeholder={
+        template !== undefined ? t('editor.template', { songTitle: '' }) : undefined
+      }
       aria-label={t('editor.source')}
       value={value}
       onChange={(e) => onChange(e.currentTarget.value)}
@@ -429,11 +433,7 @@ export function ChordProEditor({
         );
       case 'paste':
         return (
-          <NextStep icon={<IconClipboardText size={18} />} text={t('editor.pasteHint')}>
-            <Button size="sm" variant="default" onClick={() => replaceAll('')}>
-              {t('editor.clearTemplate')}
-            </Button>
-          </NextStep>
+          <NextStep icon={<IconClipboardText size={18} />} text={t('editor.pasteHint')} />
         );
       default:
         return null;
@@ -545,7 +545,7 @@ function NextStep({
   icon: ReactNode;
   text: string;
   tone?: 'warning';
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <div className={classes.step} data-tone={tone} role="status">

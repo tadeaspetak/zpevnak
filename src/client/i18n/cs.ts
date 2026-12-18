@@ -414,8 +414,7 @@ export const cs = {
   'editor.takeCurrent': 'Vzít aktuální verzi',
   'editor.convertOffer': 'Vypadá to na akordy nad textem. Převést je do ChordPro?',
   'editor.pasteHint':
-    'Máš písničku s akordy nad textem, třeba z jiného webu? Smaž vzor a vlož ji sem, převedeme ji.',
-  'editor.clearTemplate': 'Smazat vzor',
+    'Vlož sem písničku s akordy, třeba z jiného webu, a převedeme ji. Nebo ji napiš podle vzoru.',
   'editor.convert': 'Převést',
   'editor.keepAsIs': 'Nechat',
   'editor.tidyOnSave': 'Při uložení se zápis uklidí: {changes}.',

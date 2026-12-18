@@ -419,8 +419,7 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.convertOffer':
     'This looks like chords above the lyrics. Convert them to ChordPro?',
   'editor.pasteHint':
-    'Got a song with chords above the lyrics, say from another site? Clear the example and paste it here; we’ll convert it.',
-  'editor.clearTemplate': 'Clear the example',
+    'Paste a song with chords here, from another site if you like, and we’ll convert it. Or write it following the example.',
   'editor.convert': 'Convert',
   'editor.keepAsIs': 'Keep as is',
   'editor.tidyOnSave': 'Saving tidies how it’s written: {changes}.',

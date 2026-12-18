@@ -309,7 +309,7 @@ From the first UX walk of the song view and a playlist session (2026-11-10): _In
   warned about. The buttons sit in a bar that stays on screen. The cheat sheet is four examples,
   each with what it does. A search that finds nothing offers "Přidat „…“ jako novou písničku",
   started with that title; from a playlist's song picker the new song goes into the playlist
-  too. `/new` waits to know who is signed in before sending anyone to log in. (2026-11-10)
+  too. `/new` waits to know who is signed in before sending anyone to log in. (2026-11-10) _A new song starts empty, the example its placeholder: D186._
 - **D99. Side by side, the editor's panes are as tall as the window** and scroll on their own;
   the preview shows the section the caret is in, moving only when it is out of sight. On a
   phone, unchanged: one at a time, and the page scrolls. (2026-11-10)
@@ -1049,3 +1049,10 @@ adding-a-song.md`). „Převést“ tidies in the same step, as the old songbook
   the page's own buttons step back to the default look. Not a toast: a toast times out and would
   compete with the undo toasts (D147). A paste still offered for converting dims the preview,
   which says the song will show there once converted. The page's main button is `md`.
+- **D186. A new song starts empty** (the owner's call, 2026-12-18, from the UX walk;
+  `.planning/ongoing/adding-a-song.md`; replaces D98's template). /new opens on an empty box,
+  the example („{title: }, {artist: }, {key: }, a verse and a chorus“) only its faint
+  placeholder: nothing to clear before a paste, and a paste can't land inside the example. From a
+  search that found nothing it starts with the title line alone. The bar says „Vlož sem písničku
+  s akordy, třeba z jiného webu, a převedeme ji. Nebo ji napiš podle vzoru.“ until something is
+  written; a song not yet written into isn't warned about.

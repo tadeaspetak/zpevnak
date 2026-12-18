@@ -136,11 +136,11 @@ describe('ChordProEditor', () => {
     expect(screen.getByRole('button', { name: 'Uklidit hned' })).toBeTruthy();
   });
 
-  it('says nothing about tidying a tidy song, nor the template', () => {
+  it('says nothing about tidying a tidy song, nor an empty new one', () => {
     open('{title: Píseň}\n[C]la la [G]la lo\n');
     expect(screen.queryByRole('button', { name: 'Uklidit hned' })).toBeNull();
     cleanup();
-    open(cs['editor.template'].replace('{songTitle}', ''));
+    open('', '');
     expect(screen.queryByRole('button', { name: 'Uklidit hned' })).toBeNull();
   });
 
@@ -151,9 +151,8 @@ describe('ChordProEditor', () => {
     ).toBeTruthy();
   });
 
-  it('warns nothing about the untouched template, until a save asks for the title', () => {
-    const template = cs['editor.template'].replace('{songTitle}', '');
-    open(template);
+  it('warns nothing about a new song not yet written into, until a save asks for the title', () => {
+    open('', '');
     expect(screen.queryByText(/Doplň název/)).toBeNull();
     act(() => {
       handle.current?.checkTitle();
@@ -170,21 +169,19 @@ describe('ChordProEditor', () => {
     expect(handle.current?.checkTitle()).toBe(true);
   });
 
-  it('says a song can just be pasted, and clears the example for it', () => {
-    const template = cs['editor.template'].replace('{songTitle}', '');
-    const source = open(template, template);
-    expect(screen.getByText(/Smaž vzor a vlož ji sem/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Smazat vzor' }));
-    expect(source.value).toBe('');
-    // Emptied to paste into: no warning about a missing title yet.
-    expect(screen.queryByText(/Doplň název/)).toBeNull();
-    expect(screen.queryByText(/Smaž vzor a vlož ji sem/)).toBeNull();
+  it('starts a new song empty, the example as its placeholder, and says a song can be pasted (D186)', () => {
+    const source = open('', '');
+    expect(source.placeholder).toBe(cs['editor.template'].replace('{songTitle}', ''));
+    expect(screen.getByText(/Vlož sem písničku s akordy/)).toBeTruthy();
+    fireEvent.change(source, { target: { value: '{title: Píseň}\nla la' } });
+    expect(screen.queryByText(/Vlož sem písničku s akordy/)).toBeNull();
   });
 
-  it('says nothing about pasting once the example has been written into', () => {
-    const template = cs['editor.template'].replace('{songTitle}', '');
-    open(`${template}la`, template);
-    expect(screen.queryByText(/Smaž vzor a vlož ji sem/)).toBeNull();
+  it('starts a song from a search with its title, nothing else to clear', () => {
+    const source = open('{title: Kočky}\n\n', '{title: Kočky}\n\n');
+    expect(screen.getByText(/Vlož sem písničku s akordy/)).toBeTruthy();
+    expect(screen.queryByText(/Doplň název/)).toBeNull();
+    expect(source.value).toBe('{title: Kočky}\n\n');
   });
 });
 

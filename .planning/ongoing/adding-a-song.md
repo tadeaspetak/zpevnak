@@ -1,8 +1,8 @@
 # Adding and editing a song: safe, clear, one step at a time
 
 **State:** ongoing. Agreed with Tadeáš on 2026-12-18 ("1, 1, 1") after the UX walk of the same
-day (`.ux-walk/report-editor-2026-12-18.html`, handover beside it). Phases 1 and 2 built (D183,
-D184, D185); phase 1 is live.
+day (`.ux-walk/report-editor-2026-12-18.html`, handover beside it). Phases 1–3 built (D183–D186);
+phase 1 is live.
 
 ## Why
 
@@ -55,7 +55,8 @@ mixed the song into it.
    the strip too, so nothing waits at the top. `actions` may be a function that hears
    `offerOpen`. The preview dims while a paste waits to be converted.
 
-3. **Starting empty** (C1): the empty box with the example as placeholder; a paste fills it.
+3. **Starting empty** (built, D186) (C1): the empty box with the example as placeholder; a paste
+   fills it.
 4. **The details, reordered** (F4/B1): Název and Tónina fields, one row at 1280, folded under the
    text on a phone, the notes behind „?“.
 
