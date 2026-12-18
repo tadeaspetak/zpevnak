@@ -54,7 +54,7 @@ export const cs = {
   'about.source': 'Zdroják na GitHubu',
   'about.contact': 'Pošli mi sovu',
   'about.link': 'O Zpěvňáku',
-  'about.more': 'Víc o Zpěvňáku',
+  'about.more': 'Více o Zpěvňáku',
   'about.title': 'O Zpěvňáku',
   'about.intro':
     'Zpěvňák je zpěvník pro společné hraní: písničky s akordy, které otevřeš na mobilu nebo tabletu.',
@@ -159,7 +159,6 @@ export const cs = {
   'song.lastInPlaylist': 'Poslední v playlistu',
   'song.unverifiedNote':
     'Tuhle písničku zatím neschválil žádný editor, může v ní být chyba.',
-  'song.unverifiedWhat': 'Co to znamená?',
   'song.review': 'Zkontrolovat',
   'notes.title': 'Moje poznámky',
   'notes.none':

@@ -157,7 +157,6 @@ export const en: Record<keyof typeof cs, string> = {
   'song.nextUp': 'Next: {title}',
   'song.lastInPlaylist': 'Last in the playlist',
   'song.unverifiedNote': 'No editor has approved this song yet, so it may have mistakes.',
-  'song.unverifiedWhat': 'What does that mean?',
   'song.review': 'Review',
   'notes.title': 'My notes',
   'notes.none':

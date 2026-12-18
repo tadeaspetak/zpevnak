@@ -54,7 +54,7 @@ export function SongStatusBanner({
               inherit
               underline="always"
             >
-              {t('song.unverifiedWhat')}
+              {t('about.more')}
             </Anchor>
           </Text>
           {reviewTo && (

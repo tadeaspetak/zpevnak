@@ -36,7 +36,7 @@ describe('LogInPage and SignUpPage: why an account', () => {
     renderApp(<SignUpPage />, { path: '/signup' });
     expect(screen.getByText(/Účet potřebuješ/)).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: 'Víc o Zpěvňáku' }).getAttribute('href'),
+      screen.getByRole('link', { name: 'Více o Zpěvňáku' }).getAttribute('href'),
     ).toBe('/about');
   });
 });

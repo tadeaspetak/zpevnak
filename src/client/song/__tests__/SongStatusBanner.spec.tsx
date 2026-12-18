@@ -27,7 +27,7 @@ describe('SongStatusBanner: from an unchecked song to its review (D121)', () => 
     renderApp(<SongStatusBanner song={pending} />);
     expect(screen.getByText(/zatím neschválil žádný editor/)).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: 'Co to znamená?' }).getAttribute('href'),
+      screen.getByRole('link', { name: 'Více o Zpěvňáku' }).getAttribute('href'),
     ).toBe('/about#schvaleni');
     expect(screen.queryByRole('link', { name: 'Zkontrolovat' })).toBeNull();
   });

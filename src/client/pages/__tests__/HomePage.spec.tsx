@@ -81,7 +81,7 @@ describe('HomePage: a first visit', () => {
     expect(screen.getByText(INTRO)).toBeTruthy();
     expect(screen.queryByText(INSTALL)).toBeNull();
     expect(
-      screen.getByRole('link', { name: 'Víc o Zpěvňáku' }).getAttribute('href'),
+      screen.getByRole('link', { name: 'Více o Zpěvňáku' }).getAttribute('href'),
     ).toBe('/about');
 
     fireEvent.click(screen.getByRole('button', { name: 'Skrýt' }));

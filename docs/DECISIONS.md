@@ -985,3 +985,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   D173's tint, keeps D122). A chorus is set apart by the orange rule down its side and an
   indent, as before: a tint behind it was too much on the song, and notes on it sat on two
   tints. A playlist's card and the pick behind home's card stay (D173).
+- **D178. „Více o Zpěvňáku“, one link everywhere** (the owner's call, 2026-12-18; refines
+  D167). An unapproved song's banner no longer asks „Co to znamená?“: the link led to the whole
+  „O Zpěvňáku“ page, which read as the wrong answer. It says „Více o Zpěvňáku“ and still lands on
+  the part about approval; home's card and the login and sign-up pages say the same (it was
+  „Víc o Zpěvňáku“ there). (`about.more`)

@@ -18,7 +18,7 @@ import { useInstall } from '../data/install.ts';
 import { useI18n } from '../i18n/index.tsx';
 import classes from './AboutPage.module.css';
 
-/** Where "Co to znamená?" under an unapproved song leads (`url.about('approval')`). */
+/** Where „Více o Zpěvňáku“ under an unapproved song leads (`url.about('approval')`). */
 const APPROVAL = 'schvaleni';
 
 /**
