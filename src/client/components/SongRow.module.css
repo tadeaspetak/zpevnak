@@ -21,3 +21,10 @@
   margin-top: 2px;
   color: var(--brand-text);
 }
+
+/* A song's, a playlist's or a tag's name, as a songbook's index prints it (D171). */
+.name {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}

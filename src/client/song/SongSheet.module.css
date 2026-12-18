@@ -19,10 +19,11 @@
 }
 
 .title {
-  font-size: 1.35em;
+  font-family: var(--font-serif);
+  font-size: 1.4em;
   line-height: 1.2;
   margin: 0;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .private {

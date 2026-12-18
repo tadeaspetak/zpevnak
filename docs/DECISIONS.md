@@ -937,3 +937,12 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   (D169). Production's songs all carry the line since 2026-12-18, written as each read before;
   those with neither B nor H say german (it reads the same), and Prachovské skály, the one song
   whose B7 the guess reads as B♭7, was left to the owner.
+- **D171. A songbook's paper and type** (the owner's call on mockup A, 2026-12-18;
+  `.planning/ongoing/a-songbook-look.md`; keeps D61 and D103). The page is a warm off-white
+  (`PAPER.page`), cards and inputs a lighter warm white (`PAPER.card`, `--card-bg`), and
+  Mantine's greys are replaced by warm ones, so every rule, border and dimmed line belongs to
+  the same paper; dark mode is a warm brown-black. Literata, self-hosted (upright, Latin sets
+  only, about 95 kB, kept offline by the service worker), sets headings, the app's name, a
+  song's title on its sheet and the names in lists (songs, playlists, tags); body text, second
+  lines and lyrics stay in the system's sans. The pick from the icon stands beside „Zpěvňák“ on
+  home. Orange stays the one colour (D61), and the contrast spec checks the new paper.

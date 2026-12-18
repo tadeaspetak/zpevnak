@@ -1,6 +1,6 @@
 /**
  * `yarn ux:probe --url <path> [--email <persona>] [--click <selector>]… [--widths 390,1280 | --reflow]
- *  [--locales cs,en] [--base http://localhost:3100] [--out .ux-walk]`
+ *  [--locales cs,en] [--scheme light|dark] [--base http://localhost:3100] [--out .ux-walk]`
  *
  * Measures one state of one page the way the `ux` agent does: as one persona, at a phone
  * and a laptop width, in both languages. Writes a screenshot and the probe results per
@@ -25,6 +25,8 @@ const OPTIONS = {
   widths: { type: 'string' },
   reflow: { type: 'boolean', default: false },
   locales: { type: 'string', default: 'cs,en' },
+  // The app follows the device's light or dark setting until one is chosen in its settings.
+  scheme: { type: 'string', default: 'light' },
   click: { type: 'string', multiple: true, default: [] as string[] },
   out: { type: 'string', default: '.ux-walk' },
 } satisfies ParseArgsOptionsConfig;
@@ -176,6 +178,7 @@ async function main(args: string[]): Promise<number> {
       const context = await browser.newContext({
         viewport: viewportFor(390),
         baseURL: values.base,
+        colorScheme: values.scheme === 'dark' ? 'dark' : 'light',
       });
       // The app reads its language from localStorage before anything renders.
       await context.addInitScript((l) => {

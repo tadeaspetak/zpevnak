@@ -14,5 +14,6 @@
     "tests/**/*.ts",
     ".claude/**/*.ts"
   ],
-  "ignore": ["tests/ux-walk/probes.ts"]
+  "ignore": ["tests/ux-walk/probes.ts"],
+  "ignoreDependencies": ["@fontsource-variable/literata"]
 }

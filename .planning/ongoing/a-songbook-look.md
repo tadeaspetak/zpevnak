@@ -1,7 +1,7 @@
 # A songbook's look
 
-**State:** next. Direction A chosen by Tadeáš on 2026-12-18, with B's key in a pick and Literata (mockups in
-`.ux-walk/mocks/design.html`, not kept in git). Not started.
+**State:** ongoing. Phase 1 shipped (D171). Direction A chosen by Tadeáš on 2026-12-18, with B's key in a pick and Literata (mockups in
+`.ux-walk/mocks/design.html`, not kept in git).
 
 ## Why
 
@@ -36,8 +36,14 @@ built around playing.
 
 ## Phases
 
-1. **Paper and type** (`theme.ts`, the font, `PageHeader`, the logo in home's header): every page
-   at once, nothing moves.
+1. **Paper and type** (shipped, D171) (`theme.ts`, the font, `PageHeader`, the logo in home's
+   header): every page at once, nothing moves.
+
+   **As built:** the greys themselves are warmed (Mantine's `gray` and `dark` tuples), not only
+   the page, so rules and borders match without touching a component. Names in lists are in
+   the serif too (`.name` in `SongRow.module.css`), as the mockup had them. `yarn ux:probe`
+   gained `--scheme dark`.
+
 2. **Key in a pick** (`SongRow` or wherever rows are drawn; the key from `songText`).
 3. **Cards and the chorus:** home's card watermark, the playlist's card, the chorus panel.
 

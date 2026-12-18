@@ -32,7 +32,7 @@ export function PlaylistRow({
         <IconPlaylist size={20} className={classes.playlistIcon} />
         <Box flex={1} miw={0}>
           <Group gap={6} wrap="nowrap">
-            <Text fw={600} truncate>
+            <Text truncate className={classes.name}>
               {playlist.name}
             </Text>
             <VisibilityMark visibility={visibility} />

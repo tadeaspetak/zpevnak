@@ -75,7 +75,7 @@ export function SongLabel({
   return (
     <Box flex={1} miw={0}>
       <Group gap={6} wrap="nowrap">
-        <Text fw={600} truncate>
+        <Text truncate className={classes.name}>
           {song.title}
         </Text>
         <StatusBadge status={song.status} />

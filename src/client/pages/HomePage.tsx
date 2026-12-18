@@ -127,6 +127,8 @@ export function HomePage() {
           <Group justify="space-between" wrap="nowrap" mb="xs">
             <Group gap="xs" wrap="nowrap">
               <Title order={1} size="h3" className={classes.brand}>
+                {/* The pick from the icon (D171): the app's name, not a picture of it. */}
+                <img src="/favicon.svg" alt="" className={classes.logo} />
                 {t('app.name')}
               </Title>
               {!online && (

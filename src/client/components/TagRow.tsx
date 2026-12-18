@@ -19,7 +19,7 @@ export function TagRow({ tag, active }: { tag: Tag; active?: boolean }) {
       <Group gap="sm" wrap="nowrap" align="flex-start">
         <IconTag size={20} className={classes.tagIcon} />
         <Box flex={1} miw={0}>
-          <Text fw={600} truncate>
+          <Text truncate className={classes.name}>
             {tag.name}
           </Text>
           <Text size="sm" c="dimmed" truncate>

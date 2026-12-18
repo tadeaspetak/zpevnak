@@ -5,6 +5,7 @@ import {
   createTheme,
   type MantineColorsTuple,
   Modal,
+  Paper,
   Tooltip,
   defaultVariantColorsResolver,
   type CSSVariablesResolver,
@@ -49,13 +50,51 @@ const BRAND: MantineColorsTuple = [
   '#7c2d12',
 ];
 
+/**
+ * A songbook's paper (D171): the page a warm off-white rather than white, cards a shade lighter
+ * so they lift off it. The greys are warmed to match, so every rule, border and dimmed line
+ * belongs to the same paper; dark mode is a warm brown-black rather than Mantine's blue-grey.
+ */
+export const PAPER = { page: '#fbf6ee', card: '#fffdf9' };
+
+const WARM_GRAY: MantineColorsTuple = [
+  '#f8f3ec',
+  '#f1e9de',
+  '#e7dccd',
+  '#d9cbb9',
+  '#bfae9a',
+  '#9c8c79',
+  '#7d6e5e',
+  '#62564a',
+  '#463c33',
+  '#2b231c',
+];
+
+const WARM_DARK: MantineColorsTuple = [
+  '#e6dfd6',
+  '#c4b9ad',
+  '#978b7e',
+  '#6f655a',
+  '#4c443c',
+  '#3a332d',
+  '#2b2621',
+  '#1f1b17',
+  '#181512',
+  '#110e0c',
+];
+
+/** Headings, the app's name and song titles; everything else stays in the system's sans. */
+const SERIF = 'Literata, "Iowan Old Style", Charter, Georgia, serif';
+
 export const theme = createTheme({
   // Replaces Mantine's orange, so `color="orange"` and the primary colour are the same thing.
-  colors: { orange: BRAND },
+  colors: { orange: BRAND, gray: WARM_GRAY, dark: WARM_DARK },
+  black: WARM_GRAY[9],
   primaryColor: 'orange',
   primaryShade: { light: 7, dark: 7 },
   fontFamily:
     'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  headings: { fontFamily: SERIF, fontWeight: '650' },
   defaultRadius: 'md',
   cursorType: 'pointer',
   variantColorResolver,
@@ -77,6 +116,8 @@ export const theme = createTheme({
       // ring of a button inside one ("Převést", "Opravit").
       styles: { message: { overflow: 'visible' } },
     }),
+    // Cards lift off the paper: a shade lighter than the page (D171).
+    Paper: Paper.extend({ styles: { root: { backgroundColor: 'var(--card-bg)' } } }),
     // A dialog's subject is its title: a heading, not body text.
     Modal: Modal.extend({
       styles: {
@@ -95,8 +136,8 @@ export const theme = createTheme({
   },
 });
 
-/** Secondary text on dark: between Mantine's dark.2 (too faint) and dark.1 (nearly the text). */
-export const DARK_DIMMED = '#9a9a9a';
+/** Secondary text on dark: between dark.2 (too faint) and dark.1 (nearly the text), warm. */
+export const DARK_DIMMED = '#a89c8f';
 
 /**
  * The brand colour as text, chords included: the filled shade on light, a lighter one on dark
@@ -105,8 +146,12 @@ export const DARK_DIMMED = '#9a9a9a';
  * from the song, never the chords' orange.
  */
 export const cssVariablesResolver: CSSVariablesResolver = (t) => ({
-  variables: { '--chord-color': 'var(--brand-text)' },
+  variables: { '--chord-color': 'var(--brand-text)', '--font-serif': SERIF },
   light: {
+    '--mantine-color-body': PAPER.page,
+    '--card-bg': PAPER.card,
+    // Inputs and default buttons: the card's paper, not a white that glares on the page.
+    '--mantine-color-default': PAPER.card,
     '--brand-text': t.colors.orange[7],
     '--mantine-color-dimmed': t.colors.gray[7],
     '--modal-header-bg': t.colors.gray[0],
@@ -115,6 +160,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (t) => ({
     '--note-flash': t.colors.gray[3],
   },
   dark: {
+    '--card-bg': t.colors.dark[6],
     '--brand-text': t.colors.orange[4],
     // Mantine's dark.2 is 4.0:1 on the dark body; this passes on cards and modals too.
     '--mantine-color-dimmed': DARK_DIMMED,

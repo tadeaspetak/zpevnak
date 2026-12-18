@@ -174,7 +174,8 @@ How a song's ChordPro is laid out, so songs read alike (the first pass: 2026-11-
   first. Adding, editing and reviewing songs happens mostly on wider screens: check 1280 px too.
 - **Theme first, then one shared component (D105).** A default that holds everywhere goes in
   `src/client/theme.ts` (`ActionIcon` subtle grey, `Badge` neutral, `Alert` grey, a `Modal`
-  header tinted and ruled); what a theme can't do gets one component, not a copy per page:
+  header tinted and ruled; the warm paper, `PAPER` and warmed greys, and Literata for headings
+  and names, `var(--font-serif)`, D171); what a theme can't do gets one component, not a copy per page:
   `IconButton` (an icon with its tooltip and name; `labelled`: the name beside it from 768 px up, D168), `ConfirmModal`, `showUndoToast`, `InstallButton` (D141), `HintCard` (home's one card at a time, D167), `SongLabel`, `PageLoader`, `QrCode` (D155), `PlaylistVisibilityField` (D156),
   `SettingsButton` (every setting, and "Načíst novinky", on every page). Breakpoints are the theme's: `useWide`,
   `usePhone` in code, `$mantine-breakpoint-*` in CSS.
