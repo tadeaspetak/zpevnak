@@ -967,3 +967,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   only matters once someone plays, and the song view says it there (and a playlist's own key,
   D131, under the song in the playlist). The icon's pick stays beside the app's name and behind
   home's card (D171, D173).
+- **D175. „O Zpěvňáku“ is an „i“ in the pick** (the owner's call, 2026-12-18; with D174). The
+  footer's link to what the app is carries the icon's pick with an „i“ in it, drawn like the
+  Tabler icons beside it: the one place inside the app where something sits in a pick, so the
+  pick keeps meaning „this is Zpěvňák“. Not on rows, not for keys (D174). (`PickInfoIcon`)

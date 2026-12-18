@@ -1,11 +1,12 @@
 import { Anchor, Group } from '@mantine/core';
-import { IconBrandGithub, IconInfoCircle } from '@tabler/icons-react';
+import { IconBrandGithub } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { url } from '#shared/urls.ts';
 import { mailtoAuthor, REPOSITORY } from '../contact.ts';
 import { useI18n } from '../i18n/index.tsx';
 import classes from './Footer.module.css';
 import { OwlIcon } from './OwlIcon.tsx';
+import { PickInfoIcon } from './PickInfoIcon.tsx';
 
 /** What the app is, where it comes from and how to reach its author. Every page but a song's. */
 export function Footer() {
@@ -15,7 +16,7 @@ export function Footer() {
       <Group gap="lg" justify="center">
         <Anchor component={Link} to={url.about()} size="sm" c="dimmed">
           <Group gap={6} wrap="nowrap">
-            <IconInfoCircle size={16} aria-hidden />
+            <PickInfoIcon size={16} />
             {t('about.link')}
           </Group>
         </Anchor>
