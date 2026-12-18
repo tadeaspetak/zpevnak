@@ -954,7 +954,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   action on a screen (D61). Not in a list being reordered or picked from, where the room is the
   title's, and none for a song without `{key}`, never a placeholder. Named in full to a screen
   reader („Tónina Dm“). Red as text in light mode is a shade darker (`RED_TEXT`), so a rejected
-  song's badge passes AA on the paper. (`KeyPick`, `keyIn`)
+  song's badge passes AA on the paper. (`KeyPick`, `keyIn`) _Dropped before it shipped: D174._
 - **D173. The chorus on a tint, a set list on a card, the pick on home's card** (the owner's
   call on mockup A, 2026-12-18; `.planning/done/a-songbook-look.md`; refines D122). On the song,
   a chorus sits on a warm tint (`--chorus-bg`), indented as before, instead of an orange rule; a
@@ -962,3 +962,8 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   „Refrén“ on it pass AA in both schemes (the theme's spec). A playlist's songs sit on one card
   (`Paper`), like a set list. Home's card (`HintCard`) carries the icon's pick, faint and tilted
   behind its text.
+- **D174. No key in the lists** (the owner's call, 2026-12-18, on seeing D172 built; replaces
+  D172's pick, keeps its darker red). A list shows what a song is, not how to play it: the key
+  only matters once someone plays, and the song view says it there (and a playlist's own key,
+  D131, under the song in the playlist). The icon's pick stays beside the app's name and behind
+  home's card (D171, D173).

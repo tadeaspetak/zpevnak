@@ -256,7 +256,6 @@ export function PlaylistPage() {
                       song={song}
                       to={url.playlistSong(playlist, position)}
                       active={currentPosition === position}
-                      shift={playlist.songKeys[songId]}
                       detail={
                         <SongInPlaylist
                           song={song}

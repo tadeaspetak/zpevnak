@@ -44,31 +44,19 @@ export function byline(artist: string | null, tags: string[]): string | null {
 }
 
 /**
- * The key a song plays in, under `shift` if it has one (a playlist's, D131), as a reader of
- * `notation` spells it (D132): null for a song that names no key.
+ * The key a song is played in under `shift` (a playlist's, D131), as a reader of `notation`
+ * spells it (D132): null for a song that names no key, or no shift at all.
  */
-export function keyIn(
-  song: SongRecord,
-  shift: KeyShift | undefined,
-  notation: NoteSystem,
-): string | null {
-  const { key, pitch, noteSystem } = songText(song);
-  return key
-    ? chordIn(
-        transposeKey(key, semitonesFor(shift, pitch), noteSystem),
-        noteSystem,
-        notation,
-      )
-    : null;
-}
-
-/** The key a playlist moves a song to (D131): null for a song that names no key, or no shift. */
 export function keyUnder(
   song: SongRecord,
   shift: KeyShift | undefined,
   notation: NoteSystem,
 ): string | null {
-  return shiftUnder(song, shift) !== 0 ? keyIn(song, shift, notation) : null;
+  const { key, pitch, noteSystem } = songText(song);
+  const semitones = semitonesFor(shift, pitch);
+  return key && semitones !== 0
+    ? chordIn(transposeKey(key, semitones, noteSystem), noteSystem, notation)
+    : null;
 }
 
 /** How far a playlist's key (D131) moves a song as its text is now: 0 once it's its own key. */
