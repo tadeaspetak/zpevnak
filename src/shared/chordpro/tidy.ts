@@ -11,6 +11,7 @@ import {
   readDirective,
   readLabel,
 } from './parse.ts';
+import { isNotationLine, NOTATION_DIRECTIVE, setNotation } from './notation.ts';
 
 /**
  * What a save changes, by kind, for the editor to say before it happens; in this order, what
@@ -144,6 +145,10 @@ export function tidySource(source: string): Tidied {
     }
 
     switch (name) {
+      // Written as the song is read, so an unknown or second spelling says what it means.
+      case NOTATION_DIRECTIVE:
+        value = song.noteSystem;
+        break;
       case 'metronome':
         mark('tempo');
         if (hasTempo) {
@@ -241,5 +246,14 @@ export function tidySource(source: string): Tidied {
     out.push(tidied);
   }
 
-  return { source: out.join(newline), changes: KINDS.filter((k) => changes.has(k)) };
+  const tidied = out.join(newline);
+  return {
+    // Every song says how it names its chords, as it reads now: a B then means one thing
+    // until someone changes it (D169). Not counted as a change: the editor's field says it.
+    source:
+      tidied.trim() === '' || out.some(isNotationLine)
+        ? tidied
+        : setNotation(tidied, song.noteSystem),
+    changes: KINDS.filter((k) => changes.has(k)),
+  };
 }

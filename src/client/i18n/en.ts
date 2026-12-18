@@ -461,6 +461,11 @@ export const en: Record<keyof typeof cs, string> = {
   'editor.tagsHint':
     'In the song’s text as {tag: Christmas}. Confirm with Enter or a comma.',
   'editor.tagsPlaceholder': 'Christmas, say',
+  'editor.notation': 'Chord names',
+  'editor.notationHint':
+    'In the song’s text as {+notes.system: common}. Decides what a B in the text means: B♭ in Czech notation, B natural in English.',
+  'editor.notationGerman': 'H and B (Czech)',
+  'editor.notationCommon': 'B and Bb (English)',
   'editor.template':
     '{title: {songTitle}}\n{artist: }\n{key: }\n\n{start_of_verse}\n[C]Here is a [G]verse\n{end_of_verse}\n\n{start_of_chorus}\n[F]Here is the [C]chorus\n{end_of_chorus}\n',
 

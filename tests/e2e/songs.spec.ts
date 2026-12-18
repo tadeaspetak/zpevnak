@@ -82,7 +82,8 @@ test('an editor transposes a song and saves it in that key, for everyone (D119)'
 
   await editor.goto(url.editSong(Number(songId)));
   await expect(editor.getByRole('textbox', { name: 'ChordPro' })).toHaveValue(
-    `{title: ${title}}\n{key: C}\n\n[C]la la [F]la [G]lo`,
+    // The save wrote how its chords are named (D169).
+    `{title: ${title}}\n{key: C}\n{+notes.system: common}\n\n[C]la la [F]la [G]lo`,
   );
 });
 

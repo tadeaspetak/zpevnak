@@ -545,7 +545,7 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   (English, the default in English); each song's text keeps its own, and transposition,
   diagrams and the keys named everywhere follow the reader's. The owner's call was "go with H
   for Czech players"; showing rather than rewriting every song also gets a transposed song
-  right (C up a tone is H). (2026-11-24)
+  right (C up a tone is H). (2026-11-24) _Every song states its notation in its text: D169._
 - **D133. A key the playlist plays in is marked, and a change made offline says it waits.** The
   owner's calls after the night's build (2026-11-25). In a playlist with its own key for a song,
   the key control shows the playlist's mark in place of the clef ("Tónina playlistu"). The key's
@@ -919,3 +919,12 @@ pan-y`, and Safari's own gesture stopped): the text reflows instead of spilling 
   unconfirmed account is told on /playlists why it can't make one, with the link again; a
   new playlist's private option reads „Jen ty a parťáci, které pozveš“.
   (`IconButton` `labelled`, `useHeaderLabels`)
+- **D169. Every song says which chord names it uses** (the owner's call, 2026-12-18, after
+  Prachovské skály showed `B7` as H7; `.planning/ongoing/chord-notation.md`; narrows D132).
+  A song's text states its notation: `{+notes.system: german}` (H is B natural, B is B♭) or
+  `{+notes.system: common}` (B and Bb). Every save writes the line as the song reads at that
+  moment (`tidySource`), so a save never changes a sheet, and a B means one thing until someone
+  changes it on purpose: an H added later no longer flips every B. The editor shows it as
+  „Značení akordů“, „H a B (české)“ / „B a Bb (anglické)“, beside Interpret and Štítky; the field
+  and the text follow each other (`setNotation`). The tidy doesn't announce the line: the field
+  says it. Only a text without the line is guessed (D132's rule, for now).

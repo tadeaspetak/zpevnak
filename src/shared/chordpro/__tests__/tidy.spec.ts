@@ -28,6 +28,7 @@ describe('tidySource', () => {
       '{artist: Někdo}',
       '{key: Am}',
       '{tag: Koledy}',
+      '{+notes.system: common}',
       '',
       '{start_of_verse}',
       'la la [Am]la',
@@ -61,6 +62,7 @@ describe('tidySource', () => {
     expect(tidied).toEqual({
       source: text(
         '{title: Lala}',
+        '{+notes.system: common}',
         '',
         '{start_of_verse}',
         'la [D]la',
@@ -79,6 +81,25 @@ describe('tidySource', () => {
     expect(tidySource(source).source).toBe(source);
   });
 
+  it('writes how the song names its chords, as it reads now, so a save never changes it (D169)', () => {
+    // Read as german because of its H: the line keeps it so when the H goes.
+    expect(tidySource(text('{title: Lala}', '[H7]la [B]la')).source).toBe(
+      text('{title: Lala}', '{+notes.system: german}', '[H7]la [B]la'),
+    );
+    expect(tidySource(text('{title: Lala}', '[B7]la')).source).toBe(
+      text('{title: Lala}', '{+notes.system: common}', '[B7]la'),
+    );
+    // Another app's name for the same system, or one nobody knows, says what it is read as.
+    expect(tidySource(text('{+notes.system: scandinavian}', '[B]la')).source).toBe(
+      text('{+notes.system: german}', '[B]la'),
+    );
+    expect(tidySource(text('{+notes.system: solfege}', '[H]la')).source).toBe(
+      text('{+notes.system: german}', '[H]la'),
+    );
+    // Nothing to say it of yet.
+    expect(tidySource('').source).toBe('');
+  });
+
   it('takes out other apps’ settings and SongBook’s highlight marks', () => {
     expect(
       tidySource(
@@ -89,7 +110,10 @@ describe('tidySource', () => {
           'my [G]{soh}la{eoh} la',
         ),
       ),
-    ).toEqual({ source: text('{title: Lala}', 'my [G]la la'), changes: ['otherApp'] });
+    ).toEqual({
+      source: text('{title: Lala}', '{+notes.system: common}', 'my [G]la la'),
+      changes: ['otherApp'],
+    });
   });
 
   it('writes short forms out', () => {
@@ -99,6 +123,7 @@ describe('tidySource', () => {
       source: text(
         '{title: Lala}',
         '{key: G}',
+        '{+notes.system: common}',
         '{start_of_chorus}',
         '[G]la',
         '{end_of_chorus}',
@@ -112,7 +137,12 @@ describe('tidySource', () => {
     expect(
       tidySource(text('{ci: pomalu}', '{comment_box: 2x}', '{highlight: stop}')),
     ).toEqual({
-      source: text('{comment: pomalu}', '{comment: 2x}', '{comment: stop}'),
+      source: text(
+        '{+notes.system: common}',
+        '{comment: pomalu}',
+        '{comment: 2x}',
+        '{comment: stop}',
+      ),
       changes: ['commentStyle'],
     });
   });
@@ -120,20 +150,32 @@ describe('tidySource', () => {
   it('drops a subtitle that repeats the artist, the same artists joined too', () => {
     expect(
       tidySource(text('{title: Lala}', '{subtitle: Někdo}', '{artist: Někdo}')).source,
-    ).toBe(text('{title: Lala}', '{artist: Někdo}'));
+    ).toBe(text('{title: Lala}', '{artist: Někdo}', '{+notes.system: common}'));
     expect(
       tidySource(
         text('{title: Lala}', '{st: Někdo & Jiný}', '{artist: Někdo}', '{artist: Jiný}'),
       ).source,
-    ).toBe(text('{title: Lala}', '{artist: Někdo}', '{artist: Jiný}'));
+    ).toBe(
+      text(
+        '{title: Lala}',
+        '{artist: Někdo}',
+        '{artist: Jiný}',
+        '{+notes.system: common}',
+      ),
+    );
   });
 
   it('makes a subtitle standing for the artist the artist, and keeps a real one', () => {
     expect(tidySource(text('{title: Lala}', '{st: Někdo}'))).toEqual({
-      source: text('{title: Lala}', '{artist: Někdo}'),
+      source: text('{title: Lala}', '{artist: Někdo}', '{+notes.system: common}'),
       changes: ['shortForm', 'subtitle'],
     });
-    const real = text('{title: Lala}', '{subtitle: z filmu Lolo}', '{artist: Někdo}');
+    const real = text(
+      '{title: Lala}',
+      '{subtitle: z filmu Lolo}',
+      '{artist: Někdo}',
+      '{+notes.system: common}',
+    );
     expect(tidySource(real).source).toBe(real);
   });
 
@@ -155,13 +197,16 @@ describe('tidySource', () => {
         '{tag: Folk}',
         '{duration: 3:05}',
         '{tempo: 100}',
+        '{+notes.system: common}',
       ),
       changes: ['meta', 'genre', 'duration', 'tempo'],
     });
     expect(tidySource(text('{tempo: 90}', '{metronome: 100}')).source).toBe(
-      '{tempo: 90}',
+      text('{tempo: 90}', '{+notes.system: common}'),
     );
-    expect(tidySource('{time: 3/4}').source).toBe('{time: 3/4}');
+    expect(tidySource('{time: 3/4}').source).toBe(
+      text('{time: 3/4}', '{+notes.system: common}'),
+    );
   });
 
   it('drops labels that only say what the section is, and keeps the rest', () => {
@@ -177,6 +222,7 @@ describe('tidySource', () => {
       ),
     ).toEqual({
       source: text(
+        '{+notes.system: common}',
         '{start_of_verse}',
         '{start_of_verse}',
         '{start_of_verse}',
@@ -187,6 +233,7 @@ describe('tidySource', () => {
     });
     // Two choruses told apart, an English bridge the sheet wouldn't name: words, not shape.
     const kept = text(
+      '{+notes.system: common}',
       '{start_of_chorus: Refrén 2}',
       '{start_of_bridge: Bridge}',
       '{start_of_intro: Předehra}',
@@ -196,16 +243,26 @@ describe('tidySource', () => {
 
   it('takes markup out of the lyrics, not out of a tab', () => {
     expect(tidySource(text('la <b>la</b> [D]<span color="red">lo</span> <3'))).toEqual({
-      source: 'la la [D]lo <3',
+      source: text('{+notes.system: common}', 'la la [D]lo <3'),
       changes: ['markup'],
     });
-    const tab = text('{start_of_tab}', 'e|--<b>--|', '{end_of_tab}');
+    const tab = text(
+      '{+notes.system: common}',
+      '{start_of_tab}',
+      'e|--<b>--|',
+      '{end_of_tab}',
+    );
     expect(tidySource(tab).source).toBe(tab);
   });
 
   it('writes directives with one space after the colon, unindented, in small letters', () => {
     expect(tidySource(text('{tag:- Pop -}', '  {Key: G}', '{start_of_verse }'))).toEqual({
-      source: text('{tag: - Pop -}', '{key: G}', '{start_of_verse}'),
+      source: text(
+        '{tag: - Pop -}',
+        '{key: G}',
+        '{+notes.system: common}',
+        '{start_of_verse}',
+      ),
       changes: ['writing'],
     });
   });
@@ -226,12 +283,15 @@ describe('tidySource', () => {
   it('leaves what it doesn’t know, comments in the source and line ends as they are', () => {
     const source = text(
       '{title: Lala}',
+      '{+notes.system: common}',
       '# pro mě',
       '{solo: Eb C}',
       '{define-ukulele: C frets 0 0 0 3}',
     );
     expect(tidySource(source).source).toBe(source);
-    expect(tidySource('{t: Lala}\r\nla la').source).toBe('{title: Lala}\r\nla la');
+    expect(tidySource('{t: Lala}\r\nla la').source).toBe(
+      '{title: Lala}\r\n{+notes.system: common}\r\nla la',
+    );
   });
 
   it('is done in one go: a tidy song stays tidy', () => {

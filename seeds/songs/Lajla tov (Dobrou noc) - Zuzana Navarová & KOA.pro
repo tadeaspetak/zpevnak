@@ -1,6 +1,7 @@
 {title: Lajla tov (Dobrou noc)}
 {artist: Zuzana Navarová & KOA}
 {key: Dm}
+{+notes.system: common}
 
 # Aaddb9* = alternative Aaddb9 voicing, used in the bridges.
 {define: Dsus2 base-fret 1 frets x x 0 2 3 0 fingers 0 0 0 2 3 0}

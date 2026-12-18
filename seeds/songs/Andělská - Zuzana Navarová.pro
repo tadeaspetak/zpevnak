@@ -1,6 +1,7 @@
 {title: Andělská}
 {artist: Zuzana Navarová}
 {key: A}
+{+notes.system: german}
 {define: Aadd9 base-fret 1 frets x 0 2 4 2 x}
 {define: Dmaj7/A base-fret 3 frets x 0 2 4 1 x}
 {define: Amaj7 base-fret 2 frets x 0 5 1 x 0}

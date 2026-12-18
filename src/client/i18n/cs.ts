@@ -454,6 +454,11 @@ export const cs = {
   'editor.tags': 'Štítky',
   'editor.tagsHint': 'V textu písničky jako {tag: Vánoční}. Potvrď Enterem nebo čárkou.',
   'editor.tagsPlaceholder': 'Třeba Vánoční',
+  'editor.notation': 'Značení akordů',
+  'editor.notationHint':
+    'V textu písničky jako {+notes.system: german}. Rozhoduje, co znamená B: v českém značení je to B, v anglickém H.',
+  'editor.notationGerman': 'H a B (české)',
+  'editor.notationCommon': 'B a Bb (anglické)',
   'editor.template':
     '{title: {songTitle}}\n{artist: }\n{key: }\n\n{start_of_verse}\n[C]Tady je [G]sloka\n{end_of_verse}\n\n{start_of_chorus}\n[F]Tady je [C]refrén\n{end_of_chorus}\n',
 

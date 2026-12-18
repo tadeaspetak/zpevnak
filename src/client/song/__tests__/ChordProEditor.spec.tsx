@@ -64,7 +64,9 @@ describe('ChordProEditor', () => {
       ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Uklidit hned' }));
-    expect(source.value).toBe('{title: Píseň}\n{tag: Koledy}\n[C]la la\n');
+    expect(source.value).toBe(
+      '{title: Píseň}\n{tag: Koledy}\n{+notes.system: common}\n[C]la la\n',
+    );
     expect(screen.queryByRole('button', { name: 'Uklidit hned' })).toBeNull();
   });
 
@@ -79,7 +81,7 @@ describe('ChordProEditor', () => {
     expect(screen.queryByRole('button', { name: 'Uklidit hned' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Upravit' }));
     expect(source.value).toBe(
-      '{title: Píseň}\n\n{start_of_verse}\n[Am]la la\n{end_of_verse}\n\n{start_of_chorus}\nlo [C]lo\n{end_of_chorus}\n',
+      '{title: Píseň}\n{+notes.system: common}\n\n{start_of_verse}\n[Am]la la\n{end_of_verse}\n\n{start_of_chorus}\nlo [C]lo\n{end_of_chorus}\n',
     );
     expect(screen.queryByRole('button', { name: 'Upravit' })).toBeNull();
   });
@@ -171,6 +173,31 @@ describe('ChordProEditor: tags (D118)', () => {
     fireEvent.change(artist, { target: { value: 'janek ledecky' } });
     act(() => artist.blur());
     expect(source.value).toBe('{title: Píseň}\n{artist: Janek Ledecký}\n\nla la');
+  });
+
+  it('says how the song’s B is read, and writes the choice into the text (D169)', () => {
+    const source = open('{title: Píseň}\n{key: Cm}\n\n[Eb]la [B7]la');
+    // No H anywhere, so B is read as English B natural until told otherwise.
+    expect(screen.getByRole('radio', { name: 'B a Bb (anglické)' })).toHaveProperty(
+      'checked',
+      true,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'H a B (české)' }));
+    expect(source.value).toBe(
+      '{title: Píseň}\n{key: Cm}\n{+notes.system: german}\n\n[Eb]la [B7]la',
+    );
+    expect(screen.getByRole('radio', { name: 'H a B (české)' })).toHaveProperty(
+      'checked',
+      true,
+    );
+    // And back, by the text: the field follows what's typed.
+    fireEvent.change(source, {
+      target: { value: source.value.replace('german', 'common') },
+    });
+    expect(screen.getByRole('radio', { name: 'B a Bb (anglické)' })).toHaveProperty(
+      'checked',
+      true,
+    );
   });
 
   it('writes a tag typed into the tags field into the text, after the header', () => {

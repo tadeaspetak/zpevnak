@@ -4,6 +4,7 @@ import {
   Button,
   Collapse,
   Group,
+  Radio,
   SegmentedControl,
   Stack,
   TagsInput,
@@ -37,6 +38,8 @@ import { parseSong } from '#shared/chordpro/parse.ts';
 import { setTags, spellAsKnown, tagKey, tagsIn } from '#shared/chordpro/tags.ts';
 import { arrangeSong } from '#shared/chordpro/arrange.ts';
 import { artistIn, setArtist } from '#shared/chordpro/artist.ts';
+import type { NoteSystem } from '#shared/chordpro/chord.ts';
+import { setNotation } from '#shared/chordpro/notation.ts';
 import { tidySource } from '#shared/chordpro/tidy.ts';
 import { usePrefs } from '../data/prefs.ts';
 import { useArtists } from '../data/artists.ts';
@@ -98,6 +101,8 @@ export function ChordProEditor({
   // From the text as typed, not the deferred copy: the input must show a tag the moment it's
   // added.
   const tags = useMemo(() => tagsIn(value), [value]);
+  // How B is read (D169), from the text as typed: the field follows a click at once.
+  const notation = useMemo(() => parseSong(value).noteSystem, [value]);
   const deferred = useDeferredValue(value);
   const song = useMemo(() => parseSong(deferred), [deferred]);
   const offerConversion = useMemo(
@@ -418,6 +423,17 @@ export function ChordProEditor({
           .filter((name) => !tags.some((x) => tagKey(x) === tagKey(name)))}
         clearable={false}
       />
+      <Radio.Group
+        label={t('editor.notation')}
+        description={t('editor.notationHint')}
+        value={notation}
+        onChange={(next) => onChange(setNotation(value, next as NoteSystem))}
+      >
+        <Group gap="lg" mt={6}>
+          <Radio value="german" label={t('editor.notationGerman')} />
+          <Radio value="common" label={t('editor.notationCommon')} />
+        </Group>
+      </Radio.Group>
       {wide ? (
         <div className={classes.split}>
           {source}

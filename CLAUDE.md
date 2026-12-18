@@ -51,7 +51,7 @@ printed to the server log.
   playlist or private song (`roles.ts`: `MemberRole`, `editsAsMember`), every path (`urls.ts`, emails included), the
   rejection reasons' wording (`rejectionReasons.ts`), validators and limits
   (`validators/index.ts`), the ChordPro parser, tags (`chordpro/tags.ts`: one tag is every
-  spelling with one `tagKey`; `setTags` edits the `{tag}` lines), the artist line (`chordpro/artist.ts`: `setArtist`, D152), transposing a song's text
+  spelling with one `tagKey`; `setTags` edits the `{tag}` lines), the artist line (`chordpro/artist.ts`: `setArtist`, D152), the notation line (`chordpro/notation.ts`: `setNotation`, D169), transposing a song's text
   (`transposeSource`, the same mapping as the view), who a playlist is for (`playlistVisibility.ts`: private, unlisted or public, `opensToAnyone`,
   `inViewersLists`, D156), playlist edits (`playlistOps.ts`:
   `applyOp`, `toggleOp`), where a note on a song sits (`notes.ts`: `notePlaces`, `placeOf`,
@@ -139,9 +139,11 @@ Every change to behaviour ships with its tests in the same commit.
 - **Musical notation:** the song's text keeps H/B as it writes them. Czech songs use german
   notation (H = B natural, B = B♭); transposition keeps the song's system
   (`src/shared/chordpro/chord.ts`). The reader sees chords in their own notation (D132,
-  `chordIn`, `useNotation`): H in Czech, B in English, by the app's language (D134). A
-  song is read as german only if it uses H somewhere; one with B♭ written `B` and no H needs
-  `{+notes.system: german}`, or its B is taken for B natural. Flats are `Ab`, `Eb`: the parser
+  `chordIn`, `useNotation`): H in Czech, B in English, by the app's language (D134). Every
+  song says which notation it is in, `{+notes.system: german}` or `common` (D169): a save
+  writes the line as the song reads (`tidySource`), the editor's „Značení akordů“ changes it
+  (`setNotation`, `chordpro/notation.ts`). Only a text without the line is guessed: german if it
+  uses H somewhere, else common. Flats are `Ab`, `Eb`: the parser
   doesn't know the Czech names `As`, `Es`.
 
 ## Writing songs
